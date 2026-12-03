@@ -126,5 +126,35 @@
 		</div>
 	</div>
 
+	<!-- TOUR VIDEO POPUP (shows the first time someone visits) -->
+	<div id="tour">
+		<div id="tour-box">
+			<button id="tour-close" type="button" aria-label="Close the tour">&times;</button>
+			<video id="tour-video" src="images/tour.mp4" muted playsinline></video>
+			<div id="tour-progress"><div id="tour-fill"></div></div>
+		</div>
+	</div>
+
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+	<script>
+		// localStorage remembers things in this browser, so the tour only plays on the first visit.
+		if (localStorage.getItem("tourSeen") != "yes") {
+			localStorage.setItem("tourSeen", "yes");
+			$("#tour").show();
+			$("#tour-video")[0].play();
+		}
+
+		// Fill the progress bar as the video plays.
+		$("#tour-video").on("timeupdate", function() {
+			$("#tour-fill").css("width", (this.currentTime / this.duration * 100) + "%");
+		});
+
+		// The X stops the video and hides the popup.
+		$("#tour-close").click(function() {
+			$("#tour-video")[0].pause();
+			$("#tour").hide();
+		});
+	</script>
+
 </body>
 </html>
