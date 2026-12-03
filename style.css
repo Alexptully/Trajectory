@@ -628,3 +628,140 @@ a.source-card:hover .arrow {
 	color: #dfe8fa;
 	margin: 0;
 }
+
+/* ===== FINDINGS PAGE ===== */
+.findings-title {
+	font-size: 30px;
+	font-weight: 700;
+	color: #0b48b8;
+	margin: 80px 0 12px 0;
+}
+
+.findings-note {
+	width: 760px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: #555555;
+	margin: 0 0 30px 0;
+}
+
+/* "fixed" keeps the column widths set below, so opening a row can't shift them. */
+#top-table {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+/* Column widths, left to right. Each column also has 8px padding on both sides,
+   so 872px of widths + 128px of padding = 1000px. */
+#top-table th:nth-child(1) { width: 24px; }
+#top-table th:nth-child(2) { width: 374px; }
+#top-table th:nth-child(3) { width: 104px; }
+#top-table th:nth-child(4) { width: 94px; }
+#top-table th:nth-child(5) { width: 84px; }
+#top-table th:nth-child(6) { width: 64px; }
+#top-table th:nth-child(7) { width: 54px; }
+#top-table th:nth-child(8) { width: 74px; }
+
+#top-table th {
+	text-align: left;
+	font-size: 12px;
+	font-weight: 600;
+	color: #555555;
+	padding: 10px 8px;
+	border-bottom: 1px solid #111111;
+}
+
+#top-table td {
+	padding: 12px 8px;
+	border-bottom: 1px solid #e3e3e3;
+}
+
+#top-table .number {
+	text-align: right;
+}
+
+.gain {
+	color: #0b48b8;
+	font-weight: 700;
+}
+
+/* Two cards per row: 433 + 50 padding + 2 border = 485. 485 + 30 + 485 = 1000px. */
+.pattern {
+	float: left;
+	width: 433px;
+	height: 170px;
+	border: 1px solid #0b48b8;
+	border-radius: 8px;
+	padding: 20px 25px;
+	margin: 0 30px 30px 0;
+}
+
+.pattern-last {
+	margin-right: 0;
+}
+
+.pattern .count {
+	font-size: 36px;
+	font-weight: 700;
+	color: #0b48b8;
+	margin: 0;
+}
+
+.pattern h3 {
+	font-size: 20px;
+	font-weight: 600;
+	margin: 4px 0 8px 0;
+}
+
+.pattern p {
+	font-size: 13px;
+	line-height: 1.5;
+	color: #555555;
+	margin: 0;
+}
+
+/* Click a school row to open the notes row under it (see the script in findings.php). */
+.school-row {
+	cursor: pointer;
+}
+
+.school-row:hover td {
+	background-color: #f2f6fd;
+}
+
+.school-name {
+	color: #0b48b8;
+	font-weight: 600;
+}
+
+.school-info {
+	display: none;
+}
+
+.school-info td {
+	background-color: #f2f6fd;
+	padding: 6px 30px 20px 30px;
+}
+
+.school-info ul {
+	line-height: 1.6;
+	padding-left: 20px;
+	margin: 12px 0;
+}
+
+.school-info li {
+	margin-bottom: 6px;
+}
+
+.school-sources {
+	font-size: 13px;
+	color: #555555;
+	margin: 0;
+}
+
+.school-sources a {
+	color: #0b48b8;
+	margin-left: 12px;
+}
