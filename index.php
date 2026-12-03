@@ -33,23 +33,23 @@
 			</div>
 
 			<div id="hero-card">
-				<p class="card-label">Your projected SAT</p>
+				<p class="card-label">Try these to grow your score</p>
 				<div id="gauge">
 					<p id="gauge-score">1340</p>
-					<p id="gauge-note">up from 1180 on your diagnostic</p>
+					<p id="gauge-note">possible, up from 1180</p>
 				</div>
-				<span class="chip">&#10003; Khan Academy daily</span>
-				<span class="chip">&#10003; PSAT report review</span>
+				<span class="chip">+ Khan Academy daily</span>
+				<span class="chip">+ Review your PSAT report</span>
 				<br>
-				<span class="chip">&#10003; 4 practice tests</span>
-				<span class="chip chip-off">+ Study group</span>
+				<span class="chip">+ Full practice tests</span>
+				<span class="chip">+ Study group</span>
 			</div>
 			<div class="clear"></div>
 		</div>
 	</div>
 
 	<!-- PURPOSE AND ASSUMPTIONS SECTION -->
-	<div id="purpose">
+	<div id="purpose" class="container section">
 		<div id="purpose-text">
 			<h2>We're not looking for the highest scores, but the highest changes in growth.</h2>
 			<h2>We tracked the PSAT and SAT scores of graduating classes from 2016-2026 in Connecticut</h2>
@@ -68,7 +68,7 @@
 		</div>
 		<div id="explore-box">
 			<h2>Explore the Data and the Trends</h2>
-			<p>Filter by region, public or private, tuition and endowment, then follow any class from PSAT to SAT.</p>
+			<p>See which schools grew the most and how growth differs by school type, from PSAT to SAT.</p>
 			<a href="data.php" class="button-blue">Explore Data &rarr;</a>
 		</div>
 		<div class="clear"></div>
@@ -80,37 +80,38 @@
 
 		<!-- Step 1 -->
 		<div class="step">
-			<p class="step-label">1 &middot; Take the simulated test</p>
+			<p class="step-label">1 &middot; Take the 10-question test</p>
 			<div class="progress"><div class="progress-fill"></div></div>
-			<p class="question-count">Question 7 of 20 &middot; Math</p>
-			<p class="question">If 3x + 7 = 22, what is the value of 6x &minus; 5?</p>
-			<p class="answer answer-picked">A &nbsp;25</p>
-			<p class="answer">B &nbsp;30</p>
-			<p class="answer">C &nbsp;35</p>
-			<p class="answer">D &nbsp;40</p>
+			<p class="question-count">Question 6 of 10 &middot; Math</p>
+			<p class="question">If 3x + 7 = 25, what is the value of x?</p>
+			<p class="answer">A &nbsp;4</p>
+			<p class="answer answer-picked">B &nbsp;6</p>
+			<p class="answer">C &nbsp;8</p>
+			<p class="answer">D &nbsp;18</p>
 		</div>
 
 		<!-- Step 2 -->
 		<div class="step">
-			<p class="step-label">2 &middot; Apply what top schools did</p>
-			<p class="question">Pick the habits you'll commit to</p>
-			<p class="habit habit-on"><span class="points">+45</span><input type="checkbox" checked> Khan Academy &middot; 30 min a day</p>
-			<p class="habit habit-on"><span class="points">+25</span><input type="checkbox" checked> Review your PSAT score report</p>
-			<p class="habit"><span class="points">+15</span><input type="checkbox"> Weekly study group</p>
-			<p class="habit habit-on"><span class="points">+60</span><input type="checkbox" checked> 4 full-length practice tests</p>
-		</div>
-
-		<!-- Step 3 -->
-		<div class="step step-last">
-			<p class="step-label">3 &middot; See your projected SAT</p>
-			<p id="big-score">1310</p>
-			<p>Likely range 1270&ndash;1350</p>
+			<p class="step-label">2 &middot; Get your predicted SAT</p>
+			<p id="big-score">1160</p>
+			<p>Likely range 1080&ndash;1240</p>
+			<p>Reading &amp; Writing 690 &middot; Math 470</p>
 			<div id="slider">
 				<div id="slider-start"></div>
 				<div id="slider-end"></div>
 			</div>
-			<p id="slider-note">Diagnostic 1180 &nbsp;<b>+130</b></p>
-			<p class="small-note">Estimates are based on growth patterns at Connecticut's top-growth schools.</p>
+			<p id="slider-note">CT average 998 &nbsp;<b>You 1160</b></p>
+			<p class="small-note">Higher than 92% of Connecticut high school SAT averages.</p>
+		</div>
+
+		<!-- Step 3 -->
+		<div class="step step-last">
+			<p class="step-label">3 &middot; Compare to Connecticut schools</p>
+			<p class="question">Schools closest to you</p>
+			<p class="habit"><span class="points">1167</span>Lyme-Old Lyme High School</p>
+			<p class="habit"><span class="points">1164</span>Guilford High School</p>
+			<p class="habit habit-on"><span class="points">1160</span>You</p>
+			<p class="habit"><span class="points">1158</span>Newtown High School</p>
 			<a href="simulator.php" class="button-blue button-full">Start the simulator</a>
 		</div>
 		<div class="clear"></div>

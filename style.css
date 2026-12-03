@@ -170,18 +170,11 @@ a {
 	margin: 0 4px 8px 0;
 }
 
-.chip-off {
-	background-color: white;
-	color: #555555;
-	border: 1px solid #cccccc;
-	font-weight: 400;
-}
-
 /* ===== PURPOSE ===== */
+/* Inside the 1000px container, so the text lines up with the hero title above. */
 #purpose-text {
 	float: left;
-	width: 300px;
-	margin-left: 70px;
+	width: 340px;
 	padding-top: 40px;
 }
 
@@ -194,7 +187,7 @@ a {
 
 #purpose-image {
 	float: right;
-	width: 58%;
+	width: 600px;
 }
 
 #purpose-image img {
@@ -277,7 +270,7 @@ a {
 }
 
 .progress-fill {
-	width: 35%;
+	width: 60%;
 	height: 4px;
 	background-color: #0b48b8;
 }
@@ -343,9 +336,11 @@ a {
 	margin: 25px 0 10px 0;
 }
 
+/* The line runs from 400 to 1600 across 240px: CT average 998 is at 120px, you (1160) at 152px.
+   Each dot is moved left by half its width so its center sits on the spot. */
 #slider-start {
 	position: absolute;
-	left: 80px;
+	left: 115px;
 	top: -5px;
 	width: 10px;
 	height: 10px;
@@ -356,7 +351,7 @@ a {
 
 #slider-end {
 	position: absolute;
-	left: 150px;
+	left: 144px;
 	top: -7px;
 	width: 16px;
 	height: 16px;
