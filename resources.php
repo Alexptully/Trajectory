@@ -43,9 +43,8 @@
 			<span class="arrow">&rarr;</span>
 		</a>
 
-		<a href="https://edsight.ct.gov/relatedreports/ADA-Archive/" class="source-card" target="_blank">
-			<h3>CT EdSight Archive</h3>
-			<p>Connecticut's state archive of College Board reports, where we got each high school's PSAT and SAT averages for the Classes of 2018 to 2020.</p>
+		<a href="#" class="source-card">
+			<h3>Data Source 2</h3>
 			<span class="arrow">&rarr;</span>
 		</a>
 

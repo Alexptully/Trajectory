@@ -1,13 +1,17 @@
 <?php
 /*
 	PART 1: REQUIRED. Place ONCE at top of file (before html)
-	Reuses the Trajectory project's shared database login + setup.
-	trajectory.php creates the $mysql connection (same as every other Trajectory page).
+	Same database login as the other Trajectory pages (beat-the-odds.php, connecticutgrowthmap.php).
 */
-include("trajectory.php");
+$host = 'webdev.iyaserver.com';
+$userid = 'aptully_guest';
+$userpw = "ThisIsThePassword";
+$db = 'aptully_Trajectory';
+$mysql = new mysqli($host, $userid, $userpw, $db);
+$mysql->set_charset('utf8mb4');
 
 // table names inside the Trajectory database (change here if yours are named differently)
-$schooltable = "CT_SAT_PSAT_High_Schools";  // one row per CT high school (imported from the csv)
+$schooltable = "ct_sat_psat_high_schools";  // one row per CT high school (same table the other pages use)
 $testertable = "simulator_scores";          // people who took this simulator (see simulator_scores.sql)
 
 // does the simulator_scores table exist yet? (page still works without it)
@@ -789,50 +793,51 @@ if(isset($_POST["save"])) {
 <?php
 /*
 	PART 2: school query
-	Pull the columns the simulator compares against. Growth is worked out in SQL
-	(SAT average minus the same class's PSAT 11 average).
-	Column names match the headers of CT_SAT_PSAT_High_Schools.csv
+	Column names can be written two ways ("SAT Total mean" or "sat_total_mean"),
+	so each name is turned into lowercase_with_underscores before we look it up.
 */
-$sql =      "SELECT
-                `ID` AS id,
-                `School` AS name,
-                `School type (group)` AS type,
-                `Town` AS town,
-                `County` AS county,
-                `SAT testers` AS testers,
-                `SAT ERW mean` AS erw,
-                `SAT Math mean` AS math,
-                `SAT Total mean` AS total,
-                `PSAT11 Total mean` AS psat,
-                (`SAT Total mean` - `PSAT11 Total mean`) AS growth,
-                `% low-income (free/reduced meals)` AS lowincome,
-                `Need level (band)` AS need,
-                `AP courses` AS ap,
-                `SAT/PSAT test prep` AS satprep,
-                `Tutoring & academic support` AS tutoring,
-                `Status / notes` AS notes
-                FROM $schooltable
-                WHERE `SAT Total mean` > 0";
+function key_name($key) { return trim(preg_replace('/[^a-z0-9]+/', '_', strtolower($key)), '_'); }
 
-// sort order clause (highest SAT average first)
-$sql .= " ORDER BY `SAT Total mean` DESC";
+$schoolrows = array();
+$results = $mysql->query("SELECT * FROM $schooltable");
+while( $row = $results->fetch_assoc() ) {
+    $r = array();
+    foreach($row as $key => $value) { $r[key_name($key)] = $value; }
 
-$results = $mysql->query($sql);
+    $total = floatval($r["sat_total_mean"]);
+    $psat = floatval($r["psat11_total_mean"]);
+    if($total <= 0) { continue; }   // skip schools without an SAT average
 
-if(!$results) {
-    echo "SQL error: ". $mysql->error . " running query <hr>" . $sql . "<hr>";
-    exit();
-} else {
-    // put sql into comment block of webpage
-    echo "<!-- SQL: $sql -->";
+    $schoolrows[] = array(
+        "id" => $r["id"],
+        "name" => $r["school"],
+        "type" => $r["school_type_group"],
+        "town" => $r["town"],
+        "county" => $r["county"],
+        "testers" => $r["sat_testers"],
+        "erw" => $r["sat_erw_mean"],
+        "math" => $r["sat_math_mean"],
+        "total" => $r["sat_total_mean"],
+        "psat" => $r["psat11_total_mean"],
+        "growth" => ($psat > 0) ? $total - $psat : null,
+        "lowincome" => $r["low_income_free_reduced_meals"],
+        "need" => $r["need_level_band"],
+        "ap" => $r["ap_courses"],
+        "satprep" => $r["sat_psat_test_prep"],
+        "tutoring" => $r["tutoring_academic_support"],
+        "notes" => $r["status_notes"]
+    );
 }
+
+// highest SAT average first
+usort($schoolrows, function($a, $b) { return floatval($b["total"]) - floatval($a["total"]); });
 ?>
 
 <script>
     /* PART 4a: loop of database rows, written out as a javaScript list of schools */
     var schools = [
 <?php
-    while( $currentrow = $results->fetch_assoc() ) { // OPEN/active php loop
+    foreach( $schoolrows as $currentrow ) { // OPEN/active php loop
 ?>
         <?= json_encode($currentrow) ?>,
 <?php
@@ -856,7 +861,7 @@ if(!$results) {
     var cansave = <?= $hastestertable ? "true" : "false" ?>;
 </script>
 
-<script src="https://code.jquery.com/jquery.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="simulator.js"></script>
 
 </body>

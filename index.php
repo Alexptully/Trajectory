@@ -130,18 +130,20 @@
 	<div id="tour">
 		<div id="tour-box">
 			<button id="tour-close" type="button" aria-label="Close the tour">&times;</button>
-			<video id="tour-video" src="images/tour.mp4" muted playsinline></video>
+			<video id="tour-video" src="images/tour.mp4" muted autoplay playsinline></video>
 			<div id="tour-progress"><div id="tour-fill"></div></div>
 		</div>
 	</div>
 
 	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 	<script>
-		// localStorage remembers things in this browser, so the tour only plays on the first visit.
+		// localStorage remembers things in this browser, so the tour only shows until someone closes it.
 		if (localStorage.getItem("tourSeen") != "yes") {
-			localStorage.setItem("tourSeen", "yes");
 			$("#tour").show();
-			$("#tour-video")[0].play();
+			// If the browser blocks autoplay, show the normal video buttons so they can press Play.
+			$("#tour-video")[0].play().catch(function() {
+				$("#tour-video").attr("controls", true);
+			});
 		}
 
 		// Fill the progress bar as the video plays.
@@ -153,6 +155,7 @@
 		$("#tour-close").click(function() {
 			$("#tour-video")[0].pause();
 			$("#tour").hide();
+			localStorage.setItem("tourSeen", "yes");
 		});
 	</script>
 
