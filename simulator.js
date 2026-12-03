@@ -308,7 +308,7 @@ $(document).ready(function(){
 		drawTrack(stateavg);
 		saveAttempt();
 		drawExplore();
-		drawLessons(erw, math);
+		drawNextStep(erw, math);
 		drawReview();
 	}
 
@@ -360,67 +360,13 @@ $(document).ready(function(){
 
 
 	/* =========================================================
-		6. SAVE THIS ATTEMPT + COMPARE TO OTHER TESTERS
+		6. SAVE THIS ATTEMPT
 		On the live site this posts to simulator.php, which INSERTs into simulator_scores.
-		Without that table, attempts are kept in this browser only.
 	   ========================================================= */
 	function saveAttempt() {
 		if (cansave) {
-			$.post("simulator.php", { save: 1, erw: you.erw, math: you.math }, function(data){
-				try {
-					testertotals = JSON.parse(data);
-				} catch (err) {
-					testertotals.push(you.total);
-				}
-				drawTesters(true);
-			});
-		} else {
-			// fallback: remember attempts in this browser
-			var saved = [];
-			try { saved = JSON.parse(localStorage.getItem("trajectoryAttempts") || "[]"); } catch (err) { saved = []; }
-			saved.push(you.total);
-			try { localStorage.setItem("trajectoryAttempts", JSON.stringify(saved)); } catch (err) {}
-			testertotals = testertotals.concat(saved);
-			drawTesters(false);
+			$.post("simulator.php", { save: 1, erw: you.erw, math: you.math });
 		}
-	}
-
-	function drawTesters(shared) {
-		var n = testertotals.length;
-		var below = 0;
-		$.each(testertotals, function(i, t){ if (t < you.total) { below++; } });
-
-		var text;
-		if (n <= 1) {
-			text = "You're the first person on the board. Your score is saved, so the next tester will be compared to you.";
-		} else {
-			text = "You scored higher than <strong>" + Math.round(below / n * 100) + "%</strong> of " + n +
-				(shared ? " Trajectory testers." : " attempts saved in this browser.");
-		}
-		if (!shared) {
-			text += ' <span class="subtext">(Shared results turn on once the simulator_scores table is added to the Trajectory database.)</span>';
-		}
-		$("#testertext").html(text);
-
-		// histogram: 100-point bins from 400 to 1600
-		var bins = [];
-		for (var b = 400; b < 1600; b += 100) { bins.push(0); }
-		$.each(testertotals, function(i, t){
-			var index = Math.min(bins.length - 1, Math.floor((t - 400) / 100));
-			if (index >= 0) { bins[index]++; }
-		});
-		var most = Math.max.apply(null, bins) || 1;
-		var yourbin = Math.min(bins.length - 1, Math.floor((you.total - 400) / 100));
-
-		var bars = "";
-		var labels = "";
-		$.each(bins, function(i, count){
-			var cls = (i == yourbin) ? "you" : "";
-			bars += '<div class="' + cls + '" style="height:' + (count / most * 100) + '%" title="' + count + ' testers"></div>';
-			labels += "<span>" + (400 + i * 100) + "</span>";
-		});
-		$("#histo").html(bars);
-		$("#histolabels").html(labels);
 	}
 
 
@@ -646,7 +592,7 @@ $(document).ready(function(){
 
 	function drawClosest(list) {
 		var mine = yourValue();
-		var near = closestTo(list).slice(0, 8);
+		var near = closestTo(list).slice(0, 30);
 		near.sort(function(a, b){ return b[metric] - a[metric]; });
 
 		$("#closesthead").text(mine == null ? "Schools near the middle · " + metricnames[metric] : "Schools closest to you · " + metricnames[metric]);
@@ -664,6 +610,11 @@ $(document).ready(function(){
 		});
 		if (!placed) { html += youRow(mine); }
 		$("#closestlist").html(html);
+
+		// scroll the list so your row is in view
+		$("#closestlist").scrollTop(0);
+		var yourrow = $("#closestlist .you");
+		if (yourrow.length) { $("#closestlist").scrollTop(yourrow.position().top - 120); }
 	}
 
 	function youRow(value) {
@@ -718,7 +669,7 @@ $(document).ready(function(){
 			'<span class="tag">' + (s.need || "Need: no data") + "</span>" +
 			(s.testers ? '<span class="tag">' + s.testers + " SAT takers</span>" : "") +
 			"</div></div>" +
-			'<button class="textlink" id="seetrends">See what high-growth schools do →</button></div>';
+			'<a href="findings.php" class="textlink">Explore what they do →</a></div>';
 
 		html += '<div class="stats">' +
 			statBox("SAT average", s.total, "") +
@@ -762,82 +713,6 @@ $(document).ready(function(){
 
 	function supportBox(label, text) {
 		return '<div><div class="label">' + label + "</div>" + (text ? text : '<span class="subtext">Not listed</span>') + "</div>";
-	}
-
-	$(document).on("click", "#seetrends", function(){
-		$("html, body").animate({ scrollTop: $("#lessons").offset().top - 80 }, 400);
-	});
-
-
-	/* =========================================================
-		8. WHAT THE DATA TEACHES (worked out live from the schools list)
-	   ========================================================= */
-	function drawLessons(erw, math) {
-		var cards = [];
-
-		// a) does family income predict scores? and growth?
-		var fitScore = regression($.grep(schools, function(s){ return s.lowincome != null; }), "lowincome", "total");
-		var fitGrowth = regression($.grep(schools, function(s){ return s.lowincome != null && s.growth != null; }), "lowincome", "growth");
-		if (fitScore) {
-			cards.push({
-				big: "−" + Math.round(Math.abs(fitScore.m) * 0.1),
-				title: "Points per +10% low-income",
-				text: "Starting points aren't equal: SAT averages drop about " + Math.round(Math.abs(fitScore.m) * 0.1) +
-					" points for every extra 10% of low-income students."
-			});
-		}
-		if (fitGrowth && fitScore) {
-			cards.push({
-				big: "r = " + formatR(fitGrowth.r),
-				title: "Income vs. growth",
-				text: "Growth from PSAT to SAT is far less tied to income (r = " + formatR(fitGrowth.r) + " vs. " +
-					formatR(fitScore.r) + " for scores). Where you start doesn't decide how far you move."
-			});
-		}
-
-		// b) growth by need band
-		var bands = ["Lower need", "Moderate need", "High need"];
-		var bandtext = [];
-		$.each(bands, function(i, band){
-			var group = $.grep(schools, function(s){ return s.need == band && s.growth != null; });
-			if (group.length) { bandtext.push(band.replace(" need", "") + " " + formatGrowth(average(group, "growth"))); }
-		});
-		var allgrowth = $.grep(schools, function(s){ return s.growth != null; });
-		cards.push({
-			big: formatGrowth(average(allgrowth, "growth")),
-			title: "Average PSAT → SAT growth",
-			text: "The same students gain about this much between junior-year PSAT and SAT. By need level: " + bandtext.join(" · ") + "."
-		});
-
-		// c) does just listing SAT prep help?
-		var prep = $.grep(allgrowth, function(s){ return s.satprep; });
-		var noprep = $.grep(allgrowth, function(s){ return !s.satprep; });
-		if (prep.length && noprep.length) {
-			var diff = Math.round(average(prep, "growth") - average(noprep, "growth"));
-			cards.push({
-				big: (diff >= 0 ? "+" : "−") + Math.abs(diff),
-				title: "SAT prep listed vs. not",
-				text: prep.length + " schools list SAT prep; their growth differs by only " + Math.abs(diff) +
-					(Math.abs(diff) == 1 ? " point" : " points") + " from the rest. How prep is delivered matters more than whether it exists: the fastest growers build it into the school day."
-			});
-		}
-
-		// d) the ERW vs math gap statewide
-		var gap = Math.round(average(schools, "erw") - average(schools, "math"));
-		cards.push({
-			big: Math.abs(gap) + " pts",
-			title: (gap >= 0 ? "Reading & Writing leads Math" : "Math leads Reading & Writing"),
-			text: "Across Connecticut schools, the average Reading & Writing score is " + Math.round(average(schools, "erw")) +
-				" and Math is " + Math.round(average(schools, "math")) + ". Your gap: " + Math.abs(you.erw - you.math) + " points."
-		});
-
-		var html = "";
-		$.each(cards, function(i, c){
-			html += '<div class="card trend"><div class="big">' + c.big + "</div><h3>" + c.title + "</h3><p>" + c.text + "</p></div>";
-		});
-		$("#lessons").html(html);
-
-		drawNextStep(erw, math);
 	}
 
 	function drawNextStep(erw, math) {

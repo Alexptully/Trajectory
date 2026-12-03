@@ -391,16 +391,32 @@ if(isset($_POST["save"])) {
     #explore {
         display: flex;
         gap: 16px;
-        align-items: flex-start;
     }
     #chartcard {
         flex: 1 1 auto;
         min-width: 0;
     }
+    /* The box stretches to the chart's height. The list fills it below the
+       43px header and scrolls instead of making the box taller. */
     #closest {
         flex: 0 0 300px;
         padding: 0;
         overflow: hidden;
+        position: relative;
+    }
+    #closestlist {
+        position: absolute;
+        top: 43px;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        overflow-y: auto;
+    }
+
+    /* top-right button, lined up with "Your predicted SAT" */
+    #findingsbutton {
+        float: right;
+        margin-top: 2px;
     }
     #closest .listhead {
         font-size: 12px;
@@ -535,28 +551,6 @@ if(isset($_POST["save"])) {
         color: var(--subtext);
     }
 
-    /* "Consistent Trends" cards */
-    .trends {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        gap: 16px;
-    }
-    .trend .big {
-        font-size: 32px;
-        font-weight: 600;
-        color: var(--cobalt);
-        line-height: 1.2;
-    }
-    .trend h3 {
-        font-size: 15px;
-        margin: 4px 0;
-    }
-    .trend p {
-        font-size: 13px;
-        color: var(--subtext);
-        margin: 0;
-    }
-
     /* question review */
     .review {
         border-bottom: 1px solid var(--border);
@@ -588,33 +582,6 @@ if(isset($_POST["save"])) {
     }
     .review .body p { margin: 4px 0; }
 
-    #testers .histo {
-        display: flex;
-        align-items: flex-end;
-        gap: 4px;
-        height: 140px;
-        margin-top: 16px;
-    }
-    #testers .histo div {
-        flex: 1;
-        background-color: var(--bar);
-        border-radius: 3px 3px 0 0;
-        min-height: 2px;
-    }
-    #testers .histo div.you {
-        background-color: var(--cobalt);
-    }
-    #testers .histolabels {
-        display: flex;
-        gap: 4px;
-        font-size: 11px;
-        color: var(--subtext);
-    }
-    #testers .histolabels span {
-        flex: 1;
-        text-align: center;
-    }
-
     /* space above the shared bottom banner */
     #banner {
         margin-top: 80px;
@@ -626,7 +593,7 @@ if(isset($_POST["save"])) {
 
     @media (max-width: 820px) {
         #explore { flex-direction: column; }
-        #closest { flex-basis: auto; width: 100%; }
+        #closest { flex-basis: auto; width: 100%; height: 400px; }
         h1 { font-size: 32px; }
     }
 </style>
@@ -700,6 +667,7 @@ if(isset($_POST["save"])) {
 
     <!-- ===================== RESULTS ===================== -->
     <section id="results">
+        <a href="findings.php" class="button-blue" id="findingsbutton">Explore findings to grow</a>
         <h1>Your predicted SAT</h1>
         <p class="lede" id="resultlede"></p>
 
@@ -792,23 +760,6 @@ if(isset($_POST["save"])) {
 
         <div class="card" id="schooldetail"></div>
 
-
-        <!-- ---------- other people ---------- -->
-        <h2>You vs. other Trajectory testers</h2>
-        <div class="card" id="testers">
-            <div id="testertext" class="subtext"></div>
-            <div class="histo" id="histo"></div>
-            <div class="histolabels" id="histolabels"></div>
-        </div>
-
-
-        <!-- ---------- teaching ---------- -->
-        <h2>What the data teaches</h2>
-        <p class="lede">
-            We follow each class from its PSAT to its SAT. Here is what the numbers say about
-            raising a score, worked out live from the schools in the database.
-        </p>
-        <div class="trends" id="lessons"></div>
 
         <h2>Your next step</h2>
         <div class="card" id="nextstep"></div>
