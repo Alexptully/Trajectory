@@ -137,8 +137,8 @@
 
 	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 	<script>
-		// localStorage remembers things in this browser, so the tour only shows until someone closes it.
-		if (localStorage.getItem("tourClosed") != "yes") {
+		// sessionStorage is cleared when the tab closes, so the tour shows again on every new visit.
+		if (sessionStorage.getItem("tourClosed") != "yes") {
 			$("#tour").show();
 			// If the browser blocks autoplay, show the normal video buttons so they can press Play.
 			$("#tour-video")[0].play().catch(function() {
@@ -155,7 +155,7 @@
 		$("#tour-close").click(function() {
 			$("#tour-video")[0].pause();
 			$("#tour").hide();
-			localStorage.setItem("tourClosed", "yes");
+			sessionStorage.setItem("tourClosed", "yes");
 		});
 	</script>
 
