@@ -91,27 +91,27 @@ if (isset($_GET['data'])) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Which schools beat the odds?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
   <style>
     /* 1. PAGE COLORS AND LAYOUT */
-    :root { --navy:#172b4d; --blue:#2463a6; --red:#bc5147; --line:#dbe5ef; }
+    :root { --navy:#111111; --blue:#0b48b8; --red:#bc5147; --line:#e3e3e3; }
     * { box-sizing:border-box; }
-    body { margin:0; background:#f4f7fb; color:var(--navy); font:16px/1.6 Arial,sans-serif; }
-    header { background:linear-gradient(115deg,#17345c,#286da9); color:white; padding:40px 24px; }
-    header div, main { max-width:1100px; margin:auto; }
-    header p { margin:0; color:#dceaf8; }
-    h1 { margin:6px 0 12px; font-size:clamp(28px,5vw,42px); line-height:1.2; }
+    body { margin:0; background:white; color:var(--navy); font:16px/1.6 "Inter",Arial,sans-serif; }
+    main { max-width:1000px; margin:auto; }
     h2 { font-size:21px; margin-top:0; }
-    main { padding:24px 16px 60px; }
-    section { background:white; border:1px solid var(--line); border-radius:14px; padding:24px; margin-bottom:24px; }
+    main { padding:50px 0 0 0; }
+    section { background:white; border:1px solid var(--line); border-radius:8px; padding:24px; margin-bottom:24px; }
     p { margin:0 0 14px; }
     .muted { color:#62738a; font-size:14px; }
-    button, select { font:inherit; border:1px solid var(--line); border-radius:8px; padding:8px 12px; background:#edf4fb; color:var(--navy); }
+    button, select { font:inherit; border:1px solid var(--line); border-radius:8px; padding:8px 12px; background:#f2f6fd; color:var(--blue); }
     button { cursor:pointer; }
+    /* The arrow sits inside the right border, so a see-through border makes room for it. */
+    select { border:0; border-right:12px solid transparent; padding:9px 8px 9px 13px; box-shadow:0 0 0 1px #e3e3e3; }
     button:disabled, select:disabled { opacity:.5; cursor:wait; }
     button:focus-visible, select:focus-visible, summary:focus-visible { outline:3px solid #87b9e8; outline-offset:3px; }
     .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:20px 0; }
-    #status { padding:12px; border-radius:8px; background:#edf4fb; }
-    #formula { font-size:14px; }
+    #status { padding:12px; border-radius:8px; background:#f2f6fd; }
     /* 2. CHART: each school has a name and a track with a center line. */
     .chart-row { display:grid; grid-template-columns:45% 1fr; gap:20px; align-items:center; border-top:1px solid var(--line); padding:14px 0; }
     .school-name { display:block; border:0; padding:0; background:none; color:var(--blue); font-weight:bold; text-align:left; }
@@ -121,7 +121,6 @@ if (isset($_GET['data'])) {
     .zero { position:absolute; left:50%; height:100%; border-left:1px solid #9db0c6; }
     .bar { position:absolute; top:12px; height:8px; border-radius:4px; }
     .value { position:absolute; top:-1px; font-size:13px; font-weight:bold; white-space:nowrap; }
-    .scale { display:flex; justify-content:space-between; font-size:12px; color:#62738a; }
     #research { border-left:4px solid var(--blue); }
     #research li { margin-bottom:10px; }
     a { color:var(--blue); }
@@ -130,16 +129,32 @@ if (isset($_GET['data'])) {
   </style>
 </head>
 <body>
-  <header><div>
-    <p>TRAJECTORY / SCHOOL GROWTH</p>
-    <h1>Which schools beat the odds?</h1>
-    <p>Compare PSAT-to-SAT growth with an income-based prediction.</p>
-  </div></header>
+  <!-- NAVIGATION BAR -->
+  <div id="nav">
+    <div class="container">
+      <a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+      <div id="nav-links">
+        <a href="data.php" class="active">Data</a>
+        <a href="findings.php">Findings</a>
+        <a href="simulator.php">Simulator</a>
+        <a href="resources.php">Sources</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+
+  <!-- PAGE TITLE -->
+  <div id="page-hero">
+    <div class="container">
+      <a href="data.php" class="back-link">&larr; Back to Data</a>
+      <h1>Who grew more than predicted?</h1>
+      <p>Each bar shows a school’s actual point gain minus its predicted gain. Right means above prediction. Left means below prediction. Click a school for research notes.</p>
+    </div>
+  </div>
+
   <main>
     <section>
-      <h2>Who grew more than predicted?</h2>
-      <p>Each bar shows a school’s actual point gain minus its predicted gain. Right means above prediction. Left means below prediction. Click a school for research notes.</p>
-      <p id="status" role="status" aria-live="polite">Loading school scores…</p>
+      <p id="status" role="status" aria-live="polite" hidden></p>
       <div class="controls">
         <label for="view">Show:</label>
         <select id="view" disabled>
@@ -149,13 +164,10 @@ if (isset($_GET['data'])) {
         </select>
         <button id="reload" type="button">Reload live data</button>
       </div>
-      <p id="formula"></p>
       <div id="chart"></div>
-      <p id="method" class="muted"></p>
       <details>
-        <summary>Research collected for the ten largest raw-gain schools</summary>
-        <p class="muted">This shortlist differs from the income-adjusted ranking.</p>
-        <div id="researchLinks" class="controls"></div>
+        <summary>How the prediction works</summary>
+        <p id="method" class="muted"></p>
       </details>
     </section>
     <section id="research" hidden tabindex="-1" aria-labelledby="researchTitle">
@@ -164,6 +176,16 @@ if (isset($_GET['data'])) {
       <div id="researchText"></div>
     </section>
   </main>
+
+  <!-- BOTTOM BANNER -->
+  <div id="banner">
+    <div class="container">
+      <h2>See how your school's classes have grown.</h2>
+      <a href="data.php" class="button-white">Explore the Data</a>
+      <div class="clear"></div>
+    </div>
+  </div>
+
   <script>
     /* 3. THE DATA: filled after the PHP/JSON request finishes. */
     // PHP turns the current database results into a JavaScript array.
@@ -214,9 +236,7 @@ if (isset($_GET['data'])) {
       rankedSchools = eligible.filter(school => school.difference > -150);
       rankedSchools.sort((a,b) => b.difference - a.difference || a.school.localeCompare(b.school));
       const omitted = eligible.length - rankedSchools.length;
-      document.getElementById('formula').textContent = 'Predicted gain = ' + intercept.toFixed(1) +
-        (slope < 0 ? ' − ' : ' + ') + Math.abs(slope * 10).toFixed(1) + ' points per 10 percentage points low-income.';
-      document.getElementById('method').textContent = 'Model: ' + eligible.length +
+      document.getElementById('method').textContent = eligible.length +
         ' named schools with scores, income data and at least 30 SAT testers. Each school has equal weight. ' +
         omitted + ' schools with differences of −150 or lower are omitted from the display, but remain in the model. ' +
         'School averages do not measure each student’s growth. Income and score records may come from different years.';
@@ -238,10 +258,6 @@ if (isset($_GET['data'])) {
       const heading = document.createElement('h3');
       heading.textContent = title;
       chart.append(heading);
-      const scale = document.createElement('div');
-      scale.className = 'scale';
-      scale.textContent = 'Scale: −' + limit + ' to +' + limit + ' points; center line = 0';
-      chart.append(scale);
       for (let school of group) {
         const row = document.createElement('div');
         row.className = 'chart-row';
@@ -627,29 +643,16 @@ if (isset($_GET['data'])) {
       panel.hidden = false; panel.scrollIntoView({behavior:'smooth'}); panel.focus();
     }
 
-    function drawResearchLinks() {
-      const links = document.getElementById('researchLinks');
-      links.replaceChildren();
-      for (let school of schools) {
-        if (!findResearch(school.school)) continue;
-        const button = document.createElement('button');
-        button.type = 'button'; button.textContent = school.school;
-        button.onclick = function() { showResearch(school, button); };
-        links.append(button);
-      }
-    }
-
     /* 7. START: draw only after PHP has supplied the database results. */
     function startChart() {
       try {
         if (dataError) throw new Error(dataError);
         calculatePredictions();
         drawChart();
-        drawResearchLinks();
         view.disabled = false;
-        statusText.textContent = 'Loaded ' + schools.length + ' database records. Reload to check for updates.';
       } catch (error) {
         statusText.textContent = error.message;
+        statusText.hidden = false;
         console.error(error);
       }
     }

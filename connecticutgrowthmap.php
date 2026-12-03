@@ -91,30 +91,31 @@ if (isset($_GET['data'])) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Connecticut Growth Map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
   <style>
-    :root { --navy:#172b4d; --blue:#2463a6; --line:#dbe5ef; --muted:#62738a; }
+    :root { --navy:#111111; --blue:#0b48b8; --line:#e3e3e3; --muted:#555555; }
     * { box-sizing:border-box; }
-    body { margin:0; background:#f4f7fb; color:var(--navy); font:16px/1.6 Arial,sans-serif; }
-    header { background:linear-gradient(115deg,#17345c,#286da9); color:white; padding:40px 24px; }
-    header div,main { max-width:1240px; margin:auto; }
-    header p { margin:0; color:#dceaf8; }
-    h1 { margin:6px 0 12px; font-size:clamp(28px,5vw,42px); line-height:1.2; }
+    body { margin:0; background:white; color:var(--navy); font:16px/1.6 "Inter",Arial,sans-serif; }
+    main { max-width:1000px; margin:auto; }
     h2 { margin:0 0 12px; font-size:22px; }
     h3 { font-size:16px; margin:0 0 6px; }
-    main { padding:24px 18px 60px; }
-    section { background:white; border:1px solid var(--line); border-radius:14px; padding:24px; margin-bottom:22px; }
+    main { padding:50px 0 0 0; }
+    section { background:white; border:1px solid var(--line); border-radius:8px; padding:24px; margin-bottom:22px; }
     p { margin:0 0 12px; }
     .small { color:var(--muted); font-size:13px; }
     .muted { color:var(--muted); font-size:14px; }
     button,input,select { font:inherit; color:var(--navy); padding:9px 12px; border:1px solid #bdcedf; border-radius:8px; background:white; }
-    button { cursor:pointer; background:#edf4fb; }
-    button:hover { background:#dceaf8; }
+    button { cursor:pointer; background:#f2f6fd; color:var(--blue); }
+    /* The arrow sits inside the right border, so a see-through border makes room for it. */
+    select { border:0; border-right:12px solid transparent; padding:10px 8px 10px 13px; box-shadow:0 0 0 1px #bdcedf; }
+    button:hover { background:#e8eefb; }
     button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #83b9d9; outline-offset:3px; }
     .controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0; }
     .controls input { width:240px; max-width:100%; }
     .controls select { max-width:100%; flex:1; min-width:200px; }
     .layout { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr); gap:20px; align-items:start; }
-    .map-box { background:#edf4fb; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    .map-box { background:#f2f6fd; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
     #townMap { display:block; width:100%; height:auto; min-height:260px; }
     .town { stroke:white; stroke-width:1; vector-effect:non-scaling-stroke; cursor:pointer; transition:stroke .12s; }
     .town:hover,.town:focus { stroke:#172b4d; stroke-width:2; outline:none; }
@@ -128,7 +129,7 @@ if (isset($_GET['data'])) {
     .selection { background:#f8fafc; border:1px solid var(--line); padding:18px; border-radius:12px; max-height:760px; overflow:auto; }
     .school-card { padding:16px 0; border-top:1px solid var(--line); }
     .badge { font-size:16px; font-weight:bold; margin-bottom:6px; }
-    #dataStatus { background:#edf4fb; border-radius:8px; padding:12px 14px; font-size:14px; }
+    #dataStatus { background:#f2f6fd; border-radius:8px; padding:12px 14px; font-size:14px; }
     #mapStatus { font-size:13px; color:var(--muted); }
     #formula { font-size:14px; font-weight:bold; }
     a { color:var(--blue); }
@@ -137,16 +138,31 @@ if (isset($_GET['data'])) {
   </style>
 </head>
 <body>
-  <header><div>
-    <p>TRAJECTORY / REGIONAL VIEW</p>
-    <h1>Where do schools beat the odds?</h1>
-    <p>Explore Connecticut towns by school growth beyond an income-based prediction.</p>
-  </div></header>
+  <!-- NAVIGATION BAR -->
+  <div id="nav">
+    <div class="container">
+      <a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+      <div id="nav-links">
+        <a href="data.php" class="active">Data</a>
+        <a href="findings.php">Findings</a>
+        <a href="simulator.php">Simulator</a>
+        <a href="resources.php">Sources</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+
+  <!-- PAGE TITLE -->
+  <div id="page-hero">
+    <div class="container">
+      <a href="data.php" class="back-link">&larr; Back to Data</a>
+      <h1>Connecticut growth map</h1>
+      <p>Blue towns show higher score growth than predicted, red towns show lower growth, and beige towns are close to the prediction. Predictions use the percentage of low-income students. Click a town to see its schools. Town colors average the eligible schools’ results, giving each school equal weight.</p>
+    </div>
+  </div>
+
   <main>
     <section>
-      <h2>Connecticut growth map</h2>
-      <p>Blue towns show higher score growth than predicted, red towns show lower growth, and beige towns are close to the prediction. Predictions use the percentage of low-income students. Click a town to see its schools. Town colors average the eligible schools’ results, giving each school equal weight.</p>
-      <p class="small">These are changes in school averages, not individual students’ progress. Schools are mapped by their location. A town’s average can hide differences between its schools.</p>
       <details>
         <summary>Calculation details and sources</summary>
       <p id="formula"></p>
@@ -156,7 +172,7 @@ if (isset($_GET['data'])) {
       <p class="small">School scores are queried from the Trajectory database on each page load. Boundary geography comes from <a href="https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTTowns/FeatureServer/0" target="_blank" rel="noopener noreferrer">CTDOT’s Connecticut towns layer</a>, with a <a href="https://cteco.uconn.edu/ctmaps/rest/services/Landcover/Towns_CT/MapServer/0" target="_blank" rel="noopener noreferrer">CT ECO fallback</a>.</p>
       <p class="small">Place-name references: <a href="https://portal.ct.gov/dph/-/media/dph/dph-2025/local-health-admin/principal-communities-2025.pdf" target="_blank" rel="noopener noreferrer">CT DPH Principal Communities</a> and <a href="https://portal.ct.gov/SOTS/Register-Manual/Section-VII/Towns-Villages-and-Districts-with-No-Post-Office-of-Same-Name" target="_blank" rel="noopener noreferrer">Connecticut Register Manual</a>.</p>
       </details>
-      <p id="dataStatus" role="status" aria-live="polite">Loading school data…</p>
+      <p id="dataStatus" role="status" aria-live="polite" hidden></p>
       <div class="controls">
         <label for="search">Find a town or school</label>
         <input id="search" type="search" placeholder="Town or school name">
@@ -186,7 +202,6 @@ if (isset($_GET['data'])) {
             <span><i class="swatch" style="background:#e5e7eb"></i>No listed schools</span>
             <span><i class="swatch hatch"></i>No eligible comparison</span>
           </div>
-          <p id="coverage" class="small"></p>
         </div>
         <aside class="selection" aria-labelledby="townTitle">
           <h2 id="townTitle">Choose a town</h2>
@@ -196,6 +211,16 @@ if (isset($_GET['data'])) {
       </div>
     </section>
   </main>
+
+  <!-- BOTTOM BANNER -->
+  <div id="banner">
+    <div class="container">
+      <h2>See how your school's classes have grown.</h2>
+      <a href="data.php" class="button-white">Explore the Data</a>
+      <div class="clear"></div>
+    </div>
+  </div>
+
   <script>
 /* LIVE SCHOOL DATA is supplied by the PHP query above the HTML. */
 const schools = <?php echo json_encode($schools, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
@@ -319,11 +344,7 @@ async function loadBoundaries() {
       if (boundaries.some(b=>!b.name || !b.geometry || !['Polygon','MultiPolygon'].includes(b.geometry.type))) throw new Error('Unsupported town boundaries');
       drawMap();
       populateTownSelect();
-      const mapped = new Set(boundaries.map(b=>townKey(b.name)));
-      const unmatched = [...townGroups].filter(([key])=>!mapped.has(key));
-      const missingRows = unmatched.reduce((sum,[,town])=>sum+town.schools.length,0);
       document.getElementById('mapStatus').textContent = '169 town boundaries loaded. Select a town to see its schools.';
-      document.getElementById('coverage').textContent = missingRows ? missingRows + ' records have locations not matched to boundaries; they remain available in the town selector.' : 'All school locations in this dataset were matched to town boundaries.';
       if (selectedTown) selectTown(selectedTown);
       return;
     } catch (error) { console.warn('Boundary source unavailable:', error.message); }
@@ -437,8 +458,7 @@ function startMap() {
   try {
     if(dataError)throw new Error(dataError);
     calculatePredictions();
-    statusText.textContent='Loaded '+schools.length+' database records.';
-  }catch(error){statusText.textContent=error.message;console.error(error);}
+  }catch(error){statusText.textContent=error.message;statusText.hidden=false;console.error(error);}
   buildTownGroups();
   populateTownSelect();
   loadBoundaries();

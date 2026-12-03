@@ -103,11 +103,34 @@ try {
 header('Content-Type: text/html; charset=utf-8');
 ?>
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PSAT and SAT Growth by School Type</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trajectory | PSAT and SAT Growth by School Type</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 <style>
-:root{--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--muted:#898781;--grid:#e1e0d9;--axis:#c3c2b7;--border:rgba(11,11,11,.1);--need-lower:#2a78d6;--need-moderate:#eb6834;--need-high:#1baf7a;--need-none:#b5b3ab;--pos:#2a78d6;--wash:#f0efec;--tip-bg:#0b0b0b;--tip-ink:#f0efec}*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:980px;margin:auto;padding:35px 20px 55px}.eyebrow{color:var(--ink-2);font-size:12px;font-weight:650;letter-spacing:1.4px;margin:0 0 9px}h1{font-size:clamp(27px,4vw,38px);line-height:1.2;letter-spacing:-.7px;margin:0 0 22px}h2{font-size:15px;margin:0 0 9px}.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px}.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}.seg button{font:inherit;font-size:14px;padding:10px 14px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}.seg button+button{border-left:1px solid var(--border)}.seg button[aria-pressed="true"]{background:var(--pos);color:white;font-weight:600}button:disabled{opacity:.5;cursor:wait}.sub{font-size:14px;color:var(--ink-2);margin:20px 0 8px}.meta{font-size:13px;color:var(--muted);margin:8px 0 14px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.chip{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--ink);padding:5px 10px;cursor:pointer}.chip:hover{background:var(--wash)}.chip[aria-pressed="false"]{color:var(--muted)}.chip[aria-pressed="false"] .sw{opacity:.25}.count{color:var(--muted)}.sw{width:9px;height:9px;border-radius:50%;display:inline-block}#swarm{width:100%;position:relative}#swarm svg{display:block;width:100%;height:auto;overflow:visible}.axis-label{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}.band-title{font-size:14px;font-weight:650;fill:var(--ink)}.band-meta{font-size:12px;fill:var(--ink-2)}.halo{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}.dot{stroke:var(--surface);stroke-width:1.5}.growth-dot{transform-box:view-box;transform-origin:0 0;transition:transform 650ms cubic-bezier(.22,.65,.3,1),opacity 300ms;cursor:help}.growth-dot:focus{stroke:var(--ink);stroke-width:2.5}.seg button:focus-visible,.chip:focus-visible,.growth-dot:focus-visible{outline:3px solid var(--pos);outline-offset:3px}.fig-note{font-size:12px;color:var(--muted);margin:13px 0 0}.takeaway{font-size:12px;color:var(--ink-2);border-top:1px solid var(--grid);padding-top:14px;margin-top:14px}.source{font-size:11px;color:var(--muted);margin:14px 0 0}#tip{position:fixed;z-index:10;pointer-events:none;opacity:0;max-width:285px;background:var(--tip-bg);color:var(--tip-ink);font-size:12px;line-height:1.6;padding:10px 13px;border-radius:8px}#growthError{background:#fff0f0;border:1px solid #e1aaaa;color:#8e2727;border-radius:8px;padding:12px}.preview-note{font-size:12px;color:var(--muted);margin:0 0 16px}@media(prefers-reduced-motion:reduce){.growth-dot{transition:none!important}}@media(max-width:600px){main{padding:25px 12px}.card{padding:16px}.seg{display:flex;flex-direction:column}.seg button+button{border-left:0;border-top:1px solid var(--border)}}
-.growth-insights{margin-top:23px;padding:20px;border:1px solid var(--border);border-radius:10px;background:#f4f6f8}.growth-insights h2{font-size:18px;margin:0 0 8px}.insights-context,.insights-caution{font-size:12px;color:var(--ink-2);margin:0 0 12px}#growthTakeaways{margin:0;padding-left:19px;font-size:14px;color:var(--ink-2)}#growthTakeaways li{padding-left:3px;margin:0 0 13px}#growthTakeaways li:last-child{margin-bottom:0}#growthTakeaways strong{color:var(--ink);font-weight:650}.insights-caution{border-top:1px solid var(--grid);padding-top:12px;margin:15px 0 0}@media(max-width:600px){.growth-insights{padding:16px}#growthTakeaways{font-size:13px}}</style></head><body><main>
-<p class="eyebrow">TRAJECTORY</p><h1>PSAT and SAT Growth by School Type</h1>
+:root{--page:#ffffff;--surface:#ffffff;--ink:#111111;--ink-2:#555555;--muted:#898781;--grid:#e1e0d9;--axis:#c3c2b7;--border:rgba(11,11,11,.1);--need-lower:#2a78d6;--need-moderate:#eb6834;--need-high:#1baf7a;--need-none:#b5b3ab;--pos:#0b48b8;--wash:#f2f6fd;--tip-bg:#0b0b0b;--tip-ink:#f0efec}*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Inter",Arial,sans-serif}main{max-width:1000px;margin:auto;padding:50px 0 0 0}.eyebrow{color:var(--ink-2);font-size:12px;font-weight:650;letter-spacing:1.4px;margin:0 0 9px}h1{font-size:clamp(27px,4vw,38px);line-height:1.2;letter-spacing:-.7px;margin:0 0 22px}h2{font-size:15px;margin:0 0 9px}.card{background:var(--surface);border:1px solid #e3e3e3;border-radius:8px;padding:24px}.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}.seg button{font:inherit;font-size:14px;padding:10px 14px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}.seg button+button{border-left:1px solid var(--border)}.seg button[aria-pressed="true"]{background:var(--pos);color:white;font-weight:600}button:disabled{opacity:.5;cursor:wait}.sub{font-size:14px;color:var(--ink-2);margin:20px 0 8px}.meta{font-size:13px;color:var(--muted);margin:8px 0 14px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.chip{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--ink);padding:5px 10px;cursor:pointer}.chip:hover{background:var(--wash)}.chip[aria-pressed="false"]{color:var(--muted)}.chip[aria-pressed="false"] .sw{opacity:.25}.count{color:var(--muted)}.sw{width:9px;height:9px;border-radius:50%;display:inline-block}#swarm{width:100%;position:relative}#swarm svg{display:block;width:100%;height:auto;overflow:visible}.axis-label{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}.band-title{font-size:14px;font-weight:650;fill:var(--ink)}.band-meta{font-size:12px;fill:var(--ink-2)}.halo{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}.dot{stroke:var(--surface);stroke-width:1.5}.growth-dot{transform-box:view-box;transform-origin:0 0;transition:transform 650ms cubic-bezier(.22,.65,.3,1),opacity 300ms;cursor:help}.growth-dot:focus{stroke:var(--ink);stroke-width:2.5}.seg button:focus-visible,.chip:focus-visible,.growth-dot:focus-visible{outline:3px solid var(--pos);outline-offset:3px}.fig-note{font-size:12px;color:var(--muted);margin:13px 0 0}.takeaway{font-size:12px;color:var(--ink-2);border-top:1px solid var(--grid);padding-top:14px;margin-top:14px}.source{font-size:11px;color:var(--muted);margin:14px 0 0}#tip{position:fixed;z-index:10;pointer-events:none;opacity:0;max-width:285px;background:var(--tip-bg);color:var(--tip-ink);font-size:12px;line-height:1.6;padding:10px 13px;border-radius:8px}#growthError{background:#fff0f0;border:1px solid #e1aaaa;color:#8e2727;border-radius:8px;padding:12px}.preview-note{font-size:12px;color:var(--muted);margin:0 0 16px}@media(prefers-reduced-motion:reduce){.growth-dot{transition:none!important}}@media(max-width:600px){main{padding:25px 12px}.card{padding:16px}.seg{display:flex;flex-direction:column}.seg button+button{border-left:0;border-top:1px solid var(--border)}}
+.growth-insights{margin-top:23px;padding:20px;border:1px solid var(--border);border-radius:10px;background:#f2f6fd}.growth-insights h2{font-size:18px;margin:0 0 8px}.insights-context,.insights-caution{font-size:12px;color:var(--ink-2);margin:0 0 12px}#growthTakeaways{margin:0;padding-left:19px;font-size:14px;color:var(--ink-2)}#growthTakeaways li{padding-left:3px;margin:0 0 13px}#growthTakeaways li:last-child{margin-bottom:0}#growthTakeaways strong{color:var(--ink);font-weight:650}.insights-caution{border-top:1px solid var(--grid);padding-top:12px;margin:15px 0 0}@media(max-width:600px){.growth-insights{padding:16px}#growthTakeaways{font-size:13px}}</style></head><body>
+  <!-- NAVIGATION BAR -->
+  <div id="nav">
+    <div class="container">
+      <a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+      <div id="nav-links">
+        <a href="data.php" class="active">Data</a>
+        <a href="findings.php">Findings</a>
+        <a href="simulator.php">Simulator</a>
+        <a href="resources.php">Sources</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+
+  <!-- PAGE TITLE -->
+  <div id="page-hero">
+    <div class="container">
+      <a href="data.php" class="back-link">&larr; Back to Data</a>
+      <h1>PSAT and SAT Growth by School Type</h1>
+    </div>
+  </div>
+<main>
 
 <section class="card" aria-label="Growth by school type">
 <h2>Pick the growth window</h2>
@@ -117,21 +140,26 @@ header('Content-Type: text/html; charset=utf-8');
 <button type="button" data-window="p10-sat" aria-pressed="true">PSAT 10 → SAT</button>
 </div>
 <p id="growthError" role="alert" hidden></p>
-<p id="growthDescription" class="sub"></p>
-<p id="growthStatus" class="meta" role="status" aria-live="polite"></p>
+<p class="sub">Each dot represents one school. Rows show school type. Colors show financial-aid need level.</p>
 <div id="needChips" class="controls" role="group" aria-label="Show or hide need levels"></div>
 <div id="swarm"></div>
-<p id="growthCoverage" class="fig-note"></p>
 <aside class="growth-insights" aria-labelledby="insightsHeading">
 <h2 id="insightsHeading">Trends &amp; takeaways</h2>
-<p class="insights-context">Updates for the selected window. Medians give each eligible school equal weight; need-level buttons only dim dots.</p>
 <ul id="growthTakeaways"></ul>
 <p class="insights-caution">These patterns describe differences between reported school means. They do not establish why scores changed or measure individual student growth.</p>
 </aside>
-<p id="take1" class="takeaway"></p>
 </section>
-<p id="growthSource" class="source"></p>
-</main><div id="tip" role="tooltip"></div>
+</main>
+
+  <!-- BOTTOM BANNER -->
+  <div id="banner">
+    <div class="container">
+      <h2>See how your school's classes have grown.</h2>
+      <a href="data.php" class="button-white">Explore the Data</a>
+      <div class="clear"></div>
+    </div>
+  </div>
+<div id="tip" role="tooltip"></div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>const GrowthWindows = (() => {
   const WINDOWS = [
@@ -307,7 +335,7 @@ function renderGrowthInsights(key){
   }else if(info.typeGap===0){
     typeText=`All ${info.types.length} represented school types have the same median change: ${signed(info.types[0].median)} points. The number of schools differs by type.`;
   }else{
-    typeText=`The highest school-type median is ${signed(info.highestTypes[0].median)} points for ${typeNames(info.highestTypes)}. The lowest is ${signed(info.lowestTypes[0].median)} for ${typeNames(info.lowestTypes)}—a ${number(info.typeGap)}-point gap between type medians.`;
+    typeText=`The highest school-type median is ${signed(info.highestTypes[0].median)} points for ${typeNames(info.highestTypes)}. The lowest is ${signed(info.lowestTypes[0].median)} for ${typeNames(info.lowestTypes)}: A ${number(info.typeGap)}-point gap between type medians.`;
   }
   items.push(['School-type differences',typeText]);
   const timing=info.timing;
@@ -332,11 +360,7 @@ function renderGrowthInsights(key){
 
 function updateGrowthText(window,rows){
   const stats=GrowthWindows.summary(rows);
-  document.getElementById('growthDescription').textContent=`${window.label} · Each dot represents one school. Rows show school type; colors show need level.`;
-  document.getElementById('growthStatus').textContent=`${rows.length} schools with both scores · Median change ${stats.median===null?'—':signed(stats.median)} points`;
-  document.getElementById('growthCoverage').textContent=`${DATA.length-rows.length} schools are missing an endpoint for this window. The horizontal scale stays the same when you switch windows.`;
   chips.innerHTML=NEEDS.map(n=>`<button type="button" class="chip" aria-pressed="${activeNeeds.has(n.key)}" data-need="${esc(n.key)}"><span class="sw" style="background:var(${n.v})"></span>${esc(n.label)} <span class="count">${rows.filter(row=>row.need===n.key).length}</span></button>`).join('');
-  document.getElementById('take1').textContent='Hover, tap, or keyboard-focus a dot for its school and score change. Differences between school means do not necessarily track the same individual students.';
   renderGrowthInsights(window.key);
 }
 function drawSwarm(animate=false){
@@ -419,13 +443,11 @@ addEventListener('scroll',hideTip,{passive:true});
 }
 function growthLoadError(message){
   const error=document.getElementById('growthError');error.textContent=message;error.hidden=false;
-  document.getElementById('growthSource').textContent='The live database feed could not be loaded.';
   document.querySelectorAll('#growthWindows button').forEach(button=>button.disabled=true);
 }
 function growthFeedLoaded(rows){
   if(!Array.isArray(rows)||!rows.length){growthLoadError(rows.error||'No school rows were returned by the main table.');return;}
   initialiseGrowthPage(rows);
-  document.getElementById('growthSource').textContent='Live main-table query · '+rows.length+' schools · '+new Date().toLocaleTimeString();
 }
 const growthURL=new URL(window.location.href);
 growthURL.searchParams.set('format','json');

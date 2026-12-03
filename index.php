@@ -11,12 +11,12 @@
 	<!-- NAVIGATION BAR -->
 	<div id="nav">
 		<div class="container">
-			<a href="index.html" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+			<a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
 			<div id="nav-links">
-				<a href="data.html">Data</a>
-				<a href="findings.html">Findings</a>
-				<a href="simulator.html">Simulator</a>
-				<a href="resources.html">Sources</a>
+				<a href="data.php">Data</a>
+				<a href="findings.php">Findings</a>
+				<a href="simulator.php">Simulator</a>
+				<a href="resources.php">Sources</a>
 			</div>
 			<div class="clear"></div>
 		</div>
@@ -28,8 +28,8 @@
 			<div id="hero-text">
 				<h1>Discovering the trends that accelerate growth in academia</h1>
 				<p>We follow every graduating class from its PSAT to its SAT across Connecticut's high-schools, learning what actually helped students grow.</p>
-				<a href="simulator.html" class="button-white">Try the Simulator</a>
-				<a href="data.html" class="button-outline">Explore the data</a>
+				<a href="simulator.php" class="button-white">Try the Simulator</a>
+				<a href="data.php" class="button-outline">Explore the data</a>
 			</div>
 
 			<div id="hero-card">
@@ -69,7 +69,7 @@
 		<div id="explore-box">
 			<h2>Explore the Data and the Trends</h2>
 			<p>Filter by region, public or private, tuition and endowment, then follow any class from PSAT to SAT.</p>
-			<a href="data.html" class="button-blue">Explore Data &rarr;</a>
+			<a href="data.php" class="button-blue">Explore Data &rarr;</a>
 		</div>
 		<div class="clear"></div>
 	</div>
@@ -111,7 +111,7 @@
 			</div>
 			<p id="slider-note">Diagnostic 1180 &nbsp;<b>+130</b></p>
 			<p class="small-note">Estimates are based on growth patterns at Connecticut's top-growth schools.</p>
-			<a href="simulator.html" class="button-blue button-full">Start the simulator</a>
+			<a href="simulator.php" class="button-blue button-full">Start the simulator</a>
 		</div>
 		<div class="clear"></div>
 	</div>
@@ -120,7 +120,7 @@
 	<div id="banner">
 		<div class="container">
 			<h2>See how your school's classes have grown.</h2>
-			<a href="data.html" class="button-white">Explore the Data</a>
+			<a href="data.php" class="button-white">Explore the Data</a>
 			<div class="clear"></div>
 		</div>
 	</div>

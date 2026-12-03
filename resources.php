@@ -11,12 +11,12 @@
 	<!-- NAVIGATION BAR -->
 	<div id="nav">
 		<div class="container">
-			<a href="index.html" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+			<a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
 			<div id="nav-links">
-				<a href="data.html">Data</a>
-				<a href="findings.html">Findings</a>
-				<a href="simulator.html">Simulator</a>
-				<a href="resources.html" class="active">Sources</a>
+				<a href="data.php">Data</a>
+				<a href="findings.php">Findings</a>
+				<a href="simulator.php">Simulator</a>
+				<a href="resources.php" class="active">Sources</a>
 			</div>
 			<div class="clear"></div>
 		</div>
@@ -97,7 +97,7 @@
 	<div id="banner">
 		<div class="container">
 			<h2>See how your school's classes have grown.</h2>
-			<a href="data.html" class="button-white">Explore the Data</a>
+			<a href="data.php" class="button-white">Explore the Data</a>
 			<div class="clear"></div>
 		</div>
 	</div>

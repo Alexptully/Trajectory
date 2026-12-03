@@ -504,37 +504,127 @@ a.source-card:hover .arrow {
 	margin: 0 0 40px 0;
 }
 
-/* Each card is a link. The title floats left and the preview image floats right. */
+/* Three cards side by side. Each is 294px + 3px border on both sides = 300px.
+   300 + 50 + 300 + 50 + 300 = 1000px. */
 .data-card {
-	display: block;
-	height: 330px;
+	position: relative;
+	float: left;
+	width: 294px;
+	height: 414px;
+	margin-right: 50px;
 	background-color: white;
+	border: 3px solid white;
 	border-radius: 14px;
-	margin-bottom: 50px;
 	overflow: hidden;
 	color: #111111;
 }
 
+.data-card.last {
+	margin-right: 0;
+}
+
+.data-card:hover {
+	border-color: #9db5ea;
+}
+
+/* Keeps the text on top of the image and fade layers. */
+.data-card h2, .data-card p {
+	position: relative;
+	z-index: 1;
+}
+
 .data-card h2 {
-	float: left;
-	width: 260px;
-	font-size: 30px;
+	font-size: 26px;
 	font-weight: 600;
 	line-height: 1.3;
-	margin: 105px 0 0 55px;
+	margin: 40px 30px 14px 30px;
 }
 
-.data-card img {
-	float: right;
-	width: 560px;
-	height: 330px;
+.data-card p {
+	font-size: 15px;
+	line-height: 1.5;
+	color: #555555;
+	margin: 0 30px 18px 30px;
 }
 
-.data-card:hover h2 {
+/* White button pinned to the bottom left, above the image. Same size and corners as the other buttons.
+   left: 15px lines the text up with the title (30 - 14 padding - 1 border). */
+.data-card .view {
+	position: absolute;
+	left: 15px;
+	bottom: 25px;
+	z-index: 2;
+	background-color: white;
+	border: 1px solid white;
+	border-radius: 4px;
+	padding: 10px 14px;
+	font-size: 13px;
+	font-weight: 600;
 	color: #0b48b8;
+}
+
+.data-card:hover .view {
+	border-color: #0b48b8;
+}
+
+/* The preview sits at the bottom of the card, invisible until you hover. */
+.data-card img {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 294px;
+	height: 170px;
+	object-fit: cover;
+	object-position: top;
+	opacity: 0;
+	transition: opacity 0.3s;
+}
+
+.data-card:hover img {
+	opacity: 1;
+}
+
+/* A white-to-see-through layer over the top of the image, so it fades in from the bottom up. */
+.data-card .fade {
+	position: absolute;
+	left: 0;
+	bottom: 70px;
+	width: 294px;
+	height: 100px;
+	background: linear-gradient(white, transparent);
 }
 
 #banner.banner-joined {
 	margin-top: 0;
 	border-top: 1px solid #8eaee6;
+}
+
+/* ===== DATA VIZ PAGES (title area at the top) ===== */
+#page-hero {
+	background-color: #0b48b8;
+	color: white;
+	padding: 60px 0 55px 0;
+}
+
+#page-hero .back-link {
+	display: inline-block;
+	color: white;
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 16px;
+}
+
+#page-hero h1 {
+	font-size: 38px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: white;
+	margin: 0 0 12px 0;
+}
+
+#page-hero p {
+	width: 760px;
+	font-size: 15px;
+	color: #dfe8fa;
+	margin: 0;
 }
