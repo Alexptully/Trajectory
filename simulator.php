@@ -59,8 +59,8 @@ if(isset($_POST["save"])) {
 <title>Trajectory | Simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
 
     /* ---------- Trajectory design system (from the Figma "05 Design system" frame) ----------
@@ -798,34 +798,46 @@ if(isset($_POST["save"])) {
 */
 function key_name($key) { return trim(preg_replace('/[^a-z0-9]+/', '_', strtolower($key)), '_'); }
 
+// Return the first of these column names that this row has (or null), so a missing column can't cause warnings.
+function pick($r, $names) {
+    foreach($names as $name) {
+        if(isset($r[$name]) && $r[$name] !== "") { return $r[$name]; }
+    }
+    return null;
+}
+
 $schoolrows = array();
 $results = $mysql->query("SELECT * FROM $schooltable");
 while( $row = $results->fetch_assoc() ) {
     $r = array();
     foreach($row as $key => $value) { $r[key_name($key)] = $value; }
 
-    $total = floatval($r["sat_total_mean"]);
-    $psat = floatval($r["psat11_total_mean"]);
+    $total = floatval(pick($r, ["sat_total_mean", "sat_total"]));
+    $psat = floatval(pick($r, ["psat11_total_mean", "psat_11_total_mean", "psat11_total"]));
     if($total <= 0) { continue; }   // skip schools without an SAT average
 
+    // The simulator wants low-income as a fraction (0.59). If the table stores a percent (59), divide by 100.
+    $lowincome = pick($r, ["low_income_free_reduced_meals", "low_income_pct", "pct_low_income", "percent_low_income", "low_income_percent", "low_income", "lowinc"]);
+    if($lowincome !== null && floatval($lowincome) > 1) { $lowincome = floatval($lowincome) / 100; }
+
     $schoolrows[] = array(
-        "id" => $r["id"],
-        "name" => $r["school"],
-        "type" => $r["school_type_group"],
-        "town" => $r["town"],
-        "county" => $r["county"],
-        "testers" => $r["sat_testers"],
-        "erw" => $r["sat_erw_mean"],
-        "math" => $r["sat_math_mean"],
-        "total" => $r["sat_total_mean"],
-        "psat" => $r["psat11_total_mean"],
+        "id" => pick($r, ["id", "school_id"]),
+        "name" => pick($r, ["school", "school_name"]),
+        "type" => pick($r, ["school_type_group", "school_type"]),
+        "town" => pick($r, ["town", "city"]),
+        "county" => pick($r, ["county"]),
+        "testers" => pick($r, ["sat_testers"]),
+        "erw" => pick($r, ["sat_erw_mean", "sat_erw"]),
+        "math" => pick($r, ["sat_math_mean", "sat_math"]),
+        "total" => $total,
+        "psat" => ($psat > 0) ? $psat : null,
         "growth" => ($psat > 0) ? $total - $psat : null,
-        "lowincome" => $r["low_income_free_reduced_meals"],
-        "need" => $r["need_level_band"],
-        "ap" => $r["ap_courses"],
-        "satprep" => $r["sat_psat_test_prep"],
-        "tutoring" => $r["tutoring_academic_support"],
-        "notes" => $r["status_notes"]
+        "lowincome" => $lowincome,
+        "need" => pick($r, ["need_level_band", "need_level"]),
+        "ap" => pick($r, ["ap_courses"]),
+        "satprep" => pick($r, ["sat_psat_test_prep"]),
+        "tutoring" => pick($r, ["tutoring_academic_support"]),
+        "notes" => pick($r, ["status_notes"])
     );
 }
 

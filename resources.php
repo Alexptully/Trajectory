@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<title>Trajectory | Sources</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css">
+	<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -43,13 +43,15 @@
 			<span class="arrow">&rarr;</span>
 		</a>
 
-		<a href="#" class="source-card">
-			<h3>Data Source 2</h3>
+		<a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202019.pdf" class="source-card" target="_blank">
+			<h3>Data Report 2</h3>
+			<p>Grade Summary by School (SAT, AP, PSAT/NMSQT and PSAT 10) from 2018-2019</p>
 			<span class="arrow">&rarr;</span>
 		</a>
 
-		<a href="#" class="source-card source-card-last">
-			<h3>Data Source 3</h3>
+		<a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202020.pdf" class="source-card source-card-last" target="_blank">
+			<h3>Data Report 3</h3>
+			<p>Grade Summary by School (SAT, AP, PSAT/NMSQT and PSAT 10) from 2019-2020</p>
 			<span class="arrow">&rarr;</span>
 		</a>
 		<div class="clear"></div>

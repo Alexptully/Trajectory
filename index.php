@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<title>Trajectory | Home</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css">
+	<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -138,7 +138,7 @@
 	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 	<script>
 		// localStorage remembers things in this browser, so the tour only shows until someone closes it.
-		if (localStorage.getItem("tourSeen") != "yes") {
+		if (localStorage.getItem("tourClosed") != "yes") {
 			$("#tour").show();
 			// If the browser blocks autoplay, show the normal video buttons so they can press Play.
 			$("#tour-video")[0].play().catch(function() {
@@ -155,7 +155,7 @@
 		$("#tour-close").click(function() {
 			$("#tour-video")[0].pause();
 			$("#tour").hide();
-			localStorage.setItem("tourSeen", "yes");
+			localStorage.setItem("tourClosed", "yes");
 		});
 	</script>
 

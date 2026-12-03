@@ -1,4 +1,9 @@
 /* ===== GENERAL ===== */
+/* Always show the scrollbar so pages don't shift sideways when one is shorter than the screen. */
+html {
+	overflow-y: scroll;
+}
+
 body {
 	margin: 0;
 	font-family: "Inter", Arial, sans-serif;
@@ -61,7 +66,10 @@ a {
 }
 
 /* ===== NAVIGATION ===== */
+/* The font and line-height are set here so pages with their own styles can't change the nav. */
 #nav {
+	font-family: "Inter", Arial, sans-serif;
+	line-height: 20px;
 	padding: 26px 0;
 	border-bottom: 1px solid #dddddd;
 }
@@ -83,10 +91,14 @@ a {
 	float: right;
 }
 
+/* Each link gets the same fixed width, so the bold active link can't push the others. */
 #nav-links a {
+	display: inline-block;
+	width: 76px;
+	text-align: center;
 	color: #333333;
 	font-size: 13px;
-	margin-left: 34px;
+	margin-left: 10px;
 }
 
 #nav-links a:hover {
