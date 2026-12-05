@@ -7,6 +7,11 @@ $host = 'webdev.iyaserver.com';
 $userid = 'aptully_guest';
 $userpw = "ThisIsThePassword";
 $db = 'aptully_Trajectory';
+
+// newer PHP stops the whole page on any SQL error; this makes a failed query
+// just return false instead, so the page can still load if the views are missing
+mysqli_report(MYSQLI_REPORT_OFF);
+
 $mysql = new mysqli($host, $userid, $userpw, $db);
 $mysql->set_charset('utf8mb4');
 
