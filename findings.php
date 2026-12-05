@@ -1,10 +1,54 @@
+<?php
+/*
+	PART 1: REQUIRED. Place ONCE at top of file (before html)
+	Same database login as the other Trajectory pages (simulator.php, beat-the-odds.php).
+*/
+$host = 'webdev.iyaserver.com';
+$userid = 'aptully_guest';
+$userpw = "ThisIsThePassword";
+$db = 'aptully_Trajectory';
+$mysql = new mysqli($host, $userid, $userpw, $db);
+$mysql->set_charset('utf8mb4');
+
+/*
+	PART 2: one query per summary VIEW (see trajectory_views.sql)
+	The views already do the math (COUNT, SUM, AVG of SAT minus PSAT),
+	so every grid on this page is an aggregate conclusion, not raw school rows.
+*/
+$typesql = "SELECT * FROM growth_by_school_type";
+$needsql = "SELECT * FROM growth_by_need_level";
+$countysql = "SELECT * FROM growth_by_county";
+
+$typeresults = $mysql->query($typesql);
+$needresults = $mysql->query($needsql);
+$countyresults = $mysql->query($countysql);
+
+// if the views haven't been created yet, the rest of the page still loads
+$viewsready = ($typeresults && $needresults && $countyresults);
+
+// put each view's rows in a list (the takeaway sentences use the first and last rows)
+$typerows = array();
+$needrows = array();
+$countyrows = array();
+if($viewsready) {
+    while( $currentrow = $typeresults->fetch_assoc() ) { $typerows[] = $currentrow; }
+    while( $currentrow = $needresults->fetch_assoc() ) { $needrows[] = $currentrow; }
+    while( $currentrow = $countyresults->fetch_assoc() ) { $countyrows[] = $currentrow; }
+}
+
+// shows growth as +92 (or -12)
+function signed($number) {
+    $number = intval($number);
+    return ($number > 0 ? "+" : "") . $number;
+}
+?> <!-- end of php block -->
 <!DOCTYPE html>
 <html>
 <head>
 	<meta charset="UTF-8">
 	<title>Trajectory | Findings</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css?v=3">
+	<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -31,6 +75,126 @@
 	</div>
 
 	<div class="container">
+
+		<!-- GROWTH ACROSS ALL SCHOOLS: three data grids, one per summary view -->
+		<h2 class="findings-title">Growth across all 197 schools</h2>
+		<p class="findings-note">Before looking at the top ten, here is how every school we track grew, grouped three ways. Growth is how far a school's SAT average rose above its PSAT average.</p>
+<?php
+	if(!$viewsready) {
+		// put the error into a comment block of the webpage, show a short note on screen
+		echo "<!-- SQL error: " . $mysql->error . " -->";
+?>
+		<p class="takeaway">The summary tables will appear here once <b>trajectory_views.sql</b> has been run in phpMyAdmin.</p>
+<?php
+	} else {
+		echo "<!-- SQL: $typesql | $needsql | $countysql -->";
+		$lastcounty = $countyrows[count($countyrows) - 1];
+?>
+
+		<!-- GRID 1: SCHOOL TYPE -->
+		<h3 class="grid-title">By school type</h3>
+		<p class="grid-view">View: growth_by_school_type</p>
+		<p class="takeaway"><b><?= $typerows[0]["SchoolType"] ?></b> schools grew the most, an average of <b><?= signed($typerows[0]["AvgGrowth10"]) ?></b> points from PSAT 10 to SAT.</p>
+		<table class="grid">
+			<tr>
+				<th class="left">School type</th>
+				<th>Schools</th>
+				<th>SAT testers</th>
+				<th>Avg PSAT 10</th>
+				<th>Avg SAT</th>
+				<th class="left">Avg growth PSAT 10 &rarr; SAT</th>
+				<th>Avg growth PSAT 11 &rarr; SAT</th>
+				<th>Best school growth</th>
+			</tr>
+<?php
+		$rownumber = 0;
+		foreach($typerows as $currentrow) { // OPEN/active php loop
+?>
+			<tr<?php if($rownumber == 0) { echo ' class="top"'; } ?>>
+				<td class="left group"><?= $currentrow["SchoolType"] ?></td>
+				<td><?= $currentrow["Schools"] ?></td>
+				<td><?= number_format($currentrow["SATTesters"]) ?></td>
+				<td><?= intval($currentrow["AvgPSAT10"]) ?></td>
+				<td><?= intval($currentrow["AvgSAT"]) ?></td>
+				<td class="growth"><span class="bar" style="width: <?= max(0, intval($currentrow["AvgGrowth10"])) ?>px"></span><?= signed($currentrow["AvgGrowth10"]) ?></td>
+				<td><?= signed($currentrow["AvgGrowth11"]) ?></td>
+				<td><?= signed($currentrow["BestGrowth10"]) ?></td>
+			</tr>
+<?php
+			$rownumber++;
+		} // end php loop
+?>
+		</table>
+		<p class="grid-note">Groups with only one to three schools (alternative, early/middle college, endowed academy) can swing a lot from a single school.</p>
+
+		<!-- GRID 2: NEED LEVEL -->
+		<h3 class="grid-title">By need level</h3>
+		<p class="grid-view">View: growth_by_need_level</p>
+		<p class="takeaway">Lower-need schools grew <b><?= signed($needrows[0]["AvgGrowth10"]) ?></b> points on average and high-need schools grew <b><?= signed($needrows[2]["AvgGrowth10"]) ?></b>. The gap is real, but almost every school in every band still grew.</p>
+		<table class="grid">
+			<tr>
+				<th class="left">Need level</th>
+				<th>Schools</th>
+				<th>Avg % low-income</th>
+				<th>Avg PSAT 10</th>
+				<th>Avg SAT</th>
+				<th class="left">Avg growth PSAT 10 &rarr; SAT</th>
+				<th>Schools that grew</th>
+			</tr>
+<?php
+		foreach($needrows as $currentrow) { // OPEN/active php loop
+?>
+			<tr>
+				<td class="left group"><?= $currentrow["NeedLevel"] ?></td>
+				<td><?= $currentrow["Schools"] ?></td>
+				<td><?= $currentrow["AvgLowIncomePct"] === null ? "&ndash;" : intval($currentrow["AvgLowIncomePct"]) . "%" ?></td>
+				<td><?= intval($currentrow["AvgPSAT10"]) ?></td>
+				<td><?= intval($currentrow["AvgSAT"]) ?></td>
+				<td class="growth"><span class="bar" style="width: <?= max(0, intval($currentrow["AvgGrowth10"])) ?>px"></span><?= signed($currentrow["AvgGrowth10"]) ?></td>
+				<td><?= intval($currentrow["PctSchoolsGrew"]) ?>%</td>
+			</tr>
+<?php
+		} // end php loop
+?>
+		</table>
+		<p class="grid-note">Need level is the state's band for a school's share of low-income students, English learners and students with disabilities.</p>
+
+		<!-- GRID 3: COUNTY -->
+		<h3 class="grid-title">By county</h3>
+		<p class="grid-view">View: growth_by_county</p>
+		<p class="takeaway"><b><?= $countyrows[0]["County"] ?></b> County is at the top (<b><?= signed($countyrows[0]["AvgGrowth10"]) ?></b>) and <b><?= $lastcounty["County"] ?></b> County is at the bottom (<b><?= signed($lastcounty["AvgGrowth10"]) ?></b>). A high average SAT does not always mean high growth.</p>
+		<table class="grid">
+			<tr>
+				<th class="left">County</th>
+				<th>Schools</th>
+				<th>SAT testers</th>
+				<th>Avg SAT</th>
+				<th class="left">Avg growth PSAT 10 &rarr; SAT</th>
+				<th>Avg growth PSAT 11 &rarr; SAT</th>
+				<th class="left">Top-growth school</th>
+			</tr>
+<?php
+		$rownumber = 0;
+		foreach($countyrows as $currentrow) { // OPEN/active php loop
+?>
+			<tr<?php if($rownumber == 0) { echo ' class="top"'; } ?>>
+				<td class="left group"><?= $currentrow["County"] ?></td>
+				<td><?= $currentrow["Schools"] ?></td>
+				<td><?= number_format($currentrow["SATTesters"]) ?></td>
+				<td><?= intval($currentrow["AvgSAT"]) ?></td>
+				<td class="growth"><span class="bar" style="width: <?= max(0, intval($currentrow["AvgGrowth10"])) ?>px"></span><?= signed($currentrow["AvgGrowth10"]) ?></td>
+				<td><?= signed($currentrow["AvgGrowth11"]) ?></td>
+				<td class="left"><?= $currentrow["TopGrowthSchool"] ?></td>
+			</tr>
+<?php
+			$rownumber++;
+		} // end php loop
+?>
+		</table>
+		<p class="grid-note">Averages count every school once. Growth averages only use schools that have both a PSAT and an SAT score.</p>
+<?php
+	} // end of views check
+?>
 
 		<!-- TOP 10 TABLE -->
 		<h2 class="findings-title">The ten biggest gains</h2>
