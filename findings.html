@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<!-- Static copy of findings.php for GitHub Pages (PHP does not run there).
+     Every number below comes from the three views in trajectory_views.sql. -->
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Trajectory | Findings</title>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+	<!-- NAVIGATION BAR -->
+	<div id="nav">
+		<div class="container">
+			<a href="index.html" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+			<div id="nav-links">
+				<a href="data.html">Data</a>
+				<a href="findings.html" class="active">Findings</a>
+				<a href="simulator.html">Simulator</a>
+				<a href="resources.html">Sources</a>
+			</div>
+			<div class="clear"></div>
+		</div>
+	</div>
+
+	<!-- FINDINGS HERO -->
+	<div id="findings-hero">
+		<div class="container">
+			<h1>Which schools grew the most?</h1>
+			<p>Three summaries of Connecticut's high schools, each grouped a different way. Growth is how far a school's SAT average rose above its PSAT average.</p>
+		</div>
+	</div>
+
+	<div class="container">
+
+		<!-- GRID 1: SCHOOL TYPE -->
+		<div class="grid-section">
+			<h2 class="grid-title">Growth by school type</h2>
+			<p class="grid-view">View: growth_by_school_type</p>
+			<p class="takeaway"><b>Traditional</b> schools grew the most, an average of <b>+92</b> points from PSAT 10 to SAT.</p>
+			<table class="grid">
+				<tr>
+					<th class="left">School type</th>
+					<th>Schools</th>
+					<th>SAT testers</th>
+					<th>Avg PSAT 10</th>
+					<th>Avg SAT</th>
+					<th class="left">Avg growth PSAT 10 &rarr; SAT</th>
+					<th>Avg growth PSAT 11 &rarr; SAT</th>
+					<th>Best school growth</th>
+				</tr>
+				<tr class="top">
+					<td class="left group">Traditional</td>
+					<td>138</td>
+					<td>29,808</td>
+					<td>939</td>
+					<td>1026</td>
+					<td class="growth"><span class="bar" style="width: 92px"></span>+92</td>
+					<td>+43</td>
+					<td>+149</td>
+				</tr>
+				<tr>
+					<td class="left group">Endowed academy</td>
+					<td>3</td>
+					<td>985</td>
+					<td>914</td>
+					<td>1005</td>
+					<td class="growth"><span class="bar" style="width: 91px"></span>+91</td>
+					<td>+48</td>
+					<td>+95</td>
+				</tr>
+				<tr>
+					<td class="left group">Magnet</td>
+					<td>29</td>
+					<td>2,542</td>
+					<td>874</td>
+					<td>962</td>
+					<td class="growth"><span class="bar" style="width: 83px"></span>+83</td>
+					<td>+35</td>
+					<td>+159</td>
+				</tr>
+				<tr>
+					<td class="left group">Charter</td>
+					<td>7</td>
+					<td>350</td>
+					<td>824</td>
+					<td>904</td>
+					<td class="growth"><span class="bar" style="width: 80px"></span>+80</td>
+					<td>+56</td>
+					<td>+134</td>
+				</tr>
+				<tr>
+					<td class="left group">Early/Middle College</td>
+					<td>3</td>
+					<td>157</td>
+					<td>854</td>
+					<td>949</td>
+					<td class="growth"><span class="bar" style="width: 58px"></span>+58</td>
+					<td>+40</td>
+					<td>+80</td>
+				</tr>
+				<tr>
+					<td class="left group">Technical (CTE)</td>
+					<td>16</td>
+					<td>2,312</td>
+					<td>840</td>
+					<td>889</td>
+					<td class="growth"><span class="bar" style="width: 49px"></span>+49</td>
+					<td>+24</td>
+					<td>+83</td>
+				</tr>
+				<tr>
+					<td class="left group">Alternative</td>
+					<td>1</td>
+					<td>14</td>
+					<td>785</td>
+					<td>827</td>
+					<td class="growth"><span class="bar" style="width: 42px"></span>+42</td>
+					<td>+71</td>
+					<td>+42</td>
+				</tr>
+			</table>
+			<p class="grid-note">Groups with only one to three schools (alternative, early/middle college, endowed academy) can swing a lot from a single school.</p>
+		</div>
+
+		<!-- GRID 2: NEED LEVEL -->
+		<div class="grid-section">
+			<h2 class="grid-title">Growth by need level</h2>
+			<p class="grid-view">View: growth_by_need_level</p>
+			<p class="takeaway">Lower-need schools grew <b>+104</b> points on average and high-need schools grew <b>+70</b>. The gap is real, but almost every school in every band still grew.</p>
+			<table class="grid">
+				<tr>
+					<th class="left">Need level</th>
+					<th>Schools</th>
+					<th>Avg % low-income</th>
+					<th>Avg PSAT 10</th>
+					<th>Avg SAT</th>
+					<th class="left">Avg growth PSAT 10 &rarr; SAT</th>
+					<th>Schools that grew</th>
+				</tr>
+				<tr>
+					<td class="left group">Lower need</td>
+					<td>67</td>
+					<td>19%</td>
+					<td>1010</td>
+					<td>1113</td>
+					<td class="growth"><span class="bar" style="width: 104px"></span>+104</td>
+					<td>98%</td>
+				</tr>
+				<tr>
+					<td class="left group">Moderate need</td>
+					<td>73</td>
+					<td>46%</td>
+					<td>894</td>
+					<td>977</td>
+					<td class="growth"><span class="bar" style="width: 79px"></span>+79</td>
+					<td>99%</td>
+				</tr>
+				<tr>
+					<td class="left group">High need</td>
+					<td>53</td>
+					<td>75%</td>
+					<td>820</td>
+					<td>887</td>
+					<td class="growth"><span class="bar" style="width: 70px"></span>+70</td>
+					<td>96%</td>
+				</tr>
+				<tr>
+					<td class="left group">No data</td>
+					<td>4</td>
+					<td>&ndash;</td>
+					<td>854</td>
+					<td>942</td>
+					<td class="growth"><span class="bar" style="width: 88px"></span>+88</td>
+					<td>100%</td>
+				</tr>
+			</table>
+			<p class="grid-note">Need level is the state's band for a school's share of low-income students, English learners and students with disabilities.</p>
+		</div>
+
+		<!-- GRID 3: COUNTY -->
+		<div class="grid-section">
+			<h2 class="grid-title">Growth by county</h2>
+			<p class="grid-view">View: growth_by_county</p>
+			<p class="takeaway"><b>Tolland</b> County is at the top (<b>+103</b>) and <b>Litchfield</b> County is at the bottom (<b>+65</b>). A high average SAT does not always mean high growth.</p>
+			<table class="grid">
+				<tr>
+					<th class="left">County</th>
+					<th>Schools</th>
+					<th>SAT testers</th>
+					<th>Avg SAT</th>
+					<th class="left">Avg growth PSAT 10 &rarr; SAT</th>
+					<th>Avg growth PSAT 11 &rarr; SAT</th>
+					<th class="left">Top-growth school</th>
+				</tr>
+				<tr class="top">
+					<td class="left group">Tolland</td>
+					<td>9</td>
+					<td>1,469</td>
+					<td>1083</td>
+					<td class="growth"><span class="bar" style="width: 103px"></span>+103</td>
+					<td>+38</td>
+					<td class="left">Tolland High School</td>
+				</tr>
+				<tr>
+					<td class="left group">Fairfield</td>
+					<td>37</td>
+					<td>9,726</td>
+					<td>1030</td>
+					<td class="growth"><span class="bar" style="width: 103px"></span>+103</td>
+					<td>+45</td>
+					<td class="left">Greenwich High School</td>
+				</tr>
+				<tr>
+					<td class="left group">Middlesex</td>
+					<td>12</td>
+					<td>1,558</td>
+					<td>1049</td>
+					<td class="growth"><span class="bar" style="width: 98px"></span>+98</td>
+					<td>+50</td>
+					<td class="left">Old Saybrook Senior High School</td>
+				</tr>
+				<tr>
+					<td class="left group">New London</td>
+					<td>18</td>
+					<td>2,794</td>
+					<td>1022</td>
+					<td class="growth"><span class="bar" style="width: 86px"></span>+86</td>
+					<td>+34</td>
+					<td class="left">Marine Science Magnet High School</td>
+				</tr>
+				<tr>
+					<td class="left group">Hartford</td>
+					<td>52</td>
+					<td>9,065</td>
+					<td>986</td>
+					<td class="growth"><span class="bar" style="width: 85px"></span>+85</td>
+					<td>+41</td>
+					<td class="left">Farmington High School</td>
+				</tr>
+				<tr>
+					<td class="left group">New Haven</td>
+					<td>44</td>
+					<td>8,593</td>
+					<td>954</td>
+					<td class="growth"><span class="bar" style="width: 79px"></span>+79</td>
+					<td>+39</td>
+					<td class="left">Cheshire High School</td>
+				</tr>
+				<tr>
+					<td class="left group">Windham</td>
+					<td>11</td>
+					<td>1,225</td>
+					<td>946</td>
+					<td class="growth"><span class="bar" style="width: 69px"></span>+69</td>
+					<td>+36</td>
+					<td class="left">Parish Hill Middle/High School</td>
+				</tr>
+				<tr>
+					<td class="left group">Litchfield</td>
+					<td>14</td>
+					<td>1,738</td>
+					<td>1014</td>
+					<td class="growth"><span class="bar" style="width: 65px"></span>+65</td>
+					<td>+40</td>
+					<td class="left">Shepaug Valley School</td>
+				</tr>
+			</table>
+			<p class="grid-note">Averages count every school once. Growth averages only use schools that have both a PSAT and an SAT score.</p>
+		</div>
+
+	</div>
+
+	<!-- BOTTOM BANNER -->
+	<div id="banner">
+		<div class="container">
+			<h2>See how your school's classes have grown.</h2>
+			<a href="data.html" class="button-white">Explore the Data</a>
+			<div class="clear"></div>
+		</div>
+	</div>
+
+</body>
+</html>
