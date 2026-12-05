@@ -66,7 +66,7 @@ try {
     }
     $mysql->close();
     // Set to 'fraction' ONLY if the stored values are 0–1 rather than 0–100.
-    $lowIncomeUnit = 'percent';
+    $lowIncomeUnit = 'fraction'; // the database stores pct_low_income as 0–1 (for example 0.307)
     if ($lowIncomeUnit === 'fraction') foreach ($schools as &$item) {
         if ($item['lowinc'] !== null) $item['lowinc'] *= 100;
     }
