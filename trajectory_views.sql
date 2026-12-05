@@ -1,5 +1,6 @@
 -- Trajectory · Summary views
--- Run once in phpMyAdmin (Trajectory database, SQL tab). findings.php reads these three views.
+-- Run once in phpMyAdmin (Trajectory database, SQL tab). The data pages read these three views (through summary-view.php):
+-- school-type-growth.php, beat-the-odds.php (need level) and connecticutgrowthmap.php (county).
 -- They are built on ct_sat_psat_high_schools, the same table the other Trajectory pages use.
 -- Each view turns the one-row-per-school table into a conclusion: which groups of schools grew the most
 -- from PSAT to SAT. Growth = a school's SAT Total mean minus the same school's PSAT Total mean.

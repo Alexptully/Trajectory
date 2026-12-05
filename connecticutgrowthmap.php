@@ -92,7 +92,7 @@ if (isset($_GET['data'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Connecticut Growth Map</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
   <style>
     :root { --navy:#111111; --blue:#0b48b8; --line:#e3e3e3; --muted:#555555; }
     * { box-sizing:border-box; }
@@ -209,6 +209,57 @@ if (isset($_GET['data'])) {
           <div id="schoolList"></div>
         </aside>
       </div>
+    </section>
+
+    <!-- SUMMARY TABLE: read from the growth_by_county view -->
+<?php
+	include("summary-view.php");
+	$countyrows = getsummary("growth_by_county");
+?>
+    <section id="summary" aria-labelledby="summaryHeading">
+      <h2 id="summaryHeading">By the numbers: growth by county</h2>
+      <p class="summary-view">Every school counted once &middot; View: growth_by_county</p>
+<?php
+	if(count($countyrows) == 0) {
+?>
+      <p class="summary-takeaway">This summary table will appear here once <b>trajectory_views.sql</b> has been run in phpMyAdmin.</p>
+<?php
+	} else {
+		$lastcounty = $countyrows[count($countyrows) - 1];
+?>
+      <p class="summary-takeaway"><b><?= $countyrows[0]["County"] ?></b> County is at the top (<b><?= withsign($countyrows[0]["AvgGrowth10"]) ?></b>) and <b><?= $lastcounty["County"] ?></b> County is at the bottom (<b><?= withsign($lastcounty["AvgGrowth10"]) ?></b>). Unlike the map, this table shows raw growth (SAT minus PSAT 10), not growth beyond prediction.</p>
+      <table class="summary-grid">
+        <tr>
+          <th class="summary-left">County</th>
+          <th>Schools</th>
+          <th>SAT testers</th>
+          <th>Avg SAT</th>
+          <th class="summary-left">Avg growth PSAT 10 &rarr; SAT</th>
+          <th>Avg growth PSAT 11 &rarr; SAT</th>
+          <th class="summary-left">Top-growth school</th>
+        </tr>
+<?php
+		$rownumber = 0;
+		foreach($countyrows as $currentrow) { // OPEN/active php loop
+?>
+        <tr<?php if($rownumber == 0) { echo ' class="summary-top"'; } ?>>
+          <td class="summary-left summary-group"><?= $currentrow["County"] ?></td>
+          <td><?= $currentrow["Schools"] ?></td>
+          <td><?= number_format($currentrow["SATTesters"]) ?></td>
+          <td><?= intval($currentrow["AvgSAT"]) ?></td>
+          <td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["AvgGrowth10"])) ?>px"></span><?= withsign($currentrow["AvgGrowth10"]) ?></td>
+          <td><?= withsign($currentrow["AvgGrowth11"]) ?></td>
+          <td class="summary-left"><?= $currentrow["TopGrowthSchool"] ?></td>
+        </tr>
+<?php
+			$rownumber++;
+		} // end php loop
+?>
+      </table>
+      <p class="summary-note">A high average SAT does not always mean high growth. Growth averages only use schools that have both scores.</p>
+<?php
+	} // end of rows check
+?>
     </section>
   </main>
 

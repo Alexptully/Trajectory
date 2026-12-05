@@ -92,7 +92,7 @@ if (isset($_GET['data'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Which schools beat the odds?</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <style>
     /* 1. PAGE COLORS AND LAYOUT */
     :root { --navy:#111111; --blue:#0b48b8; --red:#bc5147; --line:#e3e3e3; }
@@ -175,6 +175,54 @@ if (isset($_GET['data'])) {
       <button id="closeResearch" type="button">Close research</button>
       <h2 id="researchTitle" style="margin-top:16px"></h2>
       <div id="researchText"></div>
+    </section>
+
+    <!-- SUMMARY TABLE: read from the growth_by_need_level view -->
+<?php
+	include("summary-view.php");
+	$needrows = getsummary("growth_by_need_level");
+?>
+    <section id="summary" aria-labelledby="summaryHeading">
+      <h2 id="summaryHeading">By the numbers: growth by need level</h2>
+      <p class="summary-view">Every school counted once &middot; View: growth_by_need_level</p>
+<?php
+	if(count($needrows) == 0) {
+?>
+      <p class="summary-takeaway">This summary table will appear here once <b>trajectory_views.sql</b> has been run in phpMyAdmin.</p>
+<?php
+	} else {
+?>
+      <p class="summary-takeaway">Before any prediction, lower-need schools grew <b><?= withsign($needrows[0]["AvgGrowth10"]) ?></b> points on average and high-need schools grew <b><?= withsign($needrows[2]["AvgGrowth10"]) ?></b>. That gap is why the chart above predicts each school's gain from its share of low-income students.</p>
+      <table class="summary-grid">
+        <tr>
+          <th class="summary-left">Need level</th>
+          <th>Schools</th>
+          <th>Avg % low-income</th>
+          <th>Avg PSAT 10</th>
+          <th>Avg SAT</th>
+          <th class="summary-left">Avg growth PSAT 10 &rarr; SAT</th>
+          <th>Schools that grew</th>
+        </tr>
+<?php
+		foreach($needrows as $currentrow) { // OPEN/active php loop
+?>
+        <tr>
+          <td class="summary-left summary-group"><?= $currentrow["NeedLevel"] ?></td>
+          <td><?= $currentrow["Schools"] ?></td>
+          <td><?= $currentrow["AvgLowIncomePct"] === null ? "&ndash;" : intval($currentrow["AvgLowIncomePct"]) . "%" ?></td>
+          <td><?= intval($currentrow["AvgPSAT10"]) ?></td>
+          <td><?= intval($currentrow["AvgSAT"]) ?></td>
+          <td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["AvgGrowth10"])) ?>px"></span><?= withsign($currentrow["AvgGrowth10"]) ?></td>
+          <td><?= intval($currentrow["PctSchoolsGrew"]) ?>%</td>
+        </tr>
+<?php
+		} // end php loop
+?>
+      </table>
+      <p class="summary-note">Need level is the state's band for a school's share of low-income students, English learners and students with disabilities. Almost every school in every band still grew.</p>
+<?php
+	} // end of rows check
+?>
     </section>
   </main>
 

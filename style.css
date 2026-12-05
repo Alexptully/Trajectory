@@ -840,22 +840,17 @@ a.source-card:hover .arrow {
 	margin: 60px 0;
 }
 
-/* ===== FINDINGS DATA GRIDS (summary views) ===== */
-.grid-title {
-	font-size: 22px;
-	font-weight: 700;
-	color: #111111;
-	margin: 50px 0 4px 0;
-}
-
-.grid-view {
+/* ===== SUMMARY GRIDS (bottom of each data page) =====
+   Each data page ends with a table read from one summary VIEW (see trajectory_views.sql).
+   Every class starts with "summary-" so it can't clash with a page's own styles. */
+.summary-view {
 	font-size: 12px;
 	color: #777777;
-	margin: 0 0 16px 0;
+	margin: -6px 0 16px 0;
 }
 
 /* the sentence that says what the table means */
-.takeaway {
+.summary-takeaway {
 	background-color: #f2f6fd;
 	border-left: 3px solid #0b48b8;
 	font-size: 14px;
@@ -864,14 +859,14 @@ a.source-card:hover .arrow {
 	margin: 0 0 18px 0;
 }
 
-/* ----- the data grid ----- */
-table.grid {
+table.summary-grid {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 13px;
+	line-height: 1.4;
 }
 
-table.grid th {
+table.summary-grid th {
 	background-color: #f4f5f7;
 	color: #555555;
 	font-size: 11px;
@@ -881,7 +876,7 @@ table.grid th {
 	border-bottom: 1px solid #dddddd;
 }
 
-table.grid td {
+table.summary-grid td {
 	text-align: right;
 	padding: 10px 12px;
 	border-bottom: 1px solid #eeeeee;
@@ -889,41 +884,41 @@ table.grid td {
 }
 
 /* first column (the group name) and text columns line up on the left */
-table.grid th.left,
-table.grid td.left {
+table.summary-grid .summary-left {
 	text-align: left;
 }
 
-table.grid td.group {
+table.summary-grid .summary-group {
 	font-weight: 600;
 }
 
-table.grid tr:hover td {
+table.summary-grid tr:hover td {
 	background-color: #fafbfc;
 }
 
 /* growth column: the number plus a small bar (1px for each point of growth) */
-table.grid td.growth {
+table.summary-grid .summary-growth {
 	width: 170px;
 	text-align: left;
 	font-weight: 700;
 	color: #0b48b8;
 }
 
-.bar {
+.summary-bar {
 	display: inline-block;
 	height: 8px;
 	background-color: #0b48b8;
 	border-radius: 4px;
 	margin-right: 8px;
+	vertical-align: middle;
 }
 
 /* top row of each grid (the group that grew the most) */
-table.grid tr.top td {
+table.summary-grid tr.summary-top td {
 	background-color: #f2f6fd;
 }
 
-.grid-note {
+.summary-note {
 	font-size: 11px;
 	color: #777777;
 	line-height: 1.5;
