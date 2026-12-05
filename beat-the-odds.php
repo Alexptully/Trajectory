@@ -92,7 +92,7 @@ if (isset($_GET['data'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Which schools beat the odds?</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <style>
     /* 1. PAGE COLORS AND LAYOUT */
     :root { --navy:#111111; --blue:#0b48b8; --red:#bc5147; --line:#e3e3e3; }
@@ -146,6 +146,7 @@ if (isset($_GET['data'])) {
   <!-- PAGE TITLE -->
   <div id="page-hero">
     <div class="container">
+      <a href="guide-me.php" class="button-white" id="guide-button">Guide Me</a>
       <a href="data.php" class="back-link">&larr; Back to Data</a>
       <h1>Who grew more than predicted?</h1>
       <p>Each bar shows a school’s actual point gain minus its predicted gain. Right means above prediction. Left means below prediction. Click a school for research notes.</p>

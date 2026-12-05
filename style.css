@@ -621,6 +621,12 @@ a.source-card:hover .arrow {
 	margin-bottom: 16px;
 }
 
+#guide-button {
+	float: right;
+	margin-top: -10px;
+	color: #0b48b8;
+}
+
 #page-hero h1 {
 	font-size: 38px;
 	font-weight: 600;
@@ -826,4 +832,10 @@ a.source-card:hover .arrow {
 	line-height: 1;
 	cursor: pointer;
 	z-index: 1;
+}
+
+/* ===== GUIDE ME PAGE ===== */
+#storyboard {
+	width: 1000px;
+	margin: 60px 0;
 }
