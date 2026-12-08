@@ -316,7 +316,7 @@ if (isset($_GET['data'])) {
         const button = row.querySelector('button');
         button.textContent = school.school;
         button.onclick = function() { showResearch(school, button); };
-        row.querySelector('.school-info').textContent = school.town + ' · ' + school.lowinc +
+        row.querySelector('.school-info').textContent = school.town + ' · ' + (Math.round(school.lowinc * 10) / 10) +
           '% low-income · Actual gain ' + signed(school.gain) + ' · Predicted ' + signed(school.expected);
         const width = Math.abs(school.difference) / limit * 50;
         const position = 50 + school.difference / limit * 50;
