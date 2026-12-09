@@ -127,18 +127,30 @@ if (isset($_GET['data'])) {
     a { color:var(--blue); }
     [hidden] { display:none!important; }
     @media(max-width:650px) { section { padding:16px; } .chart-row { grid-template-columns:1fr; gap:8px; } }
+
+    /* Added explanation boxes; the visualization styles stay the same. */
+    .meaning-box { border-left:4px solid #2463a6; }
+    .admin-box { border-left:4px solid #28715d; background:#f5faf7; }
+    .admin-box li { margin-bottom:10px; }
+    .data-note { font-size:14px; color:#52647a; }
+
+    .need-table-wrap { overflow-x:auto; margin:16px 0; }
+    .need-table { width:100%; border-collapse:collapse; text-align:left; }
+    .need-table caption { text-align:left; color:#52647a; padding-bottom:12px; }
+    .need-table th,.need-table td { padding:12px; border-bottom:1px solid #dbe5ef; vertical-align:top; }
   </style>
 </head>
 <body>
   <header><div>
     <p>TRAJECTORY / SCHOOL GROWTH</p>
     <h1>Which schools beat the odds?</h1>
-    <p>Compare PSAT-to-SAT growth with an income-based prediction.</p>
+    <p>Compare PSAT-to-SAT growth with an income-based prediction. A planning resource for school administrators.</p>
   </div></header>
   <main>
     <section>
       <h2>Who grew more than predicted?</h2>
       <p>Each bar shows a school’s actual point gain minus its predicted gain. Right means above prediction. Left means below prediction. Click a school for research notes.</p>
+      <p class="data-note"><strong>School averages, not individual results:</strong> All PSAT 10 and SAT scores shown are school means. Gains and “beyond predicted” points are calculated from those means; they do not track an individual student’s progress or classroom grades.</p>
       <p id="status" role="status" aria-live="polite">Loading school scores…</p>
       <div class="controls">
         <label for="view">Show:</label>
@@ -157,6 +169,44 @@ if (isset($_GET['data'])) {
         <p class="muted">This shortlist differs from the income-adjusted ranking.</p>
         <div id="researchLinks" class="controls"></div>
       </details>
+    </section>
+
+    <!-- Added interpretation: separate the observed comparison from proposed action. -->
+    <section class="meaning-box" aria-labelledby="meaningTitle">
+      <h2 id="meaningTitle">What this means</h2>
+      <p>The bars distinguish schools whose average PSAT-to-SAT gains are higher or lower than the income-only model predicts. The largest positive bars identify schools worth investigating, not necessarily the schools with the highest SAT scores. The view shows up to ten schools at each end, rather than every school.</p>
+      <p>Administrators can use these differences to identify peer schools and questions about curriculum access or academic support. The chart does not show that a program caused a gain: starting scores, attendance, admissions, student mobility and outside tutoring may also matter. For students, school averages do not predict individual outcomes.</p>
+    </section>
+
+    <section class="admin-box" aria-labelledby="adminTitle">
+      <h2 id="adminTitle">What school administrators can do next</h2>
+      <ol>
+        <li><strong>Choose a fair comparison.</strong> Shortlist two or three higher-growth schools with similar low-income shares, school types and starting PSAT scores. Verify cohort years and test participation before contacting them.</li>
+        <li><strong>Turn the research into specific questions.</strong> Marine Science Magnet’s collected research describes a teacher-staffed Math Lounge in 2023: ask about its schedule, staffing and student participation. Greenwich’s 2019 AVID and advanced-course pathways suggest auditing course entry rules and access. Tolland’s 2018–2019 teacher-help and peer-tutoring descriptions suggest reviewing tutoring attendance and referral procedures.</li>
+        <li><strong>Check timing and feasibility.</strong> Ask when each practice started, who used it and what it cost. Some research postdates the tested cohort; it cannot explain earlier gains. The research shortlist uses raw gains, so it differs from this income-adjusted ranking.</li>
+        <li><strong>Pilot one change and review the evidence.</strong> If your audit finds a support-access gap, test a scheduled help block or targeted tutoring referral for one term. Track access, attendance, cost and common assessment results by student group; use a similar comparison group before deciding to expand.</li>
+      </ol>
+      <p class="data-note">These actions are proposals to investigate and evaluate, not proof that copying another school’s program will produce the same result.</p>
+    </section>
+
+    <!-- Financial-need cutoffs confirmed by the project team. -->
+    <section aria-labelledby="needDefinitionTitle">
+      <h2 id="needDefinitionTitle">What financial need means here</h2>
+      <p>These are <strong>school-level categories</strong> based on the percentage of students recorded as low-income in the dataset’s <em>% low-income (free/reduced meals)</em> field.</p>
+      <div class="need-table-wrap">
+        <table class="need-table">
+          <caption>Project-defined cutoffs confirmed by the group</caption>
+          <thead><tr><th scope="col">Financial-need category</th><th scope="col">Share of students classified as low-income</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Lower need</th><td>Under 30%</td></tr>
+            <tr><th scope="row">Moderate need</th><td>30% to under 60%</td></tr>
+            <tr><th scope="row">High need</th><td>60% or more</td></tr>
+            <tr><th scope="row">No need data</th><td>Low-income information or a need classification is unavailable</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="data-note">The category describes a school’s student population. It does not determine an individual student’s eligibility for financial assistance. These visualizations use the numeric low-income percentage to calculate predictions.</p>
+      <p class="data-note">Confirm score years, whether the same cohort took both tests, test participation, and the year of financial-need data before comparing schools. Different students taking each test can change a school average.</p>
     </section>
     <section id="research" hidden tabindex="-1" aria-labelledby="researchTitle">
       <button id="closeResearch" type="button">Close research</button>
