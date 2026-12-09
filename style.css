@@ -924,3 +924,152 @@ table.summary-grid tr.summary-top td {
 	line-height: 1.5;
 	margin: 10px 0 0 0;
 }
+
+/* ===== DATA PAGES: shared layout for the trends, chart and admin sections ===== */
+.data-main {
+	padding: 50px 0 80px 0;
+}
+
+.data-main h2 {
+	font-size: 22px;
+	font-weight: 600;
+	margin: 0 0 12px 0;
+}
+
+.panel {
+	background-color: white;
+	border: 1px solid #e3e3e3;
+	border-radius: 8px;
+	padding: 24px;
+	margin-bottom: 24px;
+}
+
+/* KEY TRENDS: three boxes in a row */
+.trends-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: #0b48b8;
+	letter-spacing: 1px;
+	margin: 0 0 12px 0;
+}
+
+.trend {
+	float: left;
+	width: 316px;
+	min-height: 170px;
+	margin: 0 26px 24px 0;
+	padding: 20px;
+	border: 1px solid #e3e3e3;
+	border-radius: 8px;
+	background-color: #f2f6fd;
+	box-sizing: border-box;
+}
+
+.trend.last {
+	margin-right: 0;
+}
+
+.trend-number {
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.1;
+	color: #0b48b8;
+	margin: 0 0 8px 0;
+}
+
+.trend-number.down {
+	color: #bc5147;
+}
+
+.trend-text {
+	font-size: 14px;
+	line-height: 1.5;
+	color: #333333;
+	margin: 0;
+}
+
+/* WHAT THIS MEANS + NEXT STEPS: two columns */
+.col-left {
+	float: left;
+	width: 487px;
+}
+
+.col-right {
+	float: right;
+	width: 487px;
+}
+
+.meaning {
+	border-left: 4px solid #0b48b8;
+	background-color: #f2f6fd;
+	border-radius: 0 8px 8px 0;
+	padding: 20px 24px;
+	margin-bottom: 24px;
+}
+
+.meaning p {
+	font-size: 15px;
+	line-height: 1.6;
+	margin: 0 0 12px 0;
+}
+
+/* numbered next steps */
+.steps {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.steps li {
+	position: relative;
+	padding: 0 0 18px 44px;
+	font-size: 15px;
+	line-height: 1.6;
+	color: #333333;
+}
+
+.step-number {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 28px;
+	height: 28px;
+	line-height: 28px;
+	text-align: center;
+	border-radius: 4px;
+	background-color: #0b48b8;
+	color: white;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.steps b {
+	display: block;
+	color: #111111;
+}
+
+.fine-print {
+	font-size: 13px;
+	line-height: 1.6;
+	color: #555555;
+}
+
+/* collapsible "about the data" boxes */
+.about {
+	border: 1px solid #e3e3e3;
+	border-radius: 8px;
+	padding: 16px 24px;
+	margin-bottom: 24px;
+	font-size: 14px;
+}
+
+.about summary {
+	font-weight: 600;
+	color: #0b48b8;
+	cursor: pointer;
+}
+
+.about p {
+	color: #555555;
+	margin: 12px 0 0 0;
+}
