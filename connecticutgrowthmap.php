@@ -66,7 +66,7 @@ try {
     }
     $mysql->close();
     // Set to 'fraction' ONLY if the stored values are 0–1 rather than 0–100.
-    $lowIncomeUnit = 'percent';
+    $lowIncomeUnit = 'fraction'; // the database stores the low-income share as 0–1 (for example 0.307)
     if ($lowIncomeUnit === 'fraction') foreach ($schools as &$item) {
         if ($item['lowinc'] !== null) $item['lowinc'] *= 100;
     }
@@ -91,6 +91,8 @@ if (isset($_GET['data'])) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Connecticut Growth Map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=5">
   <style>
     :root { --navy:#172b4d; --blue:#2463a6; --line:#dbe5ef; --muted:#62738a; }
     * { box-sizing:border-box; }
@@ -148,6 +150,20 @@ if (isset($_GET['data'])) {
   </style>
 </head>
 <body>
+
+  <!-- NAVIGATION BAR -->
+  <div id="nav">
+    <div class="container">
+      <a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+      <div id="nav-links">
+        <a href="data.php" class="active">Data</a>
+        <a href="findings.php">Findings</a>
+        <a href="simulator.php">Simulator</a>
+        <a href="resources.php">Sources</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
   <header><div>
     <p>TRAJECTORY / REGIONAL VIEW</p>
     <h1>Where do schools beat the odds?</h1>
@@ -477,7 +493,7 @@ function drawSchool(school) {
   scores.textContent='PSAT 10: '+(school.p10??'—')+' · SAT: '+(school.sat??'—')+' · Actual gain: '+(school.gain==null?'—':signed(school.gain))+' · Predicted gain: '+signed(school.expected);
   card.append(scores);
   const context=document.createElement('p');context.className='small';
-  context.textContent=(school.type||'Type unavailable')+' · '+(school.lowinc??'—')+'% low-income · '+(school.testers??'—')+' SAT testers'+(school.town!==school.municipality?' · Source location: '+school.town:'');card.append(context);
+  context.textContent=(school.type||'Type unavailable')+' · '+(school.lowinc==null?'—':Math.round(school.lowinc*10)/10)+'% low-income · '+(school.testers??'—')+' SAT testers'+(school.town!==school.municipality?' · Source location: '+school.town:'');card.append(context);
   if(!school.included){const reason=document.createElement('p');reason.className='small';reason.textContent=school.reason;card.append(reason);}
   document.getElementById('schoolList').append(card);
 }

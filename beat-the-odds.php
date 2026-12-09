@@ -66,7 +66,7 @@ try {
     }
     $mysql->close();
     // Set to 'fraction' ONLY if the stored values are 0–1 rather than 0–100.
-    $lowIncomeUnit = 'percent';
+    $lowIncomeUnit = 'fraction'; // the database stores the low-income share as 0–1 (for example 0.307)
     if ($lowIncomeUnit === 'fraction') foreach ($schools as &$item) {
         if ($item['lowinc'] !== null) $item['lowinc'] *= 100;
     }
@@ -91,6 +91,8 @@ if (isset($_GET['data'])) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Which schools beat the odds?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=5">
   <style>
     /* 1. PAGE COLORS AND LAYOUT */
     :root { --navy:#172b4d; --blue:#2463a6; --red:#bc5147; --line:#dbe5ef; }
@@ -141,7 +143,22 @@ if (isset($_GET['data'])) {
   </style>
 </head>
 <body>
+
+  <!-- NAVIGATION BAR -->
+  <div id="nav">
+    <div class="container">
+      <a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+      <div id="nav-links">
+        <a href="data.php" class="active">Data</a>
+        <a href="findings.php">Findings</a>
+        <a href="simulator.php">Simulator</a>
+        <a href="resources.php">Sources</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
   <header><div>
+    <a href="guide-me.php" class="button-white" id="guide-button">Guide Me</a>
     <p>TRAJECTORY / SCHOOL GROWTH</p>
     <h1>Which schools beat the odds?</h1>
     <p>Compare PSAT-to-SAT growth with an income-based prediction. A planning resource for school administrators.</p>
@@ -301,7 +318,7 @@ if (isset($_GET['data'])) {
         const button = row.querySelector('button');
         button.textContent = school.school;
         button.onclick = function() { showResearch(school, button); };
-        row.querySelector('.school-info').textContent = school.town + ' · ' + school.lowinc +
+        row.querySelector('.school-info').textContent = school.town + ' · ' + (Math.round(school.lowinc * 10) / 10) +
           '% low-income · Actual gain ' + signed(school.gain) + ' · Predicted ' + signed(school.expected);
         const width = Math.abs(school.difference) / limit * 50;
         const position = 50 + school.difference / limit * 50;

@@ -29,7 +29,7 @@
 
 			<a href="connecticutgrowthmap.php" class="data-card">
 				<h2>Connecticut Growth Map</h2>
-				<p>Explore the growth of Connecticut's different schools by town, with a county summary table.</p>
+				<p>Explore the growth of Connecticut's different schools by town.</p>
 				<span class="view">View page &rarr;</span>
 				<img src="images/preview-map.png" alt="Preview of the Connecticut Growth Map page">
 				<div class="fade"></div>
@@ -37,7 +37,7 @@
 
 			<a href="beat-the-odds.php" class="data-card">
 				<h2>Who Grew More Than Predicted?</h2>
-				<p>Compare each school's actual score gain with its predicted gain, with a need-level summary table.</p>
+				<p>Compare each school's actual score gain with its predicted gain.</p>
 				<span class="view">View page &rarr;</span>
 				<img src="images/preview-beat.png" alt="Preview of the Who Grew More Than Predicted page">
 				<div class="fade"></div>
@@ -45,7 +45,7 @@
 
 			<a href="school-type-growth.php" class="data-card last">
 				<h2>PSAT and SAT Growth by School Type</h2>
-				<p>See how score growth differs by school type and need level, with a school-type summary table.</p>
+				<p>See how score growth differs by school type and need level.</p>
 				<span class="view">View page &rarr;</span>
 				<img src="images/preview-growth.png" alt="Preview of the PSAT and SAT Growth by School Type page">
 				<div class="fade"></div>
