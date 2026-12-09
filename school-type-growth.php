@@ -25,7 +25,11 @@ $columns = [
     'testers' => ['sat_testers', 'sat_testers_n', 'sat_n', 'testers'],
     'p10' => ['psat10_total_mean', 'psat_10_total_mean', 'psat10_total', 'psat_10_total', 'psat10', 'p10'],
     'p11' => ['psat11_total_mean', 'psat_11_total_mean', 'psat11_total', 'psat_11_total', 'psat11', 'p11'],
-    'sat' => ['sat_total_mean', 'sat_total', 'sat_mean', 'sat']
+    'sat' => ['sat_total_mean', 'sat_total', 'sat_mean', 'sat'],
+    'p10erw' => ['psat10_erw_mean', 'psat_10_erw_mean'],
+    'p10math' => ['psat10_math_mean', 'psat_10_math_mean'],
+    'saterw' => ['sat_erw_mean'],
+    'satmath' => ['sat_math_mean']
 ];
 function key_name($key) { return trim(preg_replace('/[^a-z0-9]+/', '_', strtolower($key)), '_'); }
 function numeric_value($value) {
@@ -56,7 +60,7 @@ try {
         $item = [];
         foreach ($map as $name => $field) {
             $value = $field !== null ? $row[$field] : null;
-            $item[$name] = in_array($name, ['lowinc','testers','p10','p11','sat'], true) ? numeric_value($value) : ($value === null ? '' : trim((string)$value));
+            $item[$name] = in_array($name, ['lowinc','testers','p10','p11','sat','p10erw','p10math','saterw','satmath'], true) ? numeric_value($value) : ($value === null ? '' : trim((string)$value));
         }
         // Deterministic fallback for schools without a database ID.
         if ($item['id'] === '') $item['id'] = hash('sha256', $item['school'].'|'.$item['town']);
@@ -117,10 +121,10 @@ try {
 <div class="container data-main">
 
   <!-- KEY TRENDS (filled in from the live data by showTrends) -->
-  <p class="trends-title">KEY TRENDS &middot; PSAT 10 TO SAT</p>
-  <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
-  <div class="trend"><p class="trend-number down" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
-  <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
+  <p class="trends-title">KEY TRENDS</p>
+  <div class="trend"><p class="trend-label" id="trend1Label"></p><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p><p class="trend-focus" id="trend1Focus"></p></div>
+  <div class="trend"><p class="trend-label" id="trend2Label"></p><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p><p class="trend-focus" id="trend2Focus"></p></div>
+  <div class="trend last"><p class="trend-label" id="trend3Label"></p><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p><p class="trend-focus" id="trend3Focus"></p></div>
   <div class="clear"></div>
 
   <!-- THE CHART -->
@@ -280,18 +284,31 @@ try {
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=GrowthWindows;
 
-// KEY TRENDS: always PSAT 10 to SAT, so the three boxes stay the same when the chart window changes.
+// KEY TRENDS: math by school type, when growth happens, and the junior-year slowdown at magnet schools.
+function setTrend(n,label,number,text,focus){
+  document.getElementById('trend'+n+'Label').textContent=label;
+  document.getElementById('trend'+n+'Number').textContent=number;
+  document.getElementById('trend'+n+'Text').textContent=text;
+  document.getElementById('trend'+n+'Focus').innerHTML='<b>Focus:</b> '+focus;
+}
 function showTrends(DATA){
   if(!DATA.length)return;
-  const info=GrowthWindows.insights(DATA,'p10-sat');
-  const fmt=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*10)/10);
-  const top=info.highestTypes[0], low=info.lowestTypes[0];
-  document.getElementById('trend1Number').textContent=fmt(top.median)+' pts';
-  document.getElementById('trend1Text').textContent=top.type+' schools had the highest median growth from PSAT 10 to SAT ('+top.count+' schools).';
-  document.getElementById('trend2Number').textContent=fmt(low.median)+' pts';
-  document.getElementById('trend2Text').textContent=low.type+' schools grew the least: '+fmt(info.typeGap).replace('+','')+' points below '+top.type.toLowerCase()+' schools ('+low.count+' schools).';
-  document.getElementById('trend3Number').textContent=fmt(info.timing.early)+' / '+fmt(info.timing.late);
-  document.getElementById('trend3Text').textContent='Median growth from PSAT 10 to PSAT 11, then from PSAT 11 to SAT. Growth is split across both years, so support can start in grade 10.';
+  const med=GrowthWindows.median;
+  const fmt=v=>v===null?'—':(v>0?'+':'')+Math.round(v*10)/10;
+  // median gain from PSAT 10 to SAT for one section (math or reading) and one school type
+  const section=(type,from,to)=>med(DATA.filter(r=>r.type===type&&r[from]>0&&r[to]>0).map(r=>r[to]-r[from]));
+  setTrend(1,'Math growth by school type',fmt(section('Traditional','p10math','satmath'))+' vs '+fmt(section('Technical','p10math','satmath')),
+    'Median math gain at traditional vs. technical schools, PSAT 10 to SAT. Magnet schools: '+fmt(section('Magnet','p10math','satmath'))+'. Reading gains are closer: traditional '+fmt(section('Traditional','p10erw','saterw'))+', magnet '+fmt(section('Magnet','p10erw','saterw'))+', technical '+fmt(section('Technical','p10erw','saterw'))+'.',
+    'math time and support, especially in technical and magnet schools.');
+  const three=type=>DATA.filter(r=>(!type||r.type===type)&&r.p10>0&&r.p11>0&&r.sat>0);
+  const early=rows=>med(rows.map(r=>r.p11-r.p10)), late=rows=>med(rows.map(r=>r.sat-r.p11));
+  const all=three(null), magnet=three('Magnet'), trad=three('Traditional');
+  setTrend(2,'All school types',fmt(early(all))+' / '+fmt(late(all)),
+    'Median gain from PSAT 10 to PSAT 11, then from PSAT 11 to SAT. Half the growth happens in grade 10.',
+    'act on PSAT 10 results in grade 10, not only in junior year.');
+  setTrend(3,'Magnet schools',fmt(early(magnet))+' → '+fmt(late(magnet)),
+    'Median gain before and after PSAT 11. Magnet growth slows in junior year, while traditional schools keep pace ('+fmt(early(trad))+' → '+fmt(late(trad))+').',
+    'keep support going after PSAT 11.');
 }
 
 function initialiseGrowthPage(DATA){

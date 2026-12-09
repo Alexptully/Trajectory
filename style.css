@@ -956,7 +956,7 @@ table.summary-grid tr.summary-top td {
 .trend {
 	float: left;
 	width: 316px;
-	min-height: 170px;
+	min-height: 250px;
 	margin: 0 26px 24px 0;
 	padding: 20px;
 	border: 1px solid #e3e3e3;
@@ -969,6 +969,16 @@ table.summary-grid tr.summary-top td {
 	margin-right: 0;
 }
 
+/* which group of schools the trend is about */
+.trend-label {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: #555555;
+	margin: 0 0 10px 0;
+}
+
 .trend-number {
 	font-size: 32px;
 	font-weight: 700;
@@ -977,15 +987,25 @@ table.summary-grid tr.summary-top td {
 	margin: 0 0 8px 0;
 }
 
-.trend-number.down {
-	color: #bc5147;
-}
-
 .trend-text {
 	font-size: 14px;
 	line-height: 1.5;
 	color: #333333;
 	margin: 0;
+}
+
+/* the "what to do" line at the bottom of each trend */
+.trend-focus {
+	font-size: 13px;
+	line-height: 1.5;
+	color: #0b48b8;
+	border-top: 1px solid #d6e0f5;
+	padding-top: 10px;
+	margin: 12px 0 0 0;
+}
+
+.trend-focus b {
+	color: #111111;
 }
 
 /* WHAT THIS MEANS + NEXT STEPS: two columns */

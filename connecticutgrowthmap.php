@@ -21,6 +21,7 @@ $columns = [
     'school' => ['school', 'school_name'],
     'town' => ['town', 'city'],
     'county' => ['county'],
+    'setting' => ['setting_general', 'setting'],
     'type' => ['school_type_group', 'school_type', 'type', 'school_type_detail'],
     'need' => ['need_level_band', 'need_level', 'need_band', 'need'],
     'lowinc' => ['low_income_pct', 'pct_low_income', 'percent_low_income', 'low_income_percent', 'low_income', 'lowinc', 'low_income_free_reduced_meals'],
@@ -161,9 +162,9 @@ if (isset($_GET['data'])) {
 
     <!-- KEY TRENDS (filled in from the live data by the script below) -->
     <p class="trends-title">KEY TRENDS</p>
-    <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
-    <div class="trend"><p class="trend-number down" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
-    <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
+    <div class="trend"><p class="trend-label" id="trend1Label"></p><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p><p class="trend-focus" id="trend1Focus"></p></div>
+    <div class="trend"><p class="trend-label" id="trend2Label"></p><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p><p class="trend-focus" id="trend2Focus"></p></div>
+    <div class="trend last"><p class="trend-label" id="trend3Label"></p><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p><p class="trend-focus" id="trend3Focus"></p></div>
     <div class="clear"></div>
 
     <!-- THE MAP -->
@@ -500,36 +501,38 @@ function drawSchool(school) {
   document.getElementById('schoolList').append(card);
 }
 
-/* 7. KEY TRENDS: best county, lowest county, and the town with the biggest gap between its schools. */
+/* 7. KEY TRENDS: groups of schools (setting and need level), not single schools. */
+function setTrend(n, label, number, text, focus) {
+  document.getElementById('trend'+n+'Label').textContent = label;
+  document.getElementById('trend'+n+'Number').textContent = number;
+  document.getElementById('trend'+n+'Text').textContent = text;
+  document.getElementById('trend'+n+'Focus').innerHTML = '<b>Focus:</b> ' + focus;
+}
+// percent of a group of schools that grew more than predicted
+function beatRate(group) {
+  return group.length ? Math.round(100 * group.filter(s => s.difference > 0).length / group.length) : 0;
+}
 function showTrends() {
-  const counties = new Map();
-  for (let school of rankedSchools) {
-    if (!school.county) continue;
-    if (!counties.has(school.county)) counties.set(school.county, []);
-    counties.get(school.county).push(school);
-  }
-  const list = [...counties].filter(([,group]) => group.length >= 5).map(([name,group]) => ({
-    name, count:group.length, beat:group.filter(s=>s.difference>0).length,
-    average:group.reduce((sum,s)=>sum+s.difference,0)/group.length }));
-  list.sort((a,b) => b.average - a.average);
-  if (list.length) {
-    const best = list[0], worst = list[list.length-1];
-    document.getElementById('trend1Number').textContent = signed(best.average) + ' pts';
-    document.getElementById('trend1Text').textContent = best.name + ' County schools beat their predicted growth by the most on average (' + best.beat + ' of ' + best.count + ' schools above prediction).';
-    document.getElementById('trend2Number').textContent = signed(worst.average) + ' pts';
-    document.getElementById('trend2Text').textContent = worst.name + ' County schools fell furthest below prediction. Only ' + worst.beat + ' of ' + worst.count + ' schools beat it.';
-  }
-  let widest = null;
+  const all = rankedSchools;
+  const setting = s => String(s.setting || '').toLowerCase();
+  const need = s => String(s.need || '').toLowerCase();
+  const middle = all.filter(s => need(s).indexOf('moderate') > -1 && (setting(s).indexOf('small city') > -1 || setting(s).indexOf('rural') > -1));
+  const bigCity = all.filter(s => need(s).indexOf('high') > -1 && setting(s).indexOf('large city') > -1);
+  if (middle.length) setTrend(1, 'Moderate need · small city or rural', beatRate(middle) + '%',
+    'of these ' + middle.length + ' schools grew more than predicted, compared with ' + beatRate(all) + '% of all schools.',
+    'don’t wait for a high-need label to add targeted help.');
+  if (bigCity.length) setTrend(2, 'High need · large city', beatRate(bigCity) + '%',
+    'of these ' + bigCity.length + ' schools grew more than predicted, close to the state rate. Big-city schools are not the outlier.',
+    'use the map to find big-city peers above their prediction.');
+  let towns = 0, mixed = 0;
   for (let town of townGroups.values()) {
     if (town.included.length < 2) continue;
-    const values = town.included.map(s => s.difference);
-    const gap = Math.max(...values) - Math.min(...values);
-    if (!widest || gap > widest.gap) widest = {name:town.name, gap, count:town.included.length};
+    towns++;
+    if (town.included.some(s => s.difference > 0) && town.included.some(s => s.difference < 0)) mixed++;
   }
-  if (widest) {
-    document.getElementById('trend3Number').textContent = Math.round(widest.gap) + ' pts';
-    document.getElementById('trend3Text').textContent = 'Gap between the highest and lowest of ' + widest.name + '’s ' + widest.count + ' schools. A town’s color can hide very different schools.';
-  }
+  if (towns) setTrend(3, 'Towns with 2+ schools', mixed + ' of ' + towns,
+    'towns have schools both above and below their prediction.',
+    'compare individual schools, not town colors.');
 }
 
 /* 8. START WITH LIVE DATABASE RECORDS; FETCH THE TOWN GEOMETRY SEPARATELY. */
