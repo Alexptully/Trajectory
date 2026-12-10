@@ -65,6 +65,16 @@ a {
 	text-align: center;
 }
 
+/* Hover: the button lifts 2px and gets a soft shadow (animated over 0.2 seconds) */
+.button-white, .button-outline, .button-blue {
+	transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.button-white:hover, .button-outline:hover, .button-blue:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
 /* ===== NAVIGATION ===== */
 /* The font and line-height are set here so pages with their own styles can't change the nav. */
 #nav {

@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Trajectory | Guide Me</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css?v=5">
+	<link rel="stylesheet" href="style.css?v=7">
 	<style>
 		/* ===== GUIDE ME: interactive walkthrough of beat-the-odds.php ===== */
 		body { overflow: hidden; }

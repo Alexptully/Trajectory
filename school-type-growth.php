@@ -1,100 +1,122 @@
 <?php
-// PART A: query the database each time this PHP page opens.
-$schools = [];
-$dataError = "";
+// Live school rows for the Figure 1 growth-window extension. Schema inspection and SELECT only.
+// Upload this single file to your PHP-enabled website; the same file serves the feed.
 header('Cache-Control: no-store, max-age=0');
-ini_set('display_errors', '0');
-
-
-// Server-side database login from your supplied code. If it was an example password, replace it here.
-$host = 'webdev.iyaserver.com';
-$userid = 'aptully_guest';
-$userpw = "ThisIsThePassword";
-$db = 'aptully_Trajectory';
-
-// The shared PHP output did not contain the database schema. These aliases cover
-// its known fields. If a column is named differently, add its exact name here.
-$columns = [
-    'id' => ['id', 'school_id', 'college_board_ai_code', 'college_board_code'],
-    'school' => ['school', 'school_name'],
-    'town' => ['town', 'city'],
-    'county' => ['county'],
-    'type' => ['school_type_group', 'school_type', 'type', 'school_type_detail'],
-    'need' => ['need_level_band', 'need_level', 'need_band', 'need'],
-    'lowinc' => ['low_income_pct', 'pct_low_income', 'percent_low_income', 'low_income_percent', 'low_income', 'lowinc', 'low_income_free_reduced_meals'],
-    'testers' => ['sat_testers', 'sat_testers_n', 'sat_n', 'testers'],
-    'p10' => ['psat10_total_mean', 'psat_10_total_mean', 'psat10_total', 'psat_10_total', 'psat10', 'p10'],
-    'p11' => ['psat11_total_mean', 'psat_11_total_mean', 'psat11_total', 'psat_11_total', 'psat11', 'p11'],
-    'sat' => ['sat_total_mean', 'sat_total', 'sat_mean', 'sat'],
-    'p10erw' => ['psat10_erw_mean', 'psat_10_erw_mean'],
-    'p10math' => ['psat10_math_mean', 'psat_10_math_mean'],
-    'saterw' => ['sat_erw_mean'],
-    'satmath' => ['sat_math_mean']
-];
-function key_name($key) { return trim(preg_replace('/[^a-z0-9]+/', '_', strtolower($key)), '_'); }
-function numeric_value($value) {
-    if ($value === null || trim((string)$value) === '') return null;
-    $value = str_replace([',', '%'], '', trim((string)$value));
-    return is_numeric($value) ? (float)$value : null;
-}
+header('X-Content-Type-Options: nosniff');
+if (isset($_GET['format']) && $_GET['format'] === 'json') {
+    header('Content-Type: application/json; charset=utf-8');
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        http_response_code(405);
+        header('Allow: GET');
+        echo json_encode(['error'=>'Use a GET request.']);
+        exit;
+    }
+$rows = [];
+$feedError = null;
+$tableUsed = 'ct_sat_psat_high_schools';
+$stage = 'connection';
 try {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-    $mysql = new mysqli($host, $userid, $userpw, $db);
+    $mysql = mysqli_init();
+    $mysql->options(MYSQLI_OPT_CONNECT_TIMEOUT, 10);
+    $mysql->real_connect('webdev.iyaserver.com', 'aptully_guest', getenv('TRAJECTORY_DB_PASSWORD') ?: 'ThisIsThePassword', 'aptully_Trajectory');
     $mysql->set_charset('utf8mb4');
-    $result = $mysql->query('SELECT * FROM ct_sat_psat_high_schools');
-    $keys = [];
-    foreach ($result->fetch_fields() as $field) $keys[key_name($field->name)] = $field->name;
-    $map = [];
-    foreach ($columns as $name => $aliases) {
-        $map[$name] = null;
-        foreach ($aliases as $alias) if (isset($keys[$alias])) { $map[$name] = $keys[$alias]; break; }
+    $quote = function($name) { return '`' . str_replace('`', '``', $name) . '`'; };
+    $normalize = function($name) { return strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $name)); };
+    $stage = 'table';
+    // The member's page uses lowercase; the repository simulator used uppercase.
+    // Resolve the exact stored spelling because table names may be case-sensitive.
+    $names = [];
+    $tableResult = $mysql->query('SHOW TABLES');
+    while ($tableRow = $tableResult->fetch_row()) $names[] = $tableRow[0];
+    if (!in_array($tableUsed, $names, true)) {
+        $matches = array_values(array_filter($names, function($name) use ($tableUsed) { return strcasecmp($name, $tableUsed) === 0; }));
+        if (count($matches) !== 1) throw new RuntimeException('Main table could not be resolved.');
+        $tableUsed = $matches[0];
     }
-    foreach (['school', 'type', 'need', 'p10', 'p11', 'sat'] as $required) {
-        if ($map[$required] === null) {
-            error_log('Trajectory column mapping: available fields: '.implode(', ', array_values($keys)));
-            throw new RuntimeException('Column mapping missing for '.$required.'. Update $columns in this PHP file to match your database.');
-        }
+    $stage = 'columns';
+    $available = [];
+    $columnResult = $mysql->query('SHOW COLUMNS FROM ' . $quote($tableUsed));
+    while ($column = $columnResult->fetch_assoc()) $available[$normalize($column['Field'])] = $column['Field'];
+    // Accept the main CSV headers or the short names used in the member's DATA.
+    $choices = [
+        'school'=>['school','schoolname','name'],
+        'sat'=>['sattotalmean','sattotal','sat'],
+        'p10'=>['psat10totalmean','psat10total','p10'],
+        'p11'=>['psat11totalmean','psat11total','p11'],
+        'type'=>['schooltypegroup','schooltype','type'],
+        'lowinc'=>['lowincomefreereducedmeals','percentlowincome','lowincome','lowinc'],
+        'town'=>['town'],
+        'testers'=>['sattesters','testers'],
+        'need'=>['needlevelband','needlevel','need'],
+        'p10erw'=>['psat10erwmean'],
+        'p10math'=>['psat10mathmean'],
+        'saterw'=>['saterwmean'],
+        'satmath'=>['satmathmean']
+    ];
+    $selected = [];
+    $resolved = [];
+    foreach ($choices as $alias=>$keys) {
+        $source = null;
+        foreach ($keys as $key) if (isset($available[$key])) { $source = $available[$key]; break; }
+        if ($source === null && in_array($alias, ['school','sat','p10','p11'], true)) throw new RuntimeException('Required school/SAT column not found.');
+        $resolved[$alias] = $source;
+        $selected[] = ($source === null ? 'NULL' : $quote($source)) . ' AS ' . $quote($alias);
     }
-    $schools = [];
+    $stage = 'query';
+    $sql = 'SELECT ' . implode(', ', $selected) . ' FROM ' . $quote($tableUsed)
+         . ' ORDER BY ' . $quote($resolved['school']) . ' ASC';
+    $result = $mysql->query($sql);
     while ($row = $result->fetch_assoc()) {
-        $item = [];
-        foreach ($map as $name => $field) {
-            $value = $field !== null ? $row[$field] : null;
-            $item[$name] = in_array($name, ['lowinc','testers','p10','p11','sat','p10erw','p10math','saterw','satmath'], true) ? numeric_value($value) : ($value === null ? '' : trim((string)$value));
+        foreach (['school','town','need','type'] as $key) $row[$key] = trim((string)($row[$key] ?? ''));
+        $incomeHadPercent = strpos((string)($row['lowinc'] ?? ''), '%') !== false;
+        foreach (['sat','testers','p10','p11','lowinc','p10erw','p10math','saterw','satmath'] as $key) {
+            $value = $row[$key] === null ? '' : str_replace([',','%'], '', trim((string)$row[$key]));
+            $row[$key] = $value !== '' && is_numeric($value) ? (float)$value : null;
         }
-        // Deterministic fallback for schools without a database ID.
-        if ($item['id'] === '') $item['id'] = hash('sha256', $item['school'].'|'.$item['town']);
-        $item['gain'] = ($item['sat'] !== null && $item['p10'] !== null) ? $item['sat'] - $item['p10'] : null;
-        $schools[] = $item;
+        foreach (['sat','p10','p11'] as $scoreKey) if ($row[$scoreKey] !== null && $row[$scoreKey] <= 0) $row[$scoreKey] = null;
+        if ($row['lowinc'] !== null && !$incomeHadPercent && $resolved['lowinc'] !== null && $normalize($resolved['lowinc']) !== 'lowinc' && $row['lowinc'] >= 0 && $row['lowinc'] <= 1) $row['lowinc'] *= 100;
+        foreach (['Traditional','Magnet','Charter','Technical','Endowed'] as $type) {
+            if (stripos($row['type'], $type) !== false) { $row['type'] = $type; break; }
+        }
+        if ($row['type'] === '') $row['type'] = 'Other';
+        $needLabel = 'No data';
+        foreach (['Lower','Moderate','High'] as $need) if (stripos($row['need'], $need) === 0) $needLabel = $need;
+        $row['need'] = $needLabel;
+        $row['gain'] = $row['sat'] !== null && $row['p10'] !== null ? $row['sat'] - $row['p10'] : null;
+        $rows[] = $row;
     }
+    $result->free();
     $mysql->close();
-    // Match the labels this page's chart uses: "Public – Technical (CTE)" becomes "Technical",
-    // "Moderate need" becomes "Moderate", and the low-income share (stored as 0–1) becomes a percent.
-    foreach ($schools as &$item) {
-        $type = str_replace('Public – ', '', $item['type']);
-        if ($type == 'Technical (CTE)') $type = 'Technical';
-        if ($type == 'Endowed academy') $type = 'Endowed';
-        $item['type'] = $type;
-        $item['need'] = $item['need'] == '' ? 'No data' : str_replace(' need', '', $item['need']);
-        if ($item['lowinc'] !== null) $item['lowinc'] = round($item['lowinc'] * 100, 1);
-    }
-    unset($item);
 } catch (Throwable $error) {
-    http_response_code(500);
-    error_log('Trajectory school type page: '.$error->getMessage());
-    $public = $error instanceof RuntimeException && !($error instanceof mysqli_sql_exception) ? $error->getMessage() : 'Database query failed. Check the server configuration and error log.';
-    $schools = [];
-    $dataError = $public;
+    error_log('Trajectory bar graph [' . $stage . ']: ' . $error->getMessage());
+    http_response_code(503);
+    $messages = [
+        'connection'=>'The database login failed. Check the database settings at the top of this PHP file.',
+        'table'=>'The main school table was not found. Check its name in the database.',
+        'columns'=>'A required school, SAT, PSAT 10, or PSAT 11 total column was not recognized in the main table.',
+        'query'=>'The main-table SELECT query failed. Check the PHP server error log.'
+    ];
+    $feedError = $messages[$stage] ?? 'The database query failed.';
 }
 
+    $flags = JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
+    echo json_encode($feedError === null ? $rows : ['error'=>$feedError], $flags);
+    exit;
+}
+header('Content-Type: text/html; charset=utf-8');
 ?>
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trajectory | Growth by School Type</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 <style>
 :root{--page:white;--surface:white;--ink:#0b0b0b;--ink-2:#52514e;--muted:#898781;--grid:#e1e0d9;--axis:#c3c2b7;--border:rgba(11,11,11,.1);--need-lower:#2a78d6;--need-moderate:#eb6834;--need-high:#1baf7a;--need-none:#b5b3ab;--pos:#0b48b8;--wash:#f0efec;--tip-bg:#0b0b0b;--tip-ink:#f0efec}*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font:16px/1.55 "Inter",Arial,sans-serif}.window-label{font-size:15px;font-weight:600;margin:0 0 9px}h2{font-size:15px;margin:0 0 9px}.seg{display:inline-flex;border:1px solid var(--border);border-radius:4px;overflow:hidden}.seg button{font:inherit;font-size:14px;padding:10px 14px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}.seg button+button{border-left:1px solid var(--border)}.seg button[aria-pressed="true"]{background:var(--pos);color:white;font-weight:600}button:disabled{opacity:.5;cursor:wait}.sub{font-size:14px;color:var(--ink-2);margin:20px 0 8px}.meta{font-size:13px;color:var(--muted);margin:8px 0 14px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.chip{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--ink);padding:5px 10px;cursor:pointer}.chip:hover{background:var(--wash)}.chip[aria-pressed="false"]{color:var(--muted)}.chip[aria-pressed="false"] .sw{opacity:.25}.count{color:var(--muted)}.sw{width:9px;height:9px;border-radius:50%;display:inline-block}#swarm{width:100%;position:relative}#swarm svg{display:block;width:100%;height:auto;overflow:visible}.axis-label{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}.band-title{font-size:14px;font-weight:650;fill:var(--ink)}.band-meta{font-size:12px;fill:var(--ink-2)}.halo{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}.dot{stroke:var(--surface);stroke-width:1.5}.growth-dot{transform-box:view-box;transform-origin:0 0;transition:transform 650ms cubic-bezier(.22,.65,.3,1),opacity 300ms;cursor:help}.growth-dot:focus{stroke:var(--ink);stroke-width:2.5}.seg button:focus-visible,.chip:focus-visible,.growth-dot:focus-visible{outline:3px solid var(--pos);outline-offset:3px}.fig-note{font-size:12px;color:var(--muted);margin:13px 0 0}.takeaway{font-size:12px;color:var(--ink-2);border-top:1px solid var(--grid);padding-top:14px;margin-top:14px}.source{font-size:11px;color:var(--muted);margin:14px 0 0}#tip{position:fixed;z-index:10;pointer-events:none;opacity:0;max-width:285px;background:var(--tip-bg);color:var(--tip-ink);font-size:12px;line-height:1.6;padding:10px 13px;border-radius:8px}#growthError{background:#fff0f0;border:1px solid #e1aaaa;color:#8e2727;border-radius:8px;padding:12px}.preview-note{font-size:12px;color:var(--muted);margin:0 0 16px}@media(prefers-reduced-motion:reduce){.growth-dot{transition:none!important}}@media(max-width:600px){main{padding:25px 12px}.card{padding:16px}.seg{display:flex;flex-direction:column}.seg button+button{border-left:0;border-top:1px solid var(--border)}}
-.growth-insights{margin-top:23px;padding:20px;border:1px solid var(--border);border-radius:10px;background:#f4f6f8}.growth-insights h2{font-size:18px;margin:0 0 8px}.insights-context,.insights-caution{font-size:12px;color:var(--ink-2);margin:0 0 12px}#growthTakeaways{margin:0;padding-left:19px;font-size:14px;color:var(--ink-2)}#growthTakeaways li{padding-left:3px;margin:0 0 13px}#growthTakeaways li:last-child{margin-bottom:0}#growthTakeaways strong{color:var(--ink);font-weight:650}.insights-caution{border-top:1px solid var(--grid);padding-top:12px;margin:15px 0 0}@media(max-width:600px){.growth-insights{padding:16px}#growthTakeaways{font-size:13px}}.data-unit{font-size:14px;color:var(--ink-2);padding:12px 14px;margin:0 0 20px;border-left:3px solid var(--pos);background:#edf3fb}.need-definitions{margin:12px 0 18px;font-size:12px;color:var(--ink-2);padding:12px 14px;background:#f4f5f5;border-radius:8px}.need-definitions summary{font-size:13px;font-weight:650;color:var(--ink);cursor:pointer}.need-definitions p{margin:10px 0}.need-table{width:100%;border-collapse:collapse;text-align:left;margin-top:10px;font-size:12px}.need-table caption{text-align:left;font-size:11px;color:var(--muted);margin-bottom:5px}.need-table th,.need-table td{padding:7px 9px;border-bottom:1px solid var(--grid);vertical-align:top}.need-table thead th{font-weight:650;color:var(--ink)}.need-table tbody th{font-weight:550}.definition-note{font-size:11px}.meaning-panel{margin-top:22px;padding:17px 18px;background:#edf3fb;border-left:3px solid var(--pos);border-radius:0 8px 8px 0}.meaning-panel h2,.student-panel h2{font-size:18px;margin:0 0 9px}.meaning-panel p{font-size:14px;line-height:1.7;margin:0}.student-panel{margin-top:22px;padding:20px;border:1px solid var(--border);border-radius:10px}.student-panel ol{padding-left:20px;margin:0;font-size:14px;line-height:1.7;color:var(--ink-2)}.student-panel ol li{margin-bottom:14px;padding-left:3px}.student-panel ol li:last-child{margin-bottom:0}.student-panel strong{color:var(--ink)}.student-panel h3{font-size:14px;margin:22px 0 6px}.examples-context,.fit-note{font-size:12px;line-height:1.65;color:var(--ink-2);margin:0 0 12px}.fit-note{margin:12px 0 0}.school-examples{list-style:none;margin:0;padding:0}.school-examples li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--grid)}.school-examples strong{display:block;font-size:13px}.school-examples span{display:block;font-size:12px;color:var(--ink-2);margin-top:3px}.locate-school{font:inherit;font-size:12px;white-space:nowrap;padding:7px 10px;border:1px solid var(--pos);color:var(--pos);background:white;border-radius:6px;cursor:pointer}.locate-school:hover{background:#edf3fb}.locate-school:focus-visible,.need-definitions summary:focus-visible{outline:3px solid var(--pos);outline-offset:3px}@media(max-width:600px){.student-panel{padding:16px}.student-panel ol,.meaning-panel p{font-size:13px}.school-examples li{align-items:flex-start;flex-direction:column}.data-unit{font-size:13px}}.growth-insights{margin:0 0 24px 0}.peer-title{font-size:16px;margin:8px 0 6px}.need-table{font-size:13px}#growthError{margin:12px 0}</style></head><body>
+.growth-insights{margin-top:23px;padding:20px;border:1px solid var(--border);border-radius:10px;background:#f4f6f8}.growth-insights h2{font-size:18px;margin:0 0 8px}.insights-context,.insights-caution{font-size:12px;color:var(--ink-2);margin:0 0 12px}#growthTakeaways{margin:0;padding-left:19px;font-size:14px;color:var(--ink-2)}#growthTakeaways li{padding-left:3px;margin:0 0 13px}#growthTakeaways li:last-child{margin-bottom:0}#growthTakeaways strong{color:var(--ink);font-weight:650}.insights-caution{border-top:1px solid var(--grid);padding-top:12px;margin:15px 0 0}@media(max-width:600px){.growth-insights{padding:16px}#growthTakeaways{font-size:13px}}.data-unit{font-size:14px;color:var(--ink-2);padding:12px 14px;margin:0 0 20px;border-left:3px solid var(--pos);background:#edf3fb}.need-definitions{margin:12px 0 18px;font-size:12px;color:var(--ink-2);padding:12px 14px;background:#f4f5f5;border-radius:8px}.need-definitions summary{font-size:13px;font-weight:650;color:var(--ink);cursor:pointer}.need-definitions p{margin:10px 0}.need-table{width:100%;border-collapse:collapse;text-align:left;margin-top:10px;font-size:12px}.need-table caption{text-align:left;font-size:11px;color:var(--muted);margin-bottom:5px}.need-table th,.need-table td{padding:7px 9px;border-bottom:1px solid var(--grid);vertical-align:top}.need-table thead th{font-weight:650;color:var(--ink)}.need-table tbody th{font-weight:550}.definition-note{font-size:11px}.meaning-panel{margin-top:22px;padding:17px 18px;background:#edf3fb;border-left:3px solid var(--pos);border-radius:0 8px 8px 0}.meaning-panel h2,.student-panel h2{font-size:18px;margin:0 0 9px}.meaning-panel p{font-size:14px;line-height:1.7;margin:0}.student-panel{margin-top:22px;padding:20px;border:1px solid var(--border);border-radius:10px}.student-panel ol{padding-left:20px;margin:0;font-size:14px;line-height:1.7;color:var(--ink-2)}.student-panel ol li{margin-bottom:14px;padding-left:3px}.student-panel ol li:last-child{margin-bottom:0}.student-panel strong{color:var(--ink)}.student-panel h3{font-size:14px;margin:22px 0 6px}.examples-context,.fit-note{font-size:12px;line-height:1.65;color:var(--ink-2);margin:0 0 12px}.fit-note{margin:12px 0 0}.school-examples{list-style:none;margin:0;padding:0}.school-examples li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--grid)}.school-examples strong{display:block;font-size:13px}.school-examples span{display:block;font-size:12px;color:var(--ink-2);margin-top:3px}.locate-school{font:inherit;font-size:12px;white-space:nowrap;padding:7px 10px;border:1px solid var(--pos);color:var(--pos);background:white;border-radius:6px;cursor:pointer}.locate-school:hover{background:#edf3fb}.locate-school:focus-visible,.need-definitions summary:focus-visible{outline:3px solid var(--pos);outline-offset:3px}@media(max-width:600px){.student-panel{padding:16px}.student-panel ol,.meaning-panel p{font-size:13px}.school-examples li{align-items:flex-start;flex-direction:column}.data-unit{font-size:13px}}.growth-insights{margin:0 0 24px 0}.peer-title{font-size:16px;margin:8px 0 6px}.need-table{font-size:13px}#growthError{margin:12px 0}#growthDescription{font-size:14px;line-height:1.6;color:#999999}
+.trend{min-height:0;height:190px}
+.about.wide{margin-top:24px}
+.growth-insights.wide{margin-top:0}
+</style></head><body>
   <!-- NAVIGATION BAR -->
   <div id="nav">
     <div class="container">
@@ -114,22 +136,20 @@ try {
   <div class="container">
     <a href="data.php" class="back-link">&larr; Back to Data</a>
     <h1>PSAT and SAT Growth by School Type</h1>
-    <p>Compare how much each type of Connecticut high school grew between tests. A planning resource for school administrators.</p>
+    <p>Compare how much each type of Connecticut high school grew between tests.</p>
   </div>
 </div>
 
 <div class="container data-main">
 
-  <!-- KEY TRENDS (filled in from the live data by showTrends) -->
-  <p class="trends-title">KEY TRENDS</p>
-  <div class="trend"><p class="trend-label" id="trend1Label"></p><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p><p class="trend-focus" id="trend1Focus"></p></div>
-  <div class="trend"><p class="trend-label" id="trend2Label"></p><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p><p class="trend-focus" id="trend2Focus"></p></div>
-  <div class="trend last"><p class="trend-label" id="trend3Label"></p><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p><p class="trend-focus" id="trend3Focus"></p></div>
-  <div class="clear"></div>
+  <!-- WHAT THIS MEANS -->
+    <div class="meaning">
+      <h2 id="meaningHeading">What this means</h2>
+      <p id="whatThisMeans"></p>
+    </div>
 
   <!-- THE CHART -->
   <section class="panel" aria-label="Growth by school type">
-    <h2>Growth by school type</h2>
     <p class="window-label">Pick the growth window</p>
     <div id="growthWindows" class="seg" role="group" aria-label="Pick the growth window">
 <button type="button" data-window="p10-p11" aria-pressed="false">PSAT 10 → PSAT 11</button>
@@ -138,33 +158,31 @@ try {
 </div>
     <p id="growthError" role="alert" hidden></p>
     <p id="growthDescription" class="sub"></p>
-    <p id="growthStatus" class="meta" role="status" aria-live="polite"></p>
     <div id="needChips" class="controls" role="group" aria-label="Dim or emphasize school financial-need levels"></div>
     <div id="swarm"></div>
-    <p id="growthCoverage" class="fig-note"></p>
-    <p id="take1" class="takeaway"></p>
   </section>
 
-  <!-- LEFT: what this means, trends and background details -->
-  <div class="col-left">
-    <div class="meaning">
-      <h2 id="meaningHeading">What this means</h2>
-      <p id="whatThisMeans"></p>
-    </div>
+  <!-- KEY TRENDS (filled in from the live data by showTrends) -->
+  <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
+  <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
+  <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
+  <div class="clear"></div>
 
-    <aside class="growth-insights" aria-labelledby="insightsHeading">
+    <aside class="growth-insights wide" aria-labelledby="insightsHeading">
       <h2 id="insightsHeading">Trends &amp; takeaways</h2>
-      <p class="insights-context">Updates for the selected window. Medians give each eligible school equal weight; need-level buttons only dim dots.</p>
       <ul id="growthTakeaways"></ul>
-      <p class="insights-caution">These patterns describe differences between reported school means. They do not establish why scores changed or measure individual student growth.</p>
     </aside>
 
-    <details class="about">
-      <summary>School averages, not individual results</summary>
-      <p>One dot is one school’s later average total score minus its earlier average total score. The row markers and dashed overall line are medians of those school-level changes, not individual student results.</p>
-    </details>
+  <!-- NEXT STEPS -->
+  <div>
+    <h2 id="actionsHeading">What school administrators should do next</h2>
+    <ol id="studentActions" class="steps"></ol>
+    <h3 class="peer-title">High-growth peer schools to investigate</h3>
+    <p class="examples-context">Up to three schools above the overall median for the selected window, among the need levels you have left undimmed. Check school type and financial-need context before selecting these schools as peers. Their score changes are leads for investigation, not evidence that a particular support caused growth.</p>
+    <ul id="schoolExamples" class="school-examples"></ul>
+  </div>
 
-    <details class="about">
+    <details class="about wide">
       <summary>What financial need means</summary>
       <p>These are <strong>school-level categories</strong> based on the percentage of students recorded as low-income in the dataset’s <em>% low-income (free/reduced meals)</em> field.</p>
       <table class="need-table"><caption>Project-defined cutoffs confirmed by the group</caption><thead><tr><th scope="col">Financial-need category</th><th scope="col">Share of students classified as low-income</th></tr></thead><tbody>
@@ -175,22 +193,16 @@ try {
 </tbody></table>
       <p>These school-population categories help administrators choose peer schools with a comparable financial-need context.</p>
     </details>
-  </div>
 
-  <!-- RIGHT: next steps for administrators -->
-  <div class="col-right">
-    <h2 id="actionsHeading">What school administrators should do next</h2>
-    <ol id="studentActions" class="steps"></ol>
-    <h3 class="peer-title">High-growth peer schools to investigate</h3>
-    <p class="examples-context">Up to three schools above the overall median for the selected window, among the need levels you have left undimmed. Check school type and financial-need context before selecting these schools as peers. Their score changes are leads for investigation, not evidence that a particular support caused growth.</p>
-    <ul id="schoolExamples" class="school-examples"></ul>
-    <p class="fit-note">Before adapting a peer school’s approach, review staffing, costs, scheduling, and equitable access at your own school.</p>
-  </div>
-  <div class="clear"></div>
+    <details class="about wide">
+      <summary>School averages, not individual results</summary>
+      <p>One dot is one school’s later average total score minus its earlier average total score. The row markers and dashed overall line are medians of those school-level changes, not individual student results.</p>
+    </details>
 
   <p id="growthSource" class="source"></p>
 </div>
 <div id="tip" role="tooltip"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>const GrowthWindows = (() => {
   const WINDOWS = [
     {key:'p10-p11', from:'p10', to:'p11', label:'PSAT 10 → PSAT 11', fromLabel:'PSAT 10', toLabel:'PSAT 11'},
@@ -285,11 +297,9 @@ try {
 if(typeof module!=='undefined'&&module.exports)module.exports=GrowthWindows;
 
 // KEY TRENDS: math by school type, when growth happens, and the junior-year slowdown at magnet schools.
-function setTrend(n,label,number,text,focus){
-  document.getElementById('trend'+n+'Label').textContent=label;
+function setTrend(n,number,text){
   document.getElementById('trend'+n+'Number').textContent=number;
   document.getElementById('trend'+n+'Text').textContent=text;
-  document.getElementById('trend'+n+'Focus').innerHTML='<b>Focus:</b> '+focus;
 }
 function showTrends(DATA){
   if(!DATA.length)return;
@@ -297,18 +307,15 @@ function showTrends(DATA){
   const fmt=v=>v===null?'—':(v>0?'+':'')+Math.round(v*10)/10;
   // median gain from PSAT 10 to SAT for one section (math or reading) and one school type
   const section=(type,from,to)=>med(DATA.filter(r=>r.type===type&&r[from]>0&&r[to]>0).map(r=>r[to]-r[from]));
-  setTrend(1,'Math growth by school type',fmt(section('Traditional','p10math','satmath'))+' vs '+fmt(section('Technical','p10math','satmath')),
-    'Median math gain at traditional vs. technical schools, PSAT 10 to SAT. Magnet schools: '+fmt(section('Magnet','p10math','satmath'))+'. Reading gains are closer: traditional '+fmt(section('Traditional','p10erw','saterw'))+', magnet '+fmt(section('Magnet','p10erw','saterw'))+', technical '+fmt(section('Technical','p10erw','saterw'))+'.',
-    'math time and support, especially in technical and magnet schools.');
+  setTrend(1,fmt(section('Traditional','p10math','satmath'))+' vs '+fmt(section('Technical','p10math','satmath')),
+    'Math points gained from PSAT 10 to SAT at a typical traditional school vs. a typical technical school. Magnet schools gained '+fmt(section('Magnet','p10math','satmath'))+'. Reading gains are closer: traditional '+fmt(section('Traditional','p10erw','saterw'))+', magnet '+fmt(section('Magnet','p10erw','saterw'))+', technical '+fmt(section('Technical','p10erw','saterw'))+'.');
   const three=type=>DATA.filter(r=>(!type||r.type===type)&&r.p10>0&&r.p11>0&&r.sat>0);
   const early=rows=>med(rows.map(r=>r.p11-r.p10)), late=rows=>med(rows.map(r=>r.sat-r.p11));
   const all=three(null), magnet=three('Magnet'), trad=three('Traditional');
-  setTrend(2,'All school types',fmt(early(all))+' / '+fmt(late(all)),
-    'Median gain from PSAT 10 to PSAT 11, then from PSAT 11 to SAT. Half the growth happens in grade 10.',
-    'act on PSAT 10 results in grade 10, not only in junior year.');
-  setTrend(3,'Magnet schools',fmt(early(magnet))+' → '+fmt(late(magnet)),
-    'Median gain before and after PSAT 11. Magnet growth slows in junior year, while traditional schools keep pace ('+fmt(early(trad))+' → '+fmt(late(trad))+').',
-    'keep support going after PSAT 11.');
+  setTrend(2,fmt(early(all))+' then '+fmt(late(all)),
+    'Points a typical school gains from PSAT 10 to PSAT 11, then from PSAT 11 to the SAT. Half the growth happens in 10th grade.');
+  setTrend(3,fmt(early(magnet))+' then '+fmt(late(magnet)),
+    'Points a typical magnet school gains from PSAT 10 to PSAT 11, then to the SAT. Magnet growth slows in 11th grade, while traditional schools keep pace ('+fmt(early(trad))+' then '+fmt(late(trad))+').');
 }
 
 function initialiseGrowthPage(DATA){
@@ -393,15 +400,14 @@ function renderStudentGuidance(key){
   }
   meaning.textContent=pattern+' Administrators can use these patterns to identify peer schools and audit when support is provided. The chart alone does not establish which practices caused the differences.';
   const nextSteps={
-    'p10-p11':'Review PSAT 10 section diagnostics with grade 10–11 teachers, choose a priority skill area, and pilot scheduled support before PSAT 11. Assign a staff lead and record participation and barriers to access.',
-    'p11-sat':'Use PSAT 11 section diagnostics to identify priority skill gaps. Pilot school-day SAT preparation or targeted tutoring before the SAT, assign a coordinator, and track participation and students who cannot attend.',
-    'p10-sat':'Map diagnostic feedback and support from PSAT 10 through the SAT. Identify a gap between testing checkpoints and pilot one coordinated support change with a staff lead, a schedule, and a review date.'
+    'p10-p11':'Use PSAT 10 results to pick one skill to focus on, and add support before PSAT 11.',
+    'p11-sat':'Use PSAT 11 results to pick one skill gap, and add SAT prep or tutoring before the SAT.',
+    'p10-sat':'Pick one gap between PSAT 10 and the SAT, and add one support to close it.'
   };
   const prompts=[
-    ['Choose comparable peer schools',`Use the financial-need buttons and school-type rows to identify schools with a context similar to yours and larger school-average changes during ${window.label}. Verify the tested cohorts, participation rates, and sample sizes at both endpoints before treating schools as comparable.`],
-    ['Investigate the supports behind the pattern',`Contact two or three relevant schools from the examples below. Ask what preparation, tutoring, diagnostic review, or fee support was offered during ${window.label}; when it began; how often it met; who participated; and what staffing and costs were required. The chart does not identify the cause of their results.`],
-    ['Pilot support in the selected window',nextSteps[key]],
-    ['Set measures and review before expanding','Before launch, set a review date and success measures for participation, access, and performance on a consistent assessment. Review results alongside cohort composition and tester counts, and use a comparison group where feasible to assess the pilot before expanding it.']
+    ['Find schools like yours',`Use the need buttons and school-type rows to find schools similar to yours that grew more during ${window.label}.`],
+    ['Ask what they do',`Contact two or three schools from the list below. Ask what tutoring, test prep or practice they offered during ${window.label}, and who took part.`],
+    ['Try one change and track it',nextSteps[key]+' Set a review date and track who takes part before expanding.']
   ];
   actions.replaceChildren(...prompts.map(([title,text],i)=>{
     const li=document.createElement('li'),num=document.createElement('span'),strong=document.createElement('b');
@@ -449,7 +455,7 @@ function renderGrowthInsights(key){
   }else if(info.typeGap===0){
     typeText=`All ${info.types.length} represented school types have the same median change: ${signed(info.types[0].median)} points. The number of schools differs by type.`;
   }else{
-    typeText=`The highest school-type median is ${signed(info.highestTypes[0].median)} points for ${typeNames(info.highestTypes)}. The lowest is ${signed(info.lowestTypes[0].median)} for ${typeNames(info.lowestTypes)}—a ${number(info.typeGap)}-point gap between type medians.`;
+    typeText=`The highest school-type median is ${signed(info.highestTypes[0].median)} points for ${typeNames(info.highestTypes)}. The lowest is ${signed(info.lowestTypes[0].median)} for ${typeNames(info.lowestTypes)}, which is a ${number(info.typeGap)}-point gap between type medians.`;
   }
   items.push(['School-type differences',typeText]);
   const timing=info.timing;
@@ -461,7 +467,7 @@ function renderGrowthInsights(key){
   }else if(key==='p11-sat'){
     timingText=`Among the same ${timing.count} schools with all three scores, the median change is ${signed(timing.late)} points in this window, compared with ${signed(timing.early)} from PSAT 10 to PSAT 11.`;
   }else{
-    timingText=`Among the same ${timing.count} schools with all three scores, median changes are ${signed(timing.early)} points from PSAT 10 to PSAT 11 and ${signed(timing.late)} from PSAT 11 to SAT. These interval medians do not necessarily add to the median for the full window.`;
+    timingText=`Among the same ${timing.count} schools with all three scores, median changes are ${signed(timing.early)} points from PSAT 10 to PSAT 11 and ${signed(timing.late)} from PSAT 11 to SAT.`;
   }
   items.push(['When changes occur',timingText]);
   items.push(['Variation within the pattern',`School changes range from ${signed(info.min)} to ${signed(info.max)} points. ${info.negative} schools show a negative change and ${info.unchanged} show no change, so the overall median does not describe every school.`]);
@@ -475,10 +481,7 @@ function renderGrowthInsights(key){
 function updateGrowthText(window,rows){
   const stats=GrowthWindows.summary(rows);
   document.getElementById('growthDescription').textContent=`${window.label} · Each dot shows the change between one school’s average total scores. Rows show school type; colors show school-level financial need.`;
-  document.getElementById('growthStatus').textContent=`${rows.length} schools with both school-average scores · Median school-level change ${stats.median===null?'—':signed(stats.median)} points`;
-  document.getElementById('growthCoverage').textContent=`${DATA.length-rows.length} schools are missing an endpoint for this window. The horizontal scale stays the same when you switch windows.`;
   chips.innerHTML=NEEDS.map(n=>`<button type="button" class="chip" aria-pressed="${activeNeeds.has(n.key)}" data-need="${esc(n.key)}"><span class="sw" style="background:var(${n.v})"></span>${esc(n.label)} <span class="count">${rows.filter(row=>row.need===n.key).length}</span></button>`).join('');
-  document.getElementById('take1').textContent='Hover, tap, or keyboard-focus a dot for its school and score change. Differences between school means do not necessarily track the same individual students.';
   renderGrowthInsights(window.key);
   renderStudentGuidance(window.key);
 }
@@ -562,11 +565,24 @@ let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeT
 addEventListener('scroll',hideTip,{passive:true});
 }
 
-// LIVE SCHOOL DATA from the PHP query at the top of this file.
-const liveSchools = <?php echo json_encode($schools, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
-const dataError = <?php echo json_encode($dataError, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
-if (dataError) { const box = document.getElementById('growthError'); box.textContent = dataError; box.hidden = false; }
-initialiseGrowthPage(liveSchools);
-showTrends(liveSchools);
-document.getElementById("growthSource").textContent="Source: " + liveSchools.length + " school records, loaded live from the Trajectory database.";</script>
+
+function growthLoadError(message){
+  const error=document.getElementById('growthError');error.textContent=message;error.hidden=false;
+  document.getElementById('growthSource').textContent='No database rows loaded.';
+  document.querySelectorAll('#growthWindows button').forEach(button=>button.disabled=true);
+}
+function growthFeedLoaded(rows){
+  if(!Array.isArray(rows)||!rows.length){growthLoadError(rows?.error||'The main table returned no school rows.');return;}
+  initialiseGrowthPage(rows);
+  showTrends(rows);
+  document.getElementById('growthSource').textContent='Source: '+rows.length+' school records, loaded live from the Trajectory database.';
+}
+// Ask this same PHP file for the school rows as JSON (?format=json).
+function loadGrowthFromDatabase(){
+  $.ajax({url:'school-type-growth.php?format=json',type:'GET',dataType:'json',cache:false,timeout:20000})
+    .done(growthFeedLoaded)
+    .fail(xhr=>growthLoadError(xhr.responseJSON?.error||'Could not load the school data from the database.'));
+}
+loadGrowthFromDatabase();
+</script>
 </body></html>

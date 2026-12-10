@@ -94,7 +94,7 @@ if (isset($_GET['data'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Connecticut Growth Map</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=7">
   <style>
     /* Map page: colors and fonts follow style.css (Inter, blue #0b48b8, gray lines #e3e3e3). */
     :root { --navy:#111111; --blue:#0b48b8; --line:#e3e3e3; --muted:#555555; }
@@ -126,8 +126,11 @@ if (isset($_GET['data'])) {
     .school-card { padding:16px 0; border-top:1px solid var(--line); }
     .badge { font-size:16px; font-weight:600; margin-bottom:6px; }
     #dataStatus { background:#f2f6fd; border-radius:4px; padding:12px 14px; font-size:14px; }
+    #mapIntro { font-size:14px; line-height:1.6; color:#999999; }
     #mapStatus { font-size:13px; color:var(--muted); }
-    #formula { font-weight:600; color:#111111; }
+    #mapStatus:empty { display:none; }
+    .trend { min-height:0; height:175px; }
+    .about.wide { margin-top:24px; }
     .need-table { width:100%; border-collapse:collapse; text-align:left; margin-top:12px; }
     .need-table th,.need-table td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
     .panel a, .about a { color:var(--blue); }
@@ -153,24 +156,23 @@ if (isset($_GET['data'])) {
   <div id="page-hero">
     <div class="container">
       <a href="data.php" class="back-link">&larr; Back to Data</a>
-      <h1>Where do schools beat the odds?</h1>
-      <p>Explore Connecticut towns by school growth beyond an income-based prediction. A planning resource for school administrators.</p>
+      <h1>Connecticut Growth Map</h1>
+      <p>Explore Connecticut towns by school growth beyond an income-based prediction.</p>
     </div>
   </div>
 
   <div class="container data-main">
 
-    <!-- KEY TRENDS (filled in from the live data by the script below) -->
-    <p class="trends-title">KEY TRENDS</p>
-    <div class="trend"><p class="trend-label" id="trend1Label"></p><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p><p class="trend-focus" id="trend1Focus"></p></div>
-    <div class="trend"><p class="trend-label" id="trend2Label"></p><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p><p class="trend-focus" id="trend2Focus"></p></div>
-    <div class="trend last"><p class="trend-label" id="trend3Label"></p><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p><p class="trend-focus" id="trend3Focus"></p></div>
-    <div class="clear"></div>
+    <!-- WHAT THIS MEANS -->
+      <div class="meaning">
+        <h2>What this means</h2>
+        <p>The map highlights where schools’ average score gains fall above or below the income-based prediction. Use it to find possible collaborators, then click a town to inspect its schools: one town color can hide very different school results, and some colors may reflect only one eligible school.</p>
+        <p>For administrators, the useful question is which schools offer a fair comparison with your own. Geography alone cannot explain a result. Schools are placed at their addresses, and regional or magnet schools may serve students from other towns. For students, a town’s color does not predict their individual progress or access to support.</p>
+      </div>
 
     <!-- THE MAP -->
     <section class="panel">
-      <h2>Connecticut growth map</h2>
-      <p>Blue towns show higher score growth than predicted, red towns show lower growth, and beige towns are close to the prediction. Predictions use the percentage of low-income students. Click a town to see its schools. Town colors average the eligible schools’ results, giving each school equal weight.</p>
+      <p id="mapIntro">Blue towns show higher score growth than predicted, red towns show lower growth, and beige towns are close to the prediction. Predictions use the percentage of low-income students. Click a town to see its schools. Town colors average the eligible schools’ results, giving each school equal weight.</p>
       <p id="dataStatus" role="status" aria-live="polite">Loading school data…</p>
       <div class="controls">
         <label for="search">Find a town or school</label>
@@ -178,7 +180,7 @@ if (isset($_GET['data'])) {
         <select id="townSelect" aria-label="Choose a Connecticut town"><option value="">Choose a town…</option></select>
         <button id="reload" type="button">Reload live scores</button>
       </div>
-      <p id="mapStatus" role="status">Loading Connecticut town boundaries…</p>
+      <p id="mapStatus" role="status"></p>
       <div class="layout">
         <div>
           <div class="map-box">
@@ -211,22 +213,25 @@ if (isset($_GET['data'])) {
       </div>
     </section>
 
-    <!-- LEFT: what this means + background details -->
-    <div class="col-left">
-      <div class="meaning">
-        <h2>What this means</h2>
-        <p>The map highlights where schools’ average score gains fall above or below the income-based prediction. Use it to find possible collaborators, then click a town to inspect its schools: one town color can hide very different school results, and some colors may reflect only one eligible school.</p>
-        <p>For administrators, the useful question is which schools offer a fair comparison with your own. Geography alone cannot explain a result. Schools are placed at their addresses, and regional or magnet schools may serve students from other towns. For students, a town’s color does not predict their individual progress or access to support.</p>
-      </div>
+    <!-- KEY TRENDS (filled in from the live data by the script below) -->
+    <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
+    <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
+    <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
+    <div class="clear"></div>
 
-      <details class="about">
-        <summary>School averages, not individual results</summary>
-        <p>All PSAT 10 and SAT scores shown are school means. Gains and “beyond predicted” points are calculated from those means; they do not track an individual student’s progress or classroom grades.</p>
-        <p>These are changes in school averages, not individual students’ progress. Schools are mapped by their location. A town’s average can hide differences between its schools.</p>
-      </details>
+    <!-- NEXT STEPS -->
+    <div>
+      <h2>What school administrators can do next</h2>
+      <ol class="steps">
+        <li><span class="step-number">1</span><b>Investigate the school-level difference.</b> Where schools in the same town differ, ask about course placement, Algebra II access, scheduled academic help and who actually participates. Confirm cohort years and participation rates before interpreting the gap.</li>
+        <li><span class="step-number">2</span><b>Arrange a focused peer conversation.</b> Ask a higher-growth school for its course sequence, support timetable, staffing, attendance records, costs and implementation dates. Check whether its practices existed before the tested cohort’s results.</li>
+        <li><span class="step-number">3</span><b>Test one locally relevant change.</b> If your audit finds students cannot attend optional tutoring, pilot a scheduled support block for one term. Track participation, staff time, cost and common assessment results by student group; compare with a similar group before expanding.</li>
+      </ol>
+      <p class="fine-print">These are investigation and pilot steps, not interventions proven by the map. The goal for students is fairer access to useful instruction and support.</p>
+    </div>
 
       <!-- Financial-need cutoffs confirmed by the project team. -->
-      <details class="about">
+      <details class="about wide">
         <summary>What financial need means here</summary>
         <p>These are <strong>school-level categories</strong> based on the percentage of students recorded as low-income in the dataset’s <em>% low-income (free/reduced meals)</em> field.</p>
         <table class="need-table">
@@ -239,29 +244,11 @@ if (isset($_GET['data'])) {
         <p>Project-defined cutoffs confirmed by the group. The category describes a school’s student population. It does not determine an individual student’s eligibility for financial assistance. These visualizations use the numeric low-income percentage to calculate predictions.</p>
         <p>Confirm score years, whether the same cohort took both tests, test participation, and the year of financial-need data before comparing schools. Different students taking each test can change a school average.</p>
       </details>
-
-      <details class="about">
-        <summary>Calculation details and sources</summary>
-        <p id="formula"></p>
-        <p id="method"></p>
-        <p>The fitted model and the −150-point display cutoff match “Which schools beat the odds?” Only displayed eligible schools contribute to town colors. The selected town’s list retains its other schools and explains exclusions.</p>
-        <p>Locations are school addresses, not student residence or school attendance boundaries. Regional and magnet schools may serve students from other towns. Village names are matched to their municipalities; the original source location is shown in the school list.</p>
-        <p>School scores are queried from the Trajectory database on each page load. Boundary geography comes from <a href="https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTTowns/FeatureServer/0" target="_blank" rel="noopener noreferrer">CTDOT’s Connecticut towns layer</a>, with a <a href="https://cteco.uconn.edu/ctmaps/rest/services/Landcover/Towns_CT/MapServer/0" target="_blank" rel="noopener noreferrer">CT ECO fallback</a>.</p>
-        <p>Place-name references: <a href="https://portal.ct.gov/dph/-/media/dph/dph-2025/local-health-admin/principal-communities-2025.pdf" target="_blank" rel="noopener noreferrer">CT DPH Principal Communities</a> and <a href="https://portal.ct.gov/SOTS/Register-Manual/Section-VII/Towns-Villages-and-Districts-with-No-Post-Office-of-Same-Name" target="_blank" rel="noopener noreferrer">Connecticut Register Manual</a>.</p>
+      <details class="about wide">
+        <summary>School averages, not individual results</summary>
+        <p>All PSAT 10 and SAT scores shown are school means. Gains and “beyond predicted” points are calculated from those means; they do not track an individual student’s progress or classroom grades.</p>
+        <p>These are changes in school averages, not individual students’ progress. Schools are mapped by their location. A town’s average can hide differences between its schools.</p>
       </details>
-    </div>
-
-    <!-- RIGHT: next steps for administrators -->
-    <div class="col-right">
-      <h2>What school administrators can do next</h2>
-      <ol class="steps">
-        <li><span class="step-number">1</span><b>Build a small peer shortlist.</b> Open your town and nearby towns. Record schools’ actual gains, predicted gains, low-income shares and tester counts. Compare schools with similar PSAT 10 starting scores, school types and student populations; do not choose a peer from its town color alone.</li>
-        <li><span class="step-number">2</span><b>Investigate the school-level difference.</b> Where schools in the same town differ, ask about course placement, Algebra II access, scheduled academic help and who actually participates. Confirm cohort years and participation rates before interpreting the gap.</li>
-        <li><span class="step-number">3</span><b>Arrange a focused peer conversation.</b> Ask a higher-growth school for its course sequence, support timetable, staffing, attendance records, costs and implementation dates. Check whether its practices existed before the tested cohort’s results.</li>
-        <li><span class="step-number">4</span><b>Test one locally relevant change.</b> If your audit finds students cannot attend optional tutoring, pilot a scheduled support block for one term. Track participation, staff time, cost and common assessment results by student group; compare with a similar group before expanding.</li>
-      </ol>
-      <p class="fine-print">These are investigation and pilot steps, not interventions proven by the map. The goal for students is fairer access to useful instruction and support.</p>
-    </div>
     <div class="clear"></div>
 
   </div>
@@ -324,13 +311,6 @@ function calculatePredictions() {
       // Preserve the earlier chart's display cutoff; those schools still affect the line.
       rankedSchools = eligible.filter(school => school.difference > -150);
       rankedSchools.sort((a,b) => b.difference - a.difference || a.school.localeCompare(b.school));
-      const omitted = eligible.length - rankedSchools.length;
-      document.getElementById('formula').textContent = 'Predicted gain = ' + intercept.toFixed(1) +
-        (slope < 0 ? ' − ' : ' + ') + Math.abs(slope * 10).toFixed(1) + ' points per 10 percentage points low-income.';
-      document.getElementById('method').textContent = 'Model: ' + eligible.length +
-        ' named schools with scores, income data and at least 30 SAT testers. Each school has equal weight. ' +
-        omitted + ' schools with differences of −150 or lower are omitted from the display, but remain in the model. ' +
-        'School averages do not measure each student’s growth. Income and score records may come from different years.';
     }
 
 /* 2. GROUP THE LIVE SCHOOLS BY MUNICIPALITY. */
@@ -374,7 +354,6 @@ async function loadBoundaries() {
     'https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTTowns/FeatureServer/0/query?where=1%3D1&outFields=Town&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.0005&f=geojson',
     'https://cteco.uconn.edu/ctmaps/rest/services/Landcover/Towns_CT/MapServer/0/query?where=1%3D1&outFields=TOWN_NAME&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.0005&f=geojson'
   ];
-  document.getElementById('mapStatus').textContent = 'Loading Connecticut town boundaries…';
   for (let url of endpoints) {
     try {
       const response = await fetch(url, {signal:AbortSignal.timeout(12000)});
@@ -391,7 +370,6 @@ async function loadBoundaries() {
       const mapped = new Set(boundaries.map(b=>townKey(b.name)));
       const unmatched = [...townGroups].filter(([key])=>!mapped.has(key));
       const missingRows = unmatched.reduce((sum,[,town])=>sum+town.schools.length,0);
-      document.getElementById('mapStatus').textContent = '169 town boundaries loaded. Select a town to see its schools.';
       document.getElementById('coverage').textContent = missingRows ? missingRows + ' records have locations not matched to boundaries; they remain available in the town selector.' : 'All school locations in this dataset were matched to town boundaries.';
       if (selectedTown) selectTown(selectedTown);
       return;
@@ -502,11 +480,9 @@ function drawSchool(school) {
 }
 
 /* 7. KEY TRENDS: groups of schools (setting and need level), not single schools. */
-function setTrend(n, label, number, text, focus) {
-  document.getElementById('trend'+n+'Label').textContent = label;
+function setTrend(n, number, text) {
   document.getElementById('trend'+n+'Number').textContent = number;
   document.getElementById('trend'+n+'Text').textContent = text;
-  document.getElementById('trend'+n+'Focus').innerHTML = '<b>Focus:</b> ' + focus;
 }
 // percent of a group of schools that grew more than predicted
 function beatRate(group) {
@@ -518,21 +494,18 @@ function showTrends() {
   const need = s => String(s.need || '').toLowerCase();
   const middle = all.filter(s => need(s).indexOf('moderate') > -1 && (setting(s).indexOf('small city') > -1 || setting(s).indexOf('rural') > -1));
   const bigCity = all.filter(s => need(s).indexOf('high') > -1 && setting(s).indexOf('large city') > -1);
-  if (middle.length) setTrend(1, 'Moderate need · small city or rural', beatRate(middle) + '%',
-    'of these ' + middle.length + ' schools grew more than predicted, compared with ' + beatRate(all) + '% of all schools.',
-    'don’t wait for a high-need label to add targeted help.');
-  if (bigCity.length) setTrend(2, 'High need · large city', beatRate(bigCity) + '%',
-    'of these ' + bigCity.length + ' schools grew more than predicted, close to the state rate. Big-city schools are not the outlier.',
-    'use the map to find big-city peers above their prediction.');
+  if (middle.length) setTrend(1, beatRate(middle) + '%',
+    'of the ' + middle.length + ' moderate-need schools in small cities or rural towns grew more than predicted, compared with ' + beatRate(all) + '% of all schools.');
+  if (bigCity.length) setTrend(2, beatRate(bigCity) + '%',
+    'of the ' + bigCity.length + ' high-need schools in large cities grew more than predicted, close to the state rate. Big-city schools are not the outlier.');
   let towns = 0, mixed = 0;
   for (let town of townGroups.values()) {
     if (town.included.length < 2) continue;
     towns++;
     if (town.included.some(s => s.difference > 0) && town.included.some(s => s.difference < 0)) mixed++;
   }
-  if (towns) setTrend(3, 'Towns with 2+ schools', mixed + ' of ' + towns,
-    'towns have schools both above and below their prediction.',
-    'compare individual schools, not town colors.');
+  if (towns) setTrend(3, mixed + ' of ' + towns,
+    'towns with two or more schools have schools both above and below their prediction.');
 }
 
 /* 8. START WITH LIVE DATABASE RECORDS; FETCH THE TOWN GEOMETRY SEPARATELY. */

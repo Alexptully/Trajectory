@@ -4,7 +4,24 @@
 	<meta charset="UTF-8">
 	<title>Trajectory | Home</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css?v=3">
+	<link rel="stylesheet" href="style.css?v=7">
+	<style>
+		/* "What we found" heading matches the simulator heading. Move to style.css if we keep it. */
+		#found-title { font-size: 40px; font-weight: 700; margin: 0 0 30px 0; }
+		#found .trend { min-height: 0; height: 200px; }
+		#found .trend-number { font-size: 24px; line-height: 1.25; }
+		.card-label { text-align: center; }
+		#hero-card { text-align: center; }
+		.chip { margin: 0 2px 8px 2px; }
+		#gauge-note { width: 130px; margin: 6px auto 0 auto; line-height: 1.4; }
+
+		/* Purpose: the photo is pinned to the right edge of the screen and fills the section's height. */
+		#purpose { position: relative; overflow: hidden; }
+		#purpose-text { padding: 60px 0 30px 0; }
+		#purpose-image { position: absolute; top: 0; right: 0; bottom: 0; width: calc(50% + 100px); }
+		#purpose-image img { width: 100%; height: 100%; object-fit: cover; }
+
+	</style>
 </head>
 <body>
 
@@ -26,39 +43,40 @@
 	<div id="hero">
 		<div class="container">
 			<div id="hero-text">
-				<h1>Discovering the trends that accelerate growth in academia</h1>
-				<p>We follow every graduating class from its PSAT to its SAT across Connecticut's high-schools, learning what actually helped students grow.</p>
-				<a href="simulator.php" class="button-white">Try the Simulator</a>
-				<a href="data.php" class="button-outline">Explore the data</a>
+				<h1>Uncovering the trends that accelerate SAT growth for high schools</h1>
+				<p>We follow every graduating class from its PSAT to its SAT across Connecticut's high schools, so school administrators can see which schools grow students the most and what they do differently.</p>
+				<a href="data.php" class="button-white">Explore the data</a>
+				<a href="findings.php" class="button-outline">Read the findings</a>
 			</div>
 
 			<div id="hero-card">
-				<p class="card-label">Try these to grow your score</p>
+				<p class="card-label">SAT growth</p>
 				<div id="gauge">
-					<p id="gauge-score">1340</p>
-					<p id="gauge-note">possible, up from 1180</p>
+					<p id="gauge-score">+90</p>
+					<p id="gauge-note">points, typical school gain from PSAT 10 to SAT</p>
 				</div>
-				<span class="chip">+ Khan Academy daily</span>
-				<span class="chip">+ Review your PSAT report</span>
+				<span class="chip">+ College-level classes</span>
+				<span class="chip">+ Counselor plans</span>
 				<br>
-				<span class="chip">+ Full practice tests</span>
-				<span class="chip">+ Study group</span>
+				<span class="chip">+ Free SAT practice</span>
+				<span class="chip">+ Extra help in the week</span>
 			</div>
 			<div class="clear"></div>
 		</div>
 	</div>
 
 	<!-- PURPOSE AND ASSUMPTIONS SECTION -->
-	<div id="purpose" class="container section">
+	<div id="purpose">
+		<div class="container">
 		<div id="purpose-text">
 			<h2>We're not looking for the highest scores, but the highest changes in growth.</h2>
-			<h2>We tracked the PSAT and SAT scores of graduating classes from 2016-2026 in Connecticut</h2>
-			<h2>We then derived the top patterns that are helping students achieve the highest growth.</h2>
+			<h2>We tracked the PSAT and SAT scores of Connecticut high schools, and derived the patterns helping students grow.</h2>
+		</div>
+		<div class="clear"></div>
 		</div>
 		<div id="purpose-image">
 			<img src="images/classroom.jpg" alt="Teacher in front of a classroom of students">
 		</div>
-		<div class="clear"></div>
 	</div>
 
 	<!-- EXPLORE THE DATA SECTION -->
@@ -68,15 +86,25 @@
 		</div>
 		<div id="explore-box">
 			<h2>Explore the Data and the Trends</h2>
-			<p>See which schools grew the most and how growth differs by school type, from PSAT to SAT.</p>
+			<p>Find schools that grew more than predicted, compare growth by school type, and map growth by town.</p>
 			<a href="data.php" class="button-blue">Explore Data &rarr;</a>
 		</div>
 		<div class="clear"></div>
 	</div>
 
+	<!-- KEY FINDINGS -->
+	<div id="found" class="container section">
+		<h2 id="found-title">What we found</h2>
+		<div class="trend"><p class="trend-number">Math gains are the largest difference</p><p class="trend-text">Median math gains at high-need versus lower-need schools have the largest gap of +32 versus +58. Reading gains are much closer.</p></div>
+		<div class="trend"><p class="trend-number">Half the growth happens in 10th grade</p><p class="trend-text">The largest gains are from PSAT 10 to PSAT 11.</p></div>
+		<div class="trend last"><p class="trend-number">22 of 41</p><p class="trend-text">high-need schools grew more than their income-based prediction. Need shapes growth, but it does not decide it.</p></div>
+		<div class="clear"></div>
+		<a href="findings.php" class="button-blue">Read all findings &rarr;</a>
+	</div>
+
 	<!-- SIMULATOR PREVIEW SECTION -->
 	<div class="container section">
-		<h2 id="sim-title">Simulate your trajectory</h2>
+		<h2 id="sim-title">Scrolled this far and you're actually a student?<br>Try our simulator</h2>
 
 		<!-- Step 1 -->
 		<div class="step">
@@ -120,7 +148,7 @@
 	<!-- BOTTOM BANNER -->
 	<div id="banner">
 		<div class="container">
-			<h2>See how your school's classes have grown.</h2>
+			<h2>See how your school compares.</h2>
 			<a href="data.php" class="button-white">Explore the Data</a>
 			<div class="clear"></div>
 		</div>
