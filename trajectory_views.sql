@@ -1,7 +1,8 @@
 -- Trajectory · Summary views
--- Run once in phpMyAdmin (aptully_Trajectory database, SQL tab). The data pages read these three views (through summary-view.php):
--- school-type-growth.php, beat-the-odds.php (need level) and connecticutgrowthmap.php (county).
--- They are built on ct_sat_psat_high_schools, the same table the other Trajectory pages use.
+-- Run once in phpMyAdmin (aptully_Trajectory database, SQL tab). The data pages read these four views (through summary-view.php):
+-- school-type-growth.php, beat-the-odds.php (need level, and need level by class) and connecticutgrowthmap.php (county).
+-- Views 1 to 3 are built on ct_sat_psat_high_schools, the same table the other Trajectory pages use.
+-- View 4 JOINs that table to ct_sat_psat_all_years, so import ct_sat_psat_all_years.sql first.
 -- Each view turns the one-row-per-school table into a conclusion: which groups of schools grew the most
 -- from PSAT to SAT. Growth = a school's SAT total mean minus the same school's PSAT total mean.
 -- Averages are per school (every school counts once, no matter how many students tested).
@@ -63,3 +64,35 @@ SELECT
 FROM ct_sat_psat_high_schools c
 GROUP BY c.county
 ORDER BY AVG(CAST(c.sat_total_mean AS SIGNED) - CAST(c.psat10_total_mean AS SIGNED)) DESC;
+
+
+-- VIEW 4: does the need-level pattern hold for another class? (JOIN of both tables)
+-- ct_sat_psat_high_schools gives each school's need level; ct_sat_psat_all_years gives its scores for every class.
+-- The scores table is joined four times: PSAT 11 and SAT for the Class of 2019, then for the Class of 2020.
+-- An inner JOIN only keeps schools that have all four scores, so both classes compare the same schools.
+DROP VIEW IF EXISTS growth_by_class;
+CREATE VIEW growth_by_class AS
+SELECT
+    s.need_level_band AS NeedLevel,
+    COUNT(*) AS Schools,
+    ROUND(AVG(psat19.total_mean)) AS PSAT2019,
+    ROUND(AVG(sat19.total_mean)) AS SAT2019,
+    ROUND(AVG(sat19.total_mean - psat19.total_mean)) AS Growth2019,
+    ROUND(AVG(psat20.total_mean)) AS PSAT2020,
+    ROUND(AVG(sat20.total_mean)) AS SAT2020,
+    ROUND(AVG(sat20.total_mean - psat20.total_mean)) AS Growth2020
+FROM ct_sat_psat_high_schools s
+JOIN ct_sat_psat_all_years psat19
+    ON psat19.school = s.school AND psat19.graduating_class = 'Class of 2019' AND psat19.grade = '11'
+JOIN ct_sat_psat_all_years sat19
+    ON sat19.school = s.school AND sat19.graduating_class = 'Class of 2019' AND sat19.grade = '11-12'
+JOIN ct_sat_psat_all_years psat20
+    ON psat20.school = s.school AND psat20.graduating_class = 'Class of 2020' AND psat20.grade = '11'
+JOIN ct_sat_psat_all_years sat20
+    ON sat20.school = s.school AND sat20.graduating_class = 'Class of 2020' AND sat20.grade = '11-12'
+GROUP BY s.need_level_band
+ORDER BY CASE s.need_level_band
+    WHEN 'Lower need' THEN 1
+    WHEN 'Moderate need' THEN 2
+    WHEN 'High need' THEN 3
+    ELSE 4 END;
