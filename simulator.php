@@ -876,7 +876,7 @@ usort($schoolrows, function($a, $b) { return floatval($b["total"]) - floatval($a
 </script>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="simulator.js"></script>
+<script src="simulator.js?v=9"></script>
 
 
 	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
