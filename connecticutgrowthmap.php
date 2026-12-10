@@ -317,6 +317,15 @@ if (isset($_GET['data'])) {
     <div class="clear"></div>
 
   </div>
+
+  <!-- BOTTOM BANNER -->
+  <div id="banner">
+    <div class="container">
+      <h2>Learn more about what the data actually means</h2>
+      <a href="findings.php" class="button-white">Read the findings</a>
+      <div class="clear"></div>
+    </div>
+  </div>
   <script>
 /* LIVE SCHOOL DATA is supplied by the PHP query above the HTML. */
 const schools = <?php echo json_encode($schools, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;

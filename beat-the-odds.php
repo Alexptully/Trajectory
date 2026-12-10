@@ -337,6 +337,15 @@ if (isset($_GET['data'])) {
     <div class="clear"></div>
 
   </main>
+
+  <!-- BOTTOM BANNER -->
+  <div id="banner">
+    <div class="container">
+      <h2>Learn more about what the data actually means</h2>
+      <a href="findings.php" class="button-white">Read the findings</a>
+      <div class="clear"></div>
+    </div>
+  </div>
   <script>
     /* 3. THE DATA: filled after the PHP/JSON request finishes. */
     // PHP turns the current database results into a JavaScript array.

@@ -270,6 +270,15 @@ header('Content-Type: text/html; charset=utf-8');
 
   <p id="growthSource" class="source"></p>
 </div>
+
+  <!-- BOTTOM BANNER -->
+  <div id="banner">
+    <div class="container">
+      <h2>Learn more about what the data actually means</h2>
+      <a href="findings.php" class="button-white">Read the findings</a>
+      <div class="clear"></div>
+    </div>
+  </div>
 <div id="tip" role="tooltip"></div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>const GrowthWindows = (() => {
