@@ -93,7 +93,7 @@ if (isset($_GET['data'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Which schools beat the odds?</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <style>
     /* 1. PAGE COLORS AND LAYOUT */
     :root { --navy:#111111; --blue:#0b48b8; --red:#bc5147; --line:#e3e3e3; }

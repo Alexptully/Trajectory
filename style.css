@@ -247,10 +247,10 @@ a {
 }
 
 #explore-box h2 {
-	font-size: 34px;
-	line-height: 1.2;
+	font-size: 24px;
+	line-height: 1.25;
 	font-weight: 700;
-	margin: 30px 0 20px 0;
+	margin: 30px 0 16px 0;
 }
 
 #explore-box p {
@@ -1128,13 +1128,25 @@ table.summary-grid tr.summary-top td {
 	font-size: 24px;
 	font-weight: 400;
 	color: #0b48b8;
-	margin: 0 0 4px 0;
+	margin: 0 0 12px 0;
 }
 
-.school-town {
-	font-size: 13px;
-	color: #777777;
-	margin: 0 0 12px 0;
+/* back arrow above the title, same size as the Guide Me back arrow */
+.back-arrow {
+	display: inline-block;
+	font-size: 28px;
+	line-height: 28px;
+	margin-bottom: 16px;
+	text-decoration: none;
+}
+
+#sources-hero.school-hero {
+	padding-bottom: 60px;
+	margin-bottom: 40px;
+}
+
+#sources-hero.school-hero h1 {
+	margin-bottom: 0;
 }
 
 .school-links ul {

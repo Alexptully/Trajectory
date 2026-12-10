@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<title>Trajectory | Home</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css?v=8">
+	<link rel="stylesheet" href="style.css?v=9">
 	<style>
 		/* "What we found" heading matches the simulator heading. Move to style.css if we keep it. */
 		#found-title { font-size: 40px; font-weight: 700; margin: 0 0 30px 0; }
@@ -24,7 +24,8 @@
 
 		/* Purpose (swapped): blue band, white text, card sits on the bottom edge */
 		#purpose { background-color: #0b48b8; color: white; padding-top: 55px; }
-		#purpose-text { padding: 20px 0 30px 0; width: 400px; }
+		#purpose-text { padding: 117px 0 0 0; width: 400px; }   /* top padding centers the sentence in the blue band */
+		#purpose-text h2 { margin: 0; }
 
 	</style>
 </head>
@@ -49,7 +50,7 @@
 		<div class="container">
 			<div id="hero-text">
 				<h1>Uncovering the trends that accelerate SAT growth for high schools</h1>
-				<p>We follow every graduating class from its PSAT to its SAT across Connecticut's high schools, so school administrators can see which schools grow students the most and what they do differently.</p>
+				<p>We follow every graduating class from its PSAT to its SAT across Connecticut's high schools, so school administrators can learn what to do differently.</p>
 				<a href="data.php" class="button-blue">Explore the data</a>
 				<a href="findings.php" class="button-outline">Read the findings</a>
 			</div>
@@ -64,8 +65,7 @@
 	<div id="purpose">
 		<div class="container">
 			<div id="purpose-text">
-				<h2>We're not looking for the highest scores, but the highest changes in growth.</h2>
-				<h2>We tracked the PSAT and SAT scores of Connecticut high schools, and derived the patterns helping students grow.</h2>
+				<h2>We're not looking for the highest scores, but the highest changes in growth and why.</h2>
 			</div>
 
 			<div id="hero-card">
@@ -90,8 +90,8 @@
 			<img src="images/ct-map.png" alt="Map of Connecticut high schools">
 		</div>
 		<div id="explore-box">
-			<h2>Explore the Data and the Trends</h2>
-			<p>Find schools that grew more than predicted, compare growth by school type, and map growth by town.</p>
+			<h2>We tracked the PSAT and SAT scores of Connecticut high schools, and derived the patterns helping students grow.</h2>
+			<p>View the statistics and the derived trends.</p>
 			<a href="data.php" class="button-blue">Explore Data &rarr;</a>
 		</div>
 		<div class="clear"></div>
@@ -109,7 +109,7 @@
 
 	<!-- SIMULATOR PREVIEW SECTION -->
 	<div class="container section">
-		<h2 id="sim-title">Scrolled this far and you're actually a student?<br>Try our simulator</h2>
+		<h2 id="sim-title">If you're a student,<br>try our simulator</h2>
 
 		<!-- Step 1 -->
 		<div class="step">
