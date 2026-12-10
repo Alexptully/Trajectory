@@ -59,12 +59,12 @@ if(isset($_POST["save"])) {
 <title>Trajectory | Simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 
     /* ---------- Trajectory design system (from the Figma "05 Design system" frame) ----------
-       Libre Franklin · 6px radius · 8px spacing grid
+       Inter (same font as the rest of the site) · 6px radius · 8px spacing grid
        Title 40/600 · Body 18/400-600 · Subtext 14/400 · Button 15/600 */
     :root {
         --ink: #111111;
@@ -72,7 +72,7 @@ if(isset($_POST["save"])) {
         --border: #D1D5DB;
         --surface: #F6F7F9;
         --paper: #FFFFFF;
-        --cobalt: #0047AB;
+        --cobalt: #0b48b8;   /* the site blue */
         --cobalt-tint: #E8EEF8;   /* selected list row */
         --bar: #CBD2DE;           /* unselected chart bars */
         --good: #1E7B4F;
@@ -86,7 +86,7 @@ if(isset($_POST["save"])) {
         margin: 0;
         background-color: var(--paper);
         color: var(--ink);
-        font-family: "Libre Franklin", Arial, Helvetica, sans-serif;
+        font-family: "Inter", Arial, sans-serif;
         font-size: 16px;
         line-height: 1.5;
     }
@@ -623,7 +623,7 @@ if(isset($_POST["save"])) {
 
     <!-- ===================== INTRO ===================== -->
     <section id="intro">
-        <h1>SAT Simulator</h1>
+        <h1>Hello students!<br>Try out the SAT Simulator</h1>
         <p class="lede">
             Answer 10 SAT-style questions, get a predicted score, then see where it lands
             against every Connecticut high school we track, from PSAT to SAT.
@@ -664,6 +664,7 @@ if(isset($_POST["save"])) {
 
         <div id="quizbuttons">
             <button class="button secondary" id="backbutton">Back</button>
+            <button class="button secondary resetbutton">Start over</button>
             <button class="button" id="nextbutton" disabled>Next</button>
         </div>
     </section>
@@ -773,6 +774,7 @@ if(isset($_POST["save"])) {
 
         <p style="margin-top:32px">
             <button class="button" id="retakebutton">Take it again</button>
+            <button class="button secondary resetbutton">Start over</button>
         </p>
     </section>
 
@@ -781,7 +783,7 @@ if(isset($_POST["save"])) {
 <!-- BOTTOM BANNER -->
 <div id="banner">
     <div class="container">
-        <h2>See how your school's classes have grown.</h2>
+        <h2>See how your school's classes have grown</h2>
         <a href="data.php" class="button-white">Explore the Data</a>
         <div class="clear"></div>
     </div>
@@ -876,5 +878,17 @@ usort($schoolrows, function($a, $b) { return floatval($b["total"]) - floatval($a
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="simulator.js"></script>
 
+
+	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
+	<a href="#" id="to-top" aria-label="Back to top">&uarr;</a>
+	<script>
+		window.addEventListener("scroll", function () {
+			document.getElementById("to-top").style.display = window.scrollY > 600 ? "block" : "none";
+		});
+		document.getElementById("to-top").addEventListener("click", function (e) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		});
+	</script>
 </body>
 </html>

@@ -94,7 +94,7 @@ if (isset($_GET['data'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Connecticut Growth Map</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <style>
     /* Map page: colors and fonts follow style.css (Inter, blue #0b48b8, gray lines #e3e3e3). */
     :root { --navy:#111111; --blue:#0b48b8; --line:#e3e3e3; --muted:#555555; }
@@ -164,11 +164,11 @@ if (isset($_GET['data'])) {
   <div class="container data-main">
 
     <!-- WHAT THIS MEANS -->
-      <div class="meaning">
-        <h2>What this means</h2>
+      <details class="meaning">
+        <summary><h2>What this means</h2></summary>
         <p>The map highlights where schools’ average score gains fall above or below the income-based prediction. Use it to find possible collaborators, then click a town to inspect its schools: one town color can hide very different school results, and some colors may reflect only one eligible school.</p>
         <p>For administrators, the useful question is which schools offer a fair comparison with your own. Geography alone cannot explain a result. Schools are placed at their addresses, and regional or magnet schools may serve students from other towns. For students, a town’s color does not predict their individual progress or access to support.</p>
-      </div>
+      </details>
 
     <!-- THE MAP -->
     <section class="panel">
@@ -211,6 +211,13 @@ if (isset($_GET['data'])) {
           <div id="schoolList"></div>
         </aside>
       </div>
+      <!-- CHART FACTS: source, years, sample size and method, right under the chart -->
+      <div class="chart-facts">
+        <div class="fact"><p class="fact-label">Sources</p><p><a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202018.pdf" target="_blank">2018</a>, <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202019.pdf" target="_blank">2019</a> and <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202020.pdf" target="_blank">2020</a> SAT/PSAT school reports<br><a href="https://public-edsight.ct.gov/overview/profile-and-performance-reports" target="_blank">EdSight school reports</a> (low-income %)</p></div>
+        <div class="fact"><p class="fact-label">Sample size</p><p><span id="factCount">&ndash;</span> schools with PSAT 10, SAT and low-income data, placed in their towns.</p></div>
+        <div class="fact fact-last"><p class="fact-label">How it&rsquo;s calculated</p><p>Same prediction as Who Grew More. A town&rsquo;s color is the average difference (actual &minus; predicted gain) of its schools.</p></div>
+        <div class="clear"></div>
+      </div>
     </section>
 
     <!-- KEY TRENDS (filled in from the live data by the script below) -->
@@ -230,6 +237,16 @@ if (isset($_GET['data'])) {
       <p class="fine-print">These are investigation and pilot steps, not interventions proven by the map. The goal for students is fairer access to useful instruction and support.</p>
     </div>
 
+      <details class="about wide">
+        <summary>How we calculated this, step by step</summary>
+        <ol class="method-steps">
+          <li>For each school, gain = average SAT score &minus; average PSAT 10 score.</li>
+          <li>Difference = actual gain &minus; predicted gain. Positive means the school grew more than predicted.</li>
+          <li>A town&rsquo;s color averages its schools&rsquo; differences, counting each school once.</li>
+          <li>Schools missing a PSAT 10 score, SAT score or low-income % are left out.</li>
+        </ol>
+      </details>
+
       <!-- Financial-need cutoffs confirmed by the project team. -->
       <details class="about wide">
         <summary>What financial need means here</summary>
@@ -241,8 +258,6 @@ if (isset($_GET['data'])) {
           <tr><td>High need</td><td>60% or more</td></tr>
           <tr><td>No need data</td><td>Low-income information or a need classification is unavailable</td></tr>
         </table>
-        <p>Project-defined cutoffs confirmed by the group. The category describes a school’s student population. It does not determine an individual student’s eligibility for financial assistance. These visualizations use the numeric low-income percentage to calculate predictions.</p>
-        <p>Confirm score years, whether the same cohort took both tests, test participation, and the year of financial-need data before comparing schools. Different students taking each test can change a school average.</p>
       </details>
       <details class="about wide">
         <summary>School averages, not individual results</summary>
@@ -310,6 +325,7 @@ function calculatePredictions() {
       }
       // Preserve the earlier chart's display cutoff; those schools still affect the line.
       rankedSchools = eligible.filter(school => school.difference > -150);
+      document.getElementById('factCount').textContent = eligible.length;
       rankedSchools.sort((a,b) => b.difference - a.difference || a.school.localeCompare(b.school));
     }
 
@@ -493,11 +509,20 @@ function showTrends() {
   const setting = s => String(s.setting || '').toLowerCase();
   const need = s => String(s.need || '').toLowerCase();
   const middle = all.filter(s => need(s).indexOf('moderate') > -1 && (setting(s).indexOf('small city') > -1 || setting(s).indexOf('rural') > -1));
-  const bigCity = all.filter(s => need(s).indexOf('high') > -1 && setting(s).indexOf('large city') > -1);
   if (middle.length) setTrend(1, beatRate(middle) + '%',
-    'of the ' + middle.length + ' moderate-need schools in small cities or rural towns grew more than predicted, compared with ' + beatRate(all) + '% of all schools.');
-  if (bigCity.length) setTrend(2, beatRate(bigCity) + '%',
-    'of the ' + bigCity.length + ' high-need schools in large cities grew more than predicted, close to the state rate. Big-city schools are not the outlier.');
+    'of moderate-need schools in small cities and rural towns grew more than predicted, which is below the statewide rate of ' + beatRate(all) + '%.');
+  // county with the lowest and highest share of schools that grew more than predicted (counties with 8+ schools)
+  const counties = {};
+  for (let s of all) { if (s.county) (counties[s.county] = counties[s.county] || []).push(s); }
+  let low = null, high = null;
+  for (let name in counties) {
+    if (counties[name].length < 8) continue;
+    const r = beatRate(counties[name]);
+    if (low === null || r < low.rate) low = { name: name, rate: r, count: counties[name].length };
+    if (high === null || r > high.rate) high = { name: name, rate: r, count: counties[name].length };
+  }
+  if (high) setTrend(2, high.rate + '%',
+    'of ' + high.name + ' County’s ' + high.count + ' schools grew more than predicted, the highest of any county. ' + low.name + ' County was lowest at ' + low.rate + '%.');
   let towns = 0, mixed = 0;
   for (let town of townGroups.values()) {
     if (town.included.length < 2) continue;
@@ -505,7 +530,7 @@ function showTrends() {
     if (town.included.some(s => s.difference > 0) && town.included.some(s => s.difference < 0)) mixed++;
   }
   if (towns) setTrend(3, mixed + ' of ' + towns,
-    'towns with two or more schools have schools both above and below their prediction.');
+    'towns with more than one high school have one school above its prediction and another below. Compare schools, not towns.');
 }
 
 /* 8. START WITH LIVE DATABASE RECORDS; FETCH THE TOWN GEOMETRY SEPARATELY. */
@@ -526,5 +551,17 @@ document.getElementById('reload').addEventListener('click',()=>window.location.r
 startMap();
 
   </script>
+
+	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
+	<a href="#" id="to-top" aria-label="Back to top">&uarr;</a>
+	<script>
+		window.addEventListener("scroll", function () {
+			document.getElementById("to-top").style.display = window.scrollY > 600 ? "block" : "none";
+		});
+		document.getElementById("to-top").addEventListener("click", function (e) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		});
+	</script>
 </body>
 </html>

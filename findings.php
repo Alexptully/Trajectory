@@ -4,22 +4,23 @@
 	<meta charset="UTF-8">
 	<title>Trajectory | Findings</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css?v=7">
+	<link rel="stylesheet" href="style.css?v=8">
 	<style>
-		/* KEY FINDINGS: number on the left, explanation on the right. Move to style.css if we keep it. */
+		/* KEY FINDINGS: a small bar chart on the left, explanation on the right. Move to style.css if we keep it. */
 		.finding { border-top: 1px solid #e3e3e3; padding: 30px 0; }
 		.finding-left { float: left; width: 220px; }
-		.finding-group { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: #555555; margin: 0 0 8px 0; }
-		.finding-number { font-size: 36px; font-weight: 700; line-height: 1.1; color: #0b48b8; margin: 0; }
-		.data-limit { border-left: 4px solid #0b48b8; background-color: #f2f6fd; border-radius: 0 8px 8px 0; padding: 20px 24px; margin-top: 10px; }
-		.data-limit h3 { font-size: 18px; margin: 0 0 8px 0; }
-		.data-limit p { font-size: 15px; line-height: 1.6; color: #333333; margin: 0; }
+		.bar-row { margin: 0 0 12px 0; }
+		.bar-label { font-size: 12px; color: #555555; margin: 0 0 4px 0; }
+		.bar { display: inline-block; height: 16px; background-color: #0b48b8; border-radius: 2px; vertical-align: middle; }
+		.bar.compare { background-color: #9db5ea; }
+		.bar-value { display: inline-block; font-size: 15px; font-weight: 700; margin-left: 8px; vertical-align: middle; }
 		.finding-text { float: right; width: 740px; }
 		.finding-text h3 { font-size: 20px; font-weight: 600; margin: 0 0 8px 0; }
 		.finding-text p { font-size: 15px; line-height: 1.6; color: #333333; margin: 0 0 10px 0; }
-		.finding-text .ask { font-size: 14px; color: #0b48b8; margin: 0; }
-		.finding-text .ask b { color: #111111; }
+		.finding-text .ask { font-size: 14px; color: #777777; margin: 0; }
 		.findings-link { color: #0b48b8; font-weight: 600; }
+		.data-main .findings-title { margin: 70px 0 12px 0; color: #111; }
+		.data-main .findings-title.first { margin-top: 0; }
 	</style>
 </head>
 <body>
@@ -46,70 +47,10 @@
 		</div>
 	</div>
 
-	<div class="container">
-
-		<!-- KEY FINDINGS -->
-		<h2 class="findings-title">Five findings for school leaders</h2>
-		<p class="findings-note">Based on 172 Connecticut high schools with PSAT 10 and SAT averages, at least 30 SAT testers and low-income data. Gains compare school averages, not individual students. “Predicted” growth uses each school’s share of low-income students.</p>
-
-		<div class="finding">
-			<div class="finding-left"><p class="finding-group">Math growth</p><p class="finding-number">+32 vs +58</p></div>
-			<div class="finding-text">
-				<h3>Math is the biggest lever in higher-need schools.</h3>
-				<p>Median math gain from PSAT 10 to SAT at high-need vs. lower-need schools. Reading gains are much closer (+41 vs. +51). The same math gap shows up in city schools (+32, vs. +56 in suburbs) and technical high schools (+16).</p>
-				<p class="ask"><b>Ask your team:</b> How much math support do our students get between PSAT 10 and the SAT? <a href="school-type-growth.php" class="findings-link">Compare school types &rarr;</a></p>
-			</div>
-			<div class="clear"></div>
-		</div>
-
-		<div class="finding">
-			<div class="finding-left"><p class="finding-group">All schools</p><p class="finding-number">+44 / +42</p></div>
-			<div class="finding-text">
-				<h3>Half the growth happens in grade 10.</h3>
-				<p>The typical school gained +44 points from PSAT 10 to PSAT 11, then +42 more by the SAT. Schools that start lowest fall further behind: only 35% of the bottom quarter by starting score grew more than predicted, compared with 67% of the top quarter.</p>
-				<p class="ask"><b>Ask your team:</b> What happens for our 10th graders after their PSAT 10 results arrive?</p>
-			</div>
-			<div class="clear"></div>
-		</div>
-
-		<div class="finding">
-			<div class="finding-left"><p class="finding-group">High-need schools</p><p class="finding-number">22 of 41</p></div>
-			<div class="finding-text">
-				<h3>High-need schools can beat the odds.</h3>
-				<p>More than half of high-need schools (60%+ low-income) grew more than predicted. All 5 high-need charter schools did, and about half of high-need magnet and traditional schools.</p>
-				<p class="ask"><b>Ask your team:</b> Which high-need schools serve students most like ours? <a href="beat-the-odds.php" class="findings-link">See who grew more than predicted &rarr;</a></p>
-			</div>
-			<div class="clear"></div>
-		</div>
-
-		<div class="finding">
-			<div class="finding-left"><p class="finding-group">Moderate need · small city or rural</p><p class="finding-number">39%</p></div>
-			<div class="finding-text">
-				<h3>Moderate-need schools outside the suburbs are most often overlooked.</h3>
-				<p>Only 13 of 33 moderate-need schools in small cities and rural towns grew more than predicted, compared with 54% of all schools and 56% of moderate-need suburban schools.</p>
-				<p class="ask"><b>Ask your team:</b> Are students who need help getting it, even though we are not labeled high-need? <a href="connecticutgrowthmap.php" class="findings-link">Open the growth map &rarr;</a></p>
-			</div>
-			<div class="clear"></div>
-		</div>
-
-		<div class="finding">
-			<div class="finding-left"><p class="finding-group">18%+ students with disabilities</p><p class="finding-number">42%</p></div>
-			<div class="finding-text">
-				<h3>Schools serving more students with disabilities grow less.</h3>
-				<p>20 of 48 schools where 18% or more of students have disabilities grew more than predicted, compared with 59% of other schools. Their typical gain was +64.5 points, vs. +96.</p>
-				<p class="ask"><b>Ask your team:</b> Are test accommodations and academic support in place for students with IEPs before PSAT 10 and the SAT?</p>
-			</div>
-			<div class="clear"></div>
-		</div>
-
-		<!-- WHAT THE DATA CAN'T SHOW YET -->
-		<div class="data-limit">
-			<h3>What we can’t tell you yet</h3>
-			<p>We wanted to say things like “schools that used Khan Academy grew X points.” Our practice data isn’t complete enough for that. We found SAT prep details for only 30 of 172 schools and tutoring details for 58, and a blank doesn’t mean a school doesn’t offer it. Where we did find SAT prep, 63% of schools grew more than predicted, compared with 52% elsewhere: a lead worth following, not proof.</p>
-		</div>
+	<div class="container data-main">
 
 		<!-- TOP 10 TABLE -->
-		<h2 class="findings-title">What the ten biggest-gain schools do</h2>
+		<h2 class="findings-title first">What the ten biggest-gain schools do</h2>
 		<p class="findings-note">Ranked by the change in average total score from PSAT 10 to SAT. Seven of the ten serve mostly lower-need students, so also compare against high-need schools that beat their prediction. Click a school to see its classes and support.</p>
 		<table id="top-table">
 			<tr>
@@ -273,7 +214,7 @@
 							<li><b>Tools used:</b> Scoir, Common App, FAFSA, CSS Profile, BigFuture, and College Essay Guy.</li>
 							<li><b>Rules and limitations:</b> No published college-application maximum was found. ISOLDE requires prior approval/contracts and generally cannot duplicate Barlow courses. Its CT State partnership lists eligibility conditions and up to two courses per semester.</li>
 						</ul>
-						<p class="school-sources">Sources: <a href="https://docs.google.com/presentation/d/1Jz5V3-noQDavJ6ndgUgP345KR7gCgczR45HixjjiLLU/htmlpresent">2026–2027 Course Presentation</a><a href="https://sites.google.com/er9.org/isolde">ISOLDE</a><a href="https://www.joelbarlowps.org/collegeandcareer">College &amp; Career Center</a><a href="https://jbhs.er9.org/index.php?articleID=91499486&amp;pageID=smartSiteFeed&amp;psqFeed=true">2026 PSAT Notice</a></p>
+						<p class="school-sources">Sources: <a href="https://docs.google.com/presentation/d/1Jz5V3-noQDavJ6ndgUgP345KR7gCgczR45HixjjiLLU/htmlpresent">2026–2027 Course Presentation</a><a href="https://sites.google.com/er9.org/isolde">ISOLDE</a><a href="https://www.joelbarlowps.org/collegeandcareer">College &amp; Career Center</a><a href="https://jbhs.er9.org/index.html?articleID=91499486&amp;pageID=smartSiteFeed&amp;psqFeed=true">2026 PSAT Notice</a></p>
 					</td>
 				</tr>
 				<tr class="school-row">
@@ -381,7 +322,6 @@
 
 		<!-- PATTERNS -->
 		<h2 class="findings-title">Practices worth asking about</h2>
-		<p class="findings-note">Most of our sources describe programs from 2019 to 2026, so they may not show exactly what students had in 2017 to 2020. These are patterns, not proof of what caused the gains.</p>
 
 		<div class="pattern">
 			<p class="count">10 of 10</p>
@@ -409,18 +349,74 @@
 
 		<div class="clear"></div>
 
+		<!-- KEY FINDINGS -->
+		<h2 class="findings-title">Five findings for school leaders</h2>
+		<p class="findings-note">Based on 172 Connecticut high schools with PSAT 10 and SAT averages, at least 30 SAT testers and low-income data. Gains compare school averages, not individual students. “Predicted” growth uses each school’s share of low-income students.</p>
+
+		<div class="finding">
+			<div class="finding-left"><div class="bar-row"><p class="bar-label">High-need schools</p><span class="bar" style="width:83px"></span><span class="bar-value">+32</span></div><div class="bar-row"><p class="bar-label">Lower-need schools</p><span class="bar compare" style="width:150px"></span><span class="bar-value">+58</span></div></div>
+			<div class="finding-text">
+				<h3>Math is the biggest lever in higher-need schools.</h3>
+				<p>Typical math gain from PSAT 10 to SAT. Reading gains are much closer (+41 vs. +51). The same math gap shows up in city schools (+32, vs. +56 in suburbs) and technical high schools (+16).</p>
+				<p class="ask">Ask your team: How much math support do our students get between PSAT 10 and the SAT?</p>
+			</div>
+			<div class="clear"></div>
+		</div>
+
+		<div class="finding">
+			<div class="finding-left"><div class="bar-row"><p class="bar-label">PSAT 10 to PSAT 11</p><span class="bar" style="width:150px"></span><span class="bar-value">+44</span></div><div class="bar-row"><p class="bar-label">PSAT 11 to SAT</p><span class="bar compare" style="width:143px"></span><span class="bar-value">+42</span></div></div>
+			<div class="finding-text">
+				<h3>Half the growth happens in 10th grade.</h3>
+				<p>The typical school gained +44 points from PSAT 10 to PSAT 11, then +42 more by the SAT. By the time juniors take PSAT 11, half of the gain has already happened.</p>
+				<p class="ask">Ask your team: What happens for our 10th graders after their PSAT 10 results arrive?</p>
+			</div>
+			<div class="clear"></div>
+		</div>
+
+		<div class="finding">
+			<div class="finding-left"><div class="bar-row"><p class="bar-label">High-need schools</p><span class="bar" style="width:150px"></span><span class="bar-value">54%</span></div><div class="bar-row"><p class="bar-label">All schools</p><span class="bar compare" style="width:150px"></span><span class="bar-value">54%</span></div></div>
+			<div class="finding-text">
+				<h3>High-need schools beat the odds as often as other schools.</h3>
+				<p>22 of 41 high-need schools (60%+ low-income) grew more than predicted, the same rate as schools overall. All 5 high-need charter schools did, and about half of high-need magnet and traditional schools.</p>
+				<p class="ask">Ask your team: Which high-need schools serve students most like ours?</p>
+			</div>
+			<div class="clear"></div>
+		</div>
+
+		<div class="finding">
+			<div class="finding-left"><div class="bar-row"><p class="bar-label">Lowest-scoring quarter</p><span class="bar" style="width:78px"></span><span class="bar-value">35%</span></div><div class="bar-row"><p class="bar-label">Highest-scoring quarter</p><span class="bar compare" style="width:150px"></span><span class="bar-value">67%</span></div></div>
+			<div class="finding-text">
+				<h3>Schools that start lowest fall further behind.</h3>
+				<p>Share of schools that grew more than predicted, grouped by PSAT 10 starting score. Only 35% of the lowest-scoring quarter beat their prediction, compared to 67% of the highest-scoring quarter. The gap between them widens by the SAT.</p>
+				<p class="ask">Ask your team: If our PSAT 10 scores are low, how quickly do students get targeted help after results arrive?</p>
+			</div>
+			<div class="clear"></div>
+		</div>
+
+		<div class="finding">
+			<div class="finding-left"><div class="bar-row"><p class="bar-label">Magnet schools</p><span class="bar" style="width:107px"></span><span class="bar-value">+35</span></div><div class="bar-row"><p class="bar-label">Traditional schools</p><span class="bar compare" style="width:150px"></span><span class="bar-value">+49</span></div></div>
+			<div class="finding-text">
+				<h3>Magnet schools slow down in 11th grade.</h3>
+				<p>Typical gain from PSAT 11 to SAT. Magnet and traditional schools grow about the same in 10th grade (+45 vs. +47), but magnet growth drops in 11th grade while traditional schools keep pace.</p>
+				<p class="ask">Ask your team: Does our SAT support keep going after PSAT 11, or does it fade in junior year?</p>
+			</div>
+			<div class="clear"></div>
+		</div>
+
+
+
 	</div>
 
 	<!-- BOTTOM BANNER -->
 	<div id="banner">
 		<div class="container">
-			<h2>Find schools like yours.</h2>
+			<h2>Find schools like yours</h2>
 			<a href="data.php" class="button-white">Explore the Data</a>
 			<div class="clear"></div>
 		</div>
 	</div>
 
-	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 	<script>
 		// Click a school row to show or hide the notes row right under it.
 		$(".school-row").click(function() {
@@ -428,5 +424,17 @@
 		});
 	</script>
 
+
+	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
+	<a href="#" id="to-top" aria-label="Back to top">&uarr;</a>
+	<script>
+		window.addEventListener("scroll", function () {
+			document.getElementById("to-top").style.display = window.scrollY > 600 ? "block" : "none";
+		});
+		document.getElementById("to-top").addEventListener("click", function (e) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		});
+	</script>
 </body>
 </html>

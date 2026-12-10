@@ -103,6 +103,7 @@ $(document).ready(function(){
 	var picks = [];          // the answer index picked for each question
 	var current = 0;         // which question is on screen
 	var you = null;          // { erw, math, total } once the quiz is scored
+	var stage = "intro";     // which part is showing: "intro", "quiz" or "results"
 
 	// what the charts are showing right now
 	var metric = "total";
@@ -166,6 +167,7 @@ $(document).ready(function(){
 	$("#startbutton").on("click", function(){
 		picks = [];
 		current = 0;
+		stage = "quiz";
 		$("#intro").hide();
 		$("#results").hide();
 		$("#quiz").fadeIn();
@@ -204,6 +206,7 @@ $(document).ready(function(){
 		$("#backbutton").css("visibility", current == 0 ? "hidden" : "visible");
 		$("#nextbutton").prop("disabled", picks[current] === undefined);
 		$("#nextbutton").text(current == questions.length - 1 ? "See my score" : "Next");
+		saveProgress();
 	}
 
 	// pick an answer
@@ -212,6 +215,7 @@ $(document).ready(function(){
 		$(".choice").removeClass("picked");
 		$(this).addClass("picked");
 		$("#nextbutton").prop("disabled", false);
+		saveProgress();
 	});
 
 	// keyboard: A-D or 1-4 to pick, Enter for next
@@ -230,7 +234,7 @@ $(document).ready(function(){
 			showQuestion();
 		} else {
 			$("#progressfill").css("width", "100%");
-			finishQuiz();
+			finishQuiz(true);
 		}
 	});
 
@@ -270,7 +274,10 @@ $(document).ready(function(){
 		};
 	}
 
-	function finishQuiz() {
+	// newattempt is false when we are only re-showing saved results,
+	// so the same score is not saved to the database twice
+	function finishQuiz(newattempt) {
+		stage = "results";
 		var erw = scoreSection("erw");
 		var math = scoreSection("math");
 		you = { erw: erw.score, math: math.score, total: erw.score + math.score };
@@ -306,7 +313,7 @@ $(document).ready(function(){
 		);
 
 		drawTrack(stateavg);
-		saveAttempt();
+		if (newattempt) { saveAttempt(); }
 		drawExplore();
 		drawNextStep(erw, math);
 		drawReview();
@@ -448,6 +455,7 @@ $(document).ready(function(){
 		}
 		highlightSelected();
 		drawDetail();
+		saveProgress();
 	}
 
 	/* ---- ranking: one bar per school, lowest to highest, with your line ---- */
@@ -482,9 +490,9 @@ $(document).ready(function(){
 
 		if (mine != null) {
 			var yy = y(mine);
-			svg += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + yy + '" y2="' + yy + '" stroke="#0047AB" stroke-width="2" stroke-dasharray="6 4"></line>';
+			svg += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + yy + '" y2="' + yy + '" stroke="#0b48b8" stroke-width="2" stroke-dasharray="6 4"></line>';
 			var labely = (yy - 22 < 2) ? yy + 4 : yy - 22;   // flip under the line if it would fall off the top
-			svg += '<rect x="' + (left + 4) + '" y="' + labely + '" width="74" height="18" rx="4" fill="#0047AB"></rect>';
+			svg += '<rect x="' + (left + 4) + '" y="' + labely + '" width="74" height="18" rx="4" fill="#0b48b8"></rect>';
 			svg += '<text x="' + (left + 41) + '" y="' + (labely + 13) + '" fill="white" font-size="11" font-weight="600" text-anchor="middle">You ' + formatValue(mine) + "</text>";
 		}
 		svg += "</svg>";
@@ -493,8 +501,8 @@ $(document).ready(function(){
 		$("#charttitle").text(metricnames[metric] + " · " + sorted.length + " schools, lowest to highest");
 		$("#chartlegend").html(
 			'<span><svg width="10" height="10"><rect width="10" height="10" fill="#CBD2DE"/></svg> One school</span>' +
-			'<span><svg width="10" height="10"><rect width="10" height="10" fill="#0047AB"/></svg> Selected school</span>' +
-			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#0047AB" stroke-width="2" stroke-dasharray="4 3"/></svg> You</span>'
+			'<span><svg width="10" height="10"><rect width="10" height="10" fill="#0b48b8"/></svg> Selected school</span>' +
+			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#0b48b8" stroke-width="2" stroke-dasharray="4 3"/></svg> You</span>'
 		);
 
 		// insight under the chart
@@ -543,26 +551,26 @@ $(document).ready(function(){
 
 		if (mine != null) {
 			var yy = y(mine);
-			svg += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + yy + '" y2="' + yy + '" stroke="#0047AB" stroke-width="2" stroke-dasharray="6 4"></line>';
+			svg += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + yy + '" y2="' + yy + '" stroke="#0b48b8" stroke-width="2" stroke-dasharray="6 4"></line>';
 			var labely = (yy - 22 < 2) ? yy + 4 : yy - 22;
-			svg += '<rect x="' + (w - right - 78) + '" y="' + labely + '" width="74" height="18" rx="4" fill="#0047AB"></rect>';
+			svg += '<rect x="' + (w - right - 78) + '" y="' + labely + '" width="74" height="18" rx="4" fill="#0b48b8"></rect>';
 			svg += '<text x="' + (w - right - 41) + '" y="' + (labely + 13) + '" fill="white" font-size="11" font-weight="600" text-anchor="middle">You ' + formatValue(mine) + "</text>";
 		}
 
 		$.each(points, function(i, s){
 			var filled = (s.shorttype == "Traditional");
 			svg += '<circle class="dot" data-id="' + s.id + '" cx="' + x(s.lowincome).toFixed(1) + '" cy="' + y(s[metric]).toFixed(1) +
-				'" r="5" fill="' + (filled ? "#0047AB" : "#FFFFFF") + '" fill-opacity="' + (filled ? 0.55 : 1) + '" stroke="#0047AB" stroke-width="1.5"></circle>';
+				'" r="5" fill="' + (filled ? "#0b48b8" : "#FFFFFF") + '" fill-opacity="' + (filled ? 0.55 : 1) + '" stroke="#0b48b8" stroke-width="1.5"></circle>';
 		});
 		svg += "</svg>";
 		$("#chart").html(svg);
 
 		$("#charttitle").text(metricnames[metric] + " vs. share of low-income students · " + points.length + " schools");
 		$("#chartlegend").html(
-			'<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="#0047AB" fill-opacity="0.55" stroke="#0047AB"/></svg> Traditional public</span>' +
-			'<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="white" stroke="#0047AB" stroke-width="1.5"/></svg> Magnet, technical, charter and other</span>' +
+			'<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="#0b48b8" fill-opacity="0.55" stroke="#0b48b8"/></svg> Traditional public</span>' +
+			'<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="white" stroke="#0b48b8" stroke-width="1.5"/></svg> Magnet, technical, charter and other</span>' +
 			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#5F6368" stroke-dasharray="2 3"/></svg> Trend</span>' +
-			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#0047AB" stroke-width="2" stroke-dasharray="4 3"/></svg> You</span>'
+			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#0b48b8" stroke-width="2" stroke-dasharray="4 3"/></svg> You</span>'
 		);
 
 		// teach what the trend line means
@@ -627,6 +635,7 @@ $(document).ready(function(){
 		selectedid = $(this).attr("data-id");
 		highlightSelected();
 		drawDetail();
+		saveProgress();
 	});
 
 	$(document).on("mousemove", "#chart .bar, #chart .dot", function(e){
@@ -641,7 +650,7 @@ $(document).ready(function(){
 
 	function highlightSelected() {
 		$("#chart .bar").attr("fill", "#CBD2DE");
-		$('#chart .bar[data-id="' + selectedid + '"]').attr("fill", "#0047AB");
+		$('#chart .bar[data-id="' + selectedid + '"]').attr("fill", "#0b48b8");
 		$("#chart .dot").attr("r", 5).attr("stroke-width", 1.5);
 		$('#chart .dot[data-id="' + selectedid + '"]').attr("r", 8).attr("stroke-width", 3);
 		$(".schoolrow").removeClass("selected");
@@ -772,7 +781,75 @@ $(document).ready(function(){
 
 
 	/* =========================================================
-		10. SMALL HELPERS
+		10. KEEP PROGRESS WHEN YOU LEAVE THE PAGE
+		localStorage is a small storage box in the browser that stays
+		after you leave the page. It only holds text, so JSON.stringify
+		turns our values into text and JSON.parse turns them back.
+	   ========================================================= */
+	function saveProgress() {
+		var progress = {
+			stage: stage,
+			picks: picks,
+			current: current,
+			metric: metric,
+			view: view,
+			typefilter: typefilter,
+			countyfilter: countyfilter,
+			yourpsat: yourpsat,
+			selectedid: selectedid
+		};
+		localStorage.setItem("simulatorProgress", JSON.stringify(progress));
+	}
+
+	function loadProgress() {
+		var saved = localStorage.getItem("simulatorProgress");
+		if (!saved) { return; }
+		saved = JSON.parse(saved);
+
+		// unanswered questions come back as null, so turn them back into "no answer"
+		picks = [];
+		$.each(saved.picks, function(i, p){
+			if (p !== null) { picks[i] = p; }
+		});
+		current = saved.current;
+		metric = saved.metric;
+		view = saved.view;
+		typefilter = saved.typefilter;
+		countyfilter = saved.countyfilter;
+		yourpsat = saved.yourpsat;
+		selectedid = saved.selectedid;
+
+		// put the filters back the way they were
+		$("#metricpick button").removeClass("on");
+		$('#metricpick button[data-metric="' + metric + '"]').addClass("on");
+		$("#viewpick button").removeClass("on");
+		$('#viewpick button[data-view="' + view + '"]').addClass("on");
+		$("#typepick").val(typefilter);
+		$("#countypick").val(countyfilter);
+		$("#psatinput").val(yourpsat);
+
+		if (saved.stage == "quiz") {
+			stage = "quiz";
+			$("#intro").hide();
+			$("#quiz").show();
+			showQuestion();
+		} else if (saved.stage == "results") {
+			$("#intro").hide();
+			finishQuiz(false);
+		}
+	}
+
+	// Start over: forget the saved progress and reload the page fresh
+	$(".resetbutton").on("click", function(){
+		localStorage.removeItem("simulatorProgress");
+		window.location.reload();
+	});
+
+	loadProgress();
+
+
+	/* =========================================================
+		11. SMALL HELPERS
 	   ========================================================= */
 	// values for the metric on screen (growth gets a + or − sign)
 	function formatValue(v) {

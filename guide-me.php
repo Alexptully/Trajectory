@@ -5,12 +5,12 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Trajectory | Guide Me</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css?v=7">
+	<link rel="stylesheet" href="style.css?v=8">
 	<style>
-		/* ===== GUIDE ME: narrated, animated walkthrough of beat-the-odds.php ===== */
+		/* ===== GUIDE ME: animated walkthrough of beat-the-odds.php ===== */
 		body { overflow: hidden; }
 
-		/* blue bar: back arrow, progress dots, sound, next */
+		/* blue bar: back arrow, progress dots, next */
 		#guide-bar { position: relative; z-index: 6; background-color: #0b48b8; color: white; font-family: "Inter", Arial, sans-serif; }
 		#guide-bar .container { position: relative; min-height: 84px; }
 		#back { position: absolute; left: 0; top: 24px; background: none; border: 0; color: white; font-size: 28px; line-height: 28px; cursor: pointer; padding: 6px 4px; }
@@ -19,15 +19,10 @@
 		#dots i.done { background: rgba(255,255,255,.7); }
 		#dots i.now { background: #f2b631; }
 		#controls { position: absolute; right: 0; top: 22px; display: flex; gap: 14px; align-items: center; }
-		#sound { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; background: none; border: 1px solid rgba(255,255,255,.6); border-radius: 50%; color: white; cursor: pointer; }
-		#sound svg { width: 20px; height: 20px; }
-		#sound .icon-mute { display: none; }
-		#sound.muted .icon-volume { display: none; }
-		#sound.muted .icon-mute { display: block; }
 		#next { background: white; color: #0b48b8; border: 0; border-radius: 4px; font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; cursor: pointer; }
 		#next.pulse { animation: pulse 1.4s ease-in-out infinite; }
 		@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(242,182,49,.9); } 50% { box-shadow: 0 0 0 8px rgba(242,182,49,0); } }
-		#back:hover, #sound:hover { opacity: .8; }
+		#back:hover { opacity: .8; }
 		#message { display: none; white-space: pre-line; padding: 80px 0 34px 0; font-size: 32px; font-weight: 500; line-height: 1.25; min-height: 1.25em; }
 		#message .cursor { display: inline-block; width: 3px; height: 1em; margin-left: 3px; background: #f2b631; vertical-align: -3px; animation: blink 1s step-end infinite; }
 		@keyframes blink { 50% { opacity: 0; } }
@@ -48,7 +43,7 @@
 		#bubble { position: absolute; z-index: 4; display: none; background: #0b48b8; color: white; font-family: "Inter", Arial, sans-serif; font-size: 22px; font-weight: 700; padding: 10px 16px; border-radius: 8px; white-space: nowrap; }
 		#pointer { position: absolute; z-index: 4; display: none; width: 30px; height: 30px; pointer-events: none; }
 
-		/* captions: the narration as text, always on */
+		/* captions: the tour text, always on */
 		#caption { position: absolute; z-index: 5; left: 50%; bottom: 26px; transform: translateX(-50%); max-width: 820px; width: calc(100% - 48px); text-align: center; pointer-events: none; }
 		#caption span { display: inline-block; background: rgba(17,17,17,.88); color: white; font-family: "Inter", Arial, sans-serif; font-size: 19px; line-height: 1.4; padding: 10px 18px; border-radius: 8px; }
 		#loading { position: absolute; left: 0; top: 0; width: 100%; padding-top: 120px; text-align: center; font-family: "Inter", Arial, sans-serif; font-size: 16px; color: #555555; }
@@ -77,10 +72,6 @@
 			<button id="back" type="button" aria-label="Back">&larr;</button>
 			<div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 			<div id="controls">
-				<button id="sound" type="button" aria-pressed="false" aria-label="Mute the narration" title="Mute">
-					<svg class="icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-					<svg class="icon-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>
-				</button>
 				<button id="next" type="button">Start the guide &#9654;</button>
 			</div>
 			<div id="message" aria-live="polite"></div>
@@ -106,16 +97,14 @@
 		/* =========================================================
 		   SET UP
 		   Each scene is a list of "cues". A cue runs an animation,
-		   then speaks its line; when the line ends the next cue
-		   starts. With sound off, a timer stands in for the voice.
+		   then shows its caption; a timer (based on the caption's
+		   length) starts the next cue.
 		   ========================================================= */
 		var scene = 0;           // 0 = not started; scenes 1 to 8
-		var run = 0;             // goes up on every scene change, so old timers and voices stop
+		var run = 0;             // goes up on every scene change, so old timers stop
 		var timers = [];
 		var doc = null;          // the live page inside the iframe
 		var view = { s: 1, tx: 0, ty: 0 };
-		var soundOn = true;
-		var voice = null;
 
 		$("#spot, #bubble, #pointer").hide();
 
@@ -123,67 +112,19 @@
 		function stopAll() {
 			run++;
 			$.each(timers, function (i, t) { clearTimeout(t); }); timers = [];
-			if (window.speechSynthesis) speechSynthesis.cancel();
 			$("#pointer, #bubble").stop(true).hide();
 			$(".marker").remove();
 			$("#caption").stop(true).html("");
 			$("#next").removeClass("pulse");
 		}
 
-		/* ---------- narration ---------- */
-		var speaking = [];        // keep each line referenced until it ends (Chrome can drop them otherwise)
-		var unlocked = false;
-
-		// browsers only allow speech that starts from a click: speak a silent line inside the click
-		function unlockSpeech() {
-			if (!window.speechSynthesis || !soundOn) return;
-			speechSynthesis.resume();
-			if (unlocked) return;
-			var silent = new SpeechSynthesisUtterance(" ");
-			silent.volume = 0;
-			speechSynthesis.speak(silent);
-			unlocked = true;
-		}
-
-		function pickVoice() {
-			if (!window.speechSynthesis) return;
-			voice = null;
-			var all = speechSynthesis.getVoices().filter(function (v) { return /^en(-|_)US/i.test(v.lang); });
-			var local = all.filter(function (v) { return v.localService; });
-			if (local.length) all = local;    // on-device voices are steadier than online ones
-			var liked = ["Samantha", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Alex"];
-			for (var i = 0; i < liked.length && !voice; i++) {
-				voice = all.filter(function (v) { return v.name.indexOf(liked[i]) === 0; })[0] || null;
-			}
-			if (!voice) voice = all[0] || null;
-		}
-		if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-
-		// show the caption, speak it, then call done
-		// text is the caption; spoken is what the voice reads, when it should differ
-		function say(text, done, spoken) {
-			var r = run, finished = false;
-			function finish() { if (finished || r !== run) return; finished = true; done(); }
+		/* ---------- captions ---------- */
+		// show the caption, wait long enough to read it, then call done
+		function say(text, done) {
+			var r = run;
 			$("#caption").html("").append($("<span>").text(text)).hide().fadeIn(250);
 			var words = text.split(/\s+/).length;
-			if (soundOn && window.speechSynthesis) {
-				var line = new SpeechSynthesisUtterance(spoken || text);
-				if (voice) line.voice = voice;
-				line.lang = "en-US";
-				line.rate = 1.02;
-				line.onend = function () { speaking.splice(speaking.indexOf(line), 1); finish(); };
-				line.onerror = function (e) {
-					speaking.splice(speaking.indexOf(line), 1);
-					if (window.console) console.warn("Guide narration:", e.error);
-					finish();
-				};
-				speaking.push(line);
-				speechSynthesis.resume();          // Chrome sometimes leaves speech paused
-				speechSynthesis.speak(line);
-				later(finish, words * 520 + 2500);      // in case the browser never reports the end
-			} else {
-				later(finish, Math.max(1800, words * 330));
-			}
+			later(function () { if (r === run) done(); }, Math.max(1800, words * 330));
 		}
 
 		// play a scene's cues one after another
@@ -194,7 +135,7 @@
 				if (i >= cues.length) { $("#next").addClass("pulse"); return; }
 				var cue = cues[i++];
 				var wait = cue.act ? (cue.act() || 0) : 0;
-				later(function () { say(cue.say, function () { later(step, 300); }, cue.speak); }, wait);
+				later(function () { say(cue.say, function () { later(step, 300); }); }, wait);
 			})();
 		}
 
@@ -393,15 +334,17 @@
 		// 6. Key trends: each number counts up as it's read
 		function scene6() {
 			closeResearch(); hideMessage(); spotOff();
-			var trends = find(".trend");
-			var wait = camera(aim(grow(union(box(trends[0]), box(trends[trends.length - 1])), 14), 1.3), true);
-			var cues = [{ act: function () { return wait; }, say: "Three key trends come straight from the live data." }];
+			var trends = find(".trend"), facts = find(".chart-facts")[0];
+			var top = facts ? box(facts) : box(trends[0]);
+			var wait = camera(aim(grow(union(top, box(trends[trends.length - 1])), 14), 1.2), true);
+			var cues = [];
+			if (facts) cues.push({ act: function () { spot(box(facts)); return wait; }, say: "Under the chart: where the data comes from, how many schools are included and how each bar is calculated." });
+			cues.push({ act: function () { spotOff(); return facts ? 300 : wait; }, say: "Three key trends come straight from the live data." });
 			trends.each(function (i, card) {
 				var num = $(card).find(".trend-number")[0], txt = $(card).find(".trend-text")[0];
 				var line = words(num) + " " + words(txt);
 				cues.push({ act: function () { spot(box(card)); countUp(num); return 900; },
-					say: line,
-					speak: line.replace(/\s*\([^)]*\)/g, "").replace(/%/g, " percent") });
+					say: line });
 			});
 			play(cues);
 		}
@@ -451,29 +394,18 @@
 		}
 
 		$("#next").on("click", function () {
-			unlockSpeech();
 			if (!doc) return;
 			if (scene === 8) show(1);
 			else show(scene + 1, scene === 7);
 		});
 
 		$("#back").on("click", function () {
-			unlockSpeech();
 			if (scene <= 1 || scene === 8) {
 				stopAll();
 				$("#guide-slider").animate({ left: $("#stage").width() }, 1000, function () { window.location = "beat-the-odds.php"; });
 			} else {
 				show(scene - 1);
 			}
-		});
-
-		$("#sound").on("click", function () {
-			soundOn = !soundOn;
-			$(this).toggleClass("muted", !soundOn).attr("aria-pressed", !soundOn)
-				.attr("aria-label", soundOn ? "Mute the narration" : "Turn the narration back on")
-				.attr("title", soundOn ? "Mute" : "Unmute");
-			if (!soundOn && window.speechSynthesis) speechSynthesis.cancel();
-			else unlockSpeech();
 		});
 
 		$(document).on("keydown", function (e) {
@@ -486,7 +418,6 @@
 
 		/* =========================================================
 		   START: load the live page, then wait for "Start the guide"
-		   (browsers only allow sound after a click)
 		   ========================================================= */
 		sizeStage();
 		$("#page").one("load", function () {
@@ -496,6 +427,7 @@
 			var focus = win.HTMLElement.prototype.focus;
 			win.HTMLElement.prototype.focus = function () { focus.call(this, { preventScroll: true }); };
 			find("#nav, #page-hero, #banner, #status").hide();
+			find("details.meaning").prop("open", true);   // "What this means" starts closed on the page; open it for the tour
 			$(doc.documentElement).css("overflow", "hidden");
 
 			var tries = 0;
@@ -504,7 +436,7 @@
 					sizeFrame();
 					$("#loading").fadeOut(300);
 					camera(aim(grow(box(find(".meaning")[0]), 10), 1.15), false);
-					$("#caption").html("").append($("<span>").text("A narrated, 2-minute tour of this page. Turn up your volume, then press Start."));
+					$("#caption").html("").append($("<span>").text("A 2-minute guided tour of this page. Press Start to begin."));
 					$("#next").addClass("pulse");
 				} else if (++tries > 60) {
 					$("#loading").html('The live data didn’t load. <a href="beat-the-odds.php">Go back to the page</a>.');

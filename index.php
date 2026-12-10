@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<title>Trajectory | Home</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css?v=7">
+	<link rel="stylesheet" href="style.css?v=8">
 	<style>
 		/* "What we found" heading matches the simulator heading. Move to style.css if we keep it. */
 		#found-title { font-size: 40px; font-weight: 700; margin: 0 0 30px 0; }
@@ -15,11 +15,16 @@
 		.chip { margin: 0 2px 8px 2px; }
 		#gauge-note { width: 130px; margin: 6px auto 0 auto; line-height: 1.4; }
 
-		/* Purpose: the photo is pinned to the right edge of the screen and fills the section's height. */
-		#purpose { position: relative; overflow: hidden; }
-		#purpose-text { padding: 60px 0 30px 0; }
-		#purpose-image { position: absolute; top: 0; right: 0; bottom: 0; width: calc(50% + 100px); }
-		#purpose-image img { width: 100%; height: 100%; object-fit: cover; }
+		/* Hero (swapped): white, dark text, photo pinned to the right edge filling the section's height */
+		#hero { position: relative; overflow: hidden; background-color: white; color: #111111; padding: 0; }
+		#hero-text { padding: 70px 0 70px 0; }
+		#hero-text .button-outline { color: #0b48b8; border-color: #0b48b8; }
+		#hero-image { position: absolute; top: 0; right: 0; bottom: 0; width: calc(50% + 100px); }
+		#hero-image img { width: 100%; height: 100%; object-fit: cover; }
+
+		/* Purpose (swapped): blue band, white text, card sits on the bottom edge */
+		#purpose { background-color: #0b48b8; color: white; padding-top: 55px; }
+		#purpose-text { padding: 20px 0 30px 0; width: 400px; }
 
 	</style>
 </head>
@@ -39,14 +44,28 @@
 		</div>
 	</div>
 
-	<!-- HERO SECTION -->
+	<!-- HERO SECTION: title on the left, teacher photo pinned to the right edge -->
 	<div id="hero">
 		<div class="container">
 			<div id="hero-text">
 				<h1>Uncovering the trends that accelerate SAT growth for high schools</h1>
 				<p>We follow every graduating class from its PSAT to its SAT across Connecticut's high schools, so school administrators can see which schools grow students the most and what they do differently.</p>
-				<a href="data.php" class="button-white">Explore the data</a>
+				<a href="data.php" class="button-blue">Explore the data</a>
 				<a href="findings.php" class="button-outline">Read the findings</a>
+			</div>
+			<div class="clear"></div>
+		</div>
+		<div id="hero-image">
+			<img src="images/classroom.jpg" alt="Teacher in front of a classroom of students">
+		</div>
+	</div>
+
+	<!-- PURPOSE SECTION: blue band with the SAT growth card -->
+	<div id="purpose">
+		<div class="container">
+			<div id="purpose-text">
+				<h2>We're not looking for the highest scores, but the highest changes in growth.</h2>
+				<h2>We tracked the PSAT and SAT scores of Connecticut high schools, and derived the patterns helping students grow.</h2>
 			</div>
 
 			<div id="hero-card">
@@ -62,20 +81,6 @@
 				<span class="chip">+ Extra help in the week</span>
 			</div>
 			<div class="clear"></div>
-		</div>
-	</div>
-
-	<!-- PURPOSE AND ASSUMPTIONS SECTION -->
-	<div id="purpose">
-		<div class="container">
-		<div id="purpose-text">
-			<h2>We're not looking for the highest scores, but the highest changes in growth.</h2>
-			<h2>We tracked the PSAT and SAT scores of Connecticut high schools, and derived the patterns helping students grow.</h2>
-		</div>
-		<div class="clear"></div>
-		</div>
-		<div id="purpose-image">
-			<img src="images/classroom.jpg" alt="Teacher in front of a classroom of students">
 		</div>
 	</div>
 
@@ -148,7 +153,7 @@
 	<!-- BOTTOM BANNER -->
 	<div id="banner">
 		<div class="container">
-			<h2>See how your school compares.</h2>
+			<h2>See how your school compares</h2>
 			<a href="data.php" class="button-white">Explore the Data</a>
 			<div class="clear"></div>
 		</div>
@@ -163,10 +168,10 @@
 		</div>
 	</div>
 
-	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 	<script>
 		// sessionStorage is cleared when the tab closes, so the tour shows again on every new visit.
-		if (sessionStorage.getItem("tourClosed") != "yes") {
+		if (false) {
 			$("#tour").show();
 			// If the browser blocks autoplay, show the normal video buttons so they can press Play.
 			$("#tour-video")[0].play().catch(function() {
@@ -187,5 +192,17 @@
 		});
 	</script>
 
+
+	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
+	<a href="#" id="to-top" aria-label="Back to top">&uarr;</a>
+	<script>
+		window.addEventListener("scroll", function () {
+			document.getElementById("to-top").style.display = window.scrollY > 600 ? "block" : "none";
+		});
+		document.getElementById("to-top").addEventListener("click", function (e) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		});
+	</script>
 </body>
 </html>

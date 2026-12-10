@@ -4,6 +4,11 @@ html {
 	overflow-y: scroll;
 }
 
+/* form controls use the site font instead of the browser default */
+button, input, select, textarea {
+	font-family: inherit;
+}
+
 body {
 	margin: 0;
 	font-family: "Inter", Arial, sans-serif;
@@ -431,7 +436,7 @@ a {
 	font-size: 30px;
 	font-weight: 600;
 	line-height: 1.3;
-	margin: 0 0 50px 8px;
+	margin: 0 0 50px 0;   /* lines up with the line and links below */
 }
 
 #hero-line {
@@ -448,10 +453,14 @@ a {
 	color: white;
 }
 
+/* fixed width so "01" and "02" take the same space and the words line up;
+   raised 2px so the small number sits in the middle of the bigger text */
 .num {
+	display: inline-block;
+	width: 28px;
 	font-size: 14px;
 	font-weight: 700;
-	margin-right: 8px;
+	vertical-align: 2px;
 }
 
 .source-title {
@@ -469,7 +478,7 @@ a {
 	border: 1px solid #0b48b8;
 	border-radius: 8px;
 	padding: 20px 25px;
-	margin-right: 39px;
+	margin: 0 39px 39px 0;
 	color: #0b48b8;
 }
 
@@ -715,7 +724,7 @@ a.source-card:hover .arrow {
 	float: left;
 	width: 433px;
 	height: 170px;
-	border: 1px solid #0b48b8;
+	border: 1px solid #d1d5db;   /* same gray as the simulator boxes */
 	border-radius: 8px;
 	padding: 20px 25px;
 	margin: 0 30px 30px 0;
@@ -1037,10 +1046,15 @@ table.summary-grid tr.summary-top td {
 	margin-bottom: 24px;
 }
 
+/* "What this means" is a dropdown that starts closed */
+.meaning summary h2 {
+	margin: 0;
+}
+
 .meaning p {
 	font-size: 15px;
 	line-height: 1.6;
-	margin: 0 0 12px 0;
+	margin: 12px 0 0 0;
 }
 
 /* numbered next steps */
@@ -1102,4 +1116,148 @@ table.summary-grid tr.summary-top td {
 .about p {
 	color: #555555;
 	margin: 12px 0 0 0;
+}
+
+/* ===== SCHOOL WEBSITES PAGE ===== */
+.school-links {
+	border-top: 1px solid #e3e3e3;
+	padding: 22px 0;
+}
+
+.school-links h3 {
+	font-size: 24px;
+	font-weight: 400;
+	color: #0b48b8;
+	margin: 0 0 4px 0;
+}
+
+.school-town {
+	font-size: 13px;
+	color: #777777;
+	margin: 0 0 12px 0;
+}
+
+.school-links ul {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.school-links li {
+	font-size: 15px;
+	line-height: 1.9;
+}
+
+.school-links a {
+	color: #111111;
+}
+
+.school-links a:hover {
+	color: #0b48b8;
+}
+
+/* ===== SOURCES PAGE DROPDOWNS =====
+   <details open> starts open; clicking the <summary> title closes or opens it. */
+.source-group summary, .meaning summary {
+	list-style: none;   /* hide the browser's own triangle */
+	cursor: pointer;
+}
+
+.source-group summary::-webkit-details-marker, .meaning summary::-webkit-details-marker {
+	display: none;
+}
+
+/* the title fills the row, so the arrow can sit at its right end */
+.source-group summary h2, .source-group summary h3, .meaning summary h2 {
+	position: relative;
+}
+
+/* a downward triangle on the right; it turns to point right when the dropdown is closed */
+.source-group summary h2:after, .source-group summary h3:after, .meaning summary h2:after {
+	content: "\25BC";   /* the ▼ character */
+	position: absolute;
+	right: 0;
+	top: 50%;
+	margin-top: -11px;
+	font-size: 18px;
+	line-height: 22px;
+	color: #0b48b8;
+	transition: transform 0.2s;
+}
+
+.source-group:not([open]) summary h2:after, .source-group:not([open]) summary h3:after, .meaning:not([open]) summary h2:after {
+	transform: rotate(-90deg);
+}
+
+.group-title {
+	font-size: 24px;
+	font-weight: 600;
+	color: #0b48b8;
+	margin: 10px 0 30px 0;
+}
+
+/* ===== CHART FACTS: source, years, sample size, method under each chart ===== */
+.chart-facts {
+	border-top: 1px solid #e3e3e3;
+	margin-top: 24px;
+	padding-top: 18px;
+}
+
+.fact {
+	float: left;
+	width: 31%;
+	margin-right: 3.5%;
+}
+
+.fact-last {
+	margin-right: 0;
+}
+
+.fact p {
+	font-size: 14px;
+	line-height: 1.5;
+	color: #333333;
+	margin: 0;
+}
+
+.fact .fact-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: #0b48b8;
+	margin-bottom: 6px;
+}
+
+.fact a {
+	color: #0b48b8;
+}
+
+.method-steps {
+	font-size: 14px;
+	line-height: 1.6;
+	color: #555555;
+	margin: 12px 0 0 0;
+	padding-left: 20px;
+}
+
+/* ===== BACK TO TOP BUTTON ===== */
+#to-top {
+	display: none;
+	position: fixed;
+	right: 28px;
+	bottom: 28px;
+	z-index: 50;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background-color: #0b48b8;
+	color: white;
+	font-size: 22px;
+	line-height: 48px;
+	text-align: center;
+	text-decoration: none;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+#to-top:hover {
+	background-color: #083a96;
 }

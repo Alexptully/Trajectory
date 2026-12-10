@@ -109,7 +109,7 @@ header('Content-Type: text/html; charset=utf-8');
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trajectory | Growth by School Type</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 :root{--page:white;--surface:white;--ink:#0b0b0b;--ink-2:#52514e;--muted:#898781;--grid:#e1e0d9;--axis:#c3c2b7;--border:rgba(11,11,11,.1);--need-lower:#2a78d6;--need-moderate:#eb6834;--need-high:#1baf7a;--need-none:#b5b3ab;--pos:#0b48b8;--wash:#f0efec;--tip-bg:#0b0b0b;--tip-ink:#f0efec}*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font:16px/1.55 "Inter",Arial,sans-serif}.window-label{font-size:15px;font-weight:600;margin:0 0 9px}h2{font-size:15px;margin:0 0 9px}.seg{display:inline-flex;border:1px solid var(--border);border-radius:4px;overflow:hidden}.seg button{font:inherit;font-size:14px;padding:10px 14px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}.seg button+button{border-left:1px solid var(--border)}.seg button[aria-pressed="true"]{background:var(--pos);color:white;font-weight:600}button:disabled{opacity:.5;cursor:wait}.sub{font-size:14px;color:var(--ink-2);margin:20px 0 8px}.meta{font-size:13px;color:var(--muted);margin:8px 0 14px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.chip{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--ink);padding:5px 10px;cursor:pointer}.chip:hover{background:var(--wash)}.chip[aria-pressed="false"]{color:var(--muted)}.chip[aria-pressed="false"] .sw{opacity:.25}.count{color:var(--muted)}.sw{width:9px;height:9px;border-radius:50%;display:inline-block}#swarm{width:100%;position:relative}#swarm svg{display:block;width:100%;height:auto;overflow:visible}.axis-label{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}.band-title{font-size:14px;font-weight:650;fill:var(--ink)}.band-meta{font-size:12px;fill:var(--ink-2)}.halo{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}.dot{stroke:var(--surface);stroke-width:1.5}.growth-dot{transform-box:view-box;transform-origin:0 0;transition:transform 650ms cubic-bezier(.22,.65,.3,1),opacity 300ms;cursor:help}.growth-dot:focus{stroke:var(--ink);stroke-width:2.5}.seg button:focus-visible,.chip:focus-visible,.growth-dot:focus-visible{outline:3px solid var(--pos);outline-offset:3px}.fig-note{font-size:12px;color:var(--muted);margin:13px 0 0}.takeaway{font-size:12px;color:var(--ink-2);border-top:1px solid var(--grid);padding-top:14px;margin-top:14px}.source{font-size:11px;color:var(--muted);margin:14px 0 0}#tip{position:fixed;z-index:10;pointer-events:none;opacity:0;max-width:285px;background:var(--tip-bg);color:var(--tip-ink);font-size:12px;line-height:1.6;padding:10px 13px;border-radius:8px}#growthError{background:#fff0f0;border:1px solid #e1aaaa;color:#8e2727;border-radius:8px;padding:12px}.preview-note{font-size:12px;color:var(--muted);margin:0 0 16px}@media(prefers-reduced-motion:reduce){.growth-dot{transition:none!important}}@media(max-width:600px){main{padding:25px 12px}.card{padding:16px}.seg{display:flex;flex-direction:column}.seg button+button{border-left:0;border-top:1px solid var(--border)}}
 .growth-insights{margin-top:23px;padding:20px;border:1px solid var(--border);border-radius:10px;background:#f4f6f8}.growth-insights h2{font-size:18px;margin:0 0 8px}.insights-context,.insights-caution{font-size:12px;color:var(--ink-2);margin:0 0 12px}#growthTakeaways{margin:0;padding-left:19px;font-size:14px;color:var(--ink-2)}#growthTakeaways li{padding-left:3px;margin:0 0 13px}#growthTakeaways li:last-child{margin-bottom:0}#growthTakeaways strong{color:var(--ink);font-weight:650}.insights-caution{border-top:1px solid var(--grid);padding-top:12px;margin:15px 0 0}@media(max-width:600px){.growth-insights{padding:16px}#growthTakeaways{font-size:13px}}.data-unit{font-size:14px;color:var(--ink-2);padding:12px 14px;margin:0 0 20px;border-left:3px solid var(--pos);background:#edf3fb}.need-definitions{margin:12px 0 18px;font-size:12px;color:var(--ink-2);padding:12px 14px;background:#f4f5f5;border-radius:8px}.need-definitions summary{font-size:13px;font-weight:650;color:var(--ink);cursor:pointer}.need-definitions p{margin:10px 0}.need-table{width:100%;border-collapse:collapse;text-align:left;margin-top:10px;font-size:12px}.need-table caption{text-align:left;font-size:11px;color:var(--muted);margin-bottom:5px}.need-table th,.need-table td{padding:7px 9px;border-bottom:1px solid var(--grid);vertical-align:top}.need-table thead th{font-weight:650;color:var(--ink)}.need-table tbody th{font-weight:550}.definition-note{font-size:11px}.meaning-panel{margin-top:22px;padding:17px 18px;background:#edf3fb;border-left:3px solid var(--pos);border-radius:0 8px 8px 0}.meaning-panel h2,.student-panel h2{font-size:18px;margin:0 0 9px}.meaning-panel p{font-size:14px;line-height:1.7;margin:0}.student-panel{margin-top:22px;padding:20px;border:1px solid var(--border);border-radius:10px}.student-panel ol{padding-left:20px;margin:0;font-size:14px;line-height:1.7;color:var(--ink-2)}.student-panel ol li{margin-bottom:14px;padding-left:3px}.student-panel ol li:last-child{margin-bottom:0}.student-panel strong{color:var(--ink)}.student-panel h3{font-size:14px;margin:22px 0 6px}.examples-context,.fit-note{font-size:12px;line-height:1.65;color:var(--ink-2);margin:0 0 12px}.fit-note{margin:12px 0 0}.school-examples{list-style:none;margin:0;padding:0}.school-examples li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--grid)}.school-examples strong{display:block;font-size:13px}.school-examples span{display:block;font-size:12px;color:var(--ink-2);margin-top:3px}.locate-school{font:inherit;font-size:12px;white-space:nowrap;padding:7px 10px;border:1px solid var(--pos);color:var(--pos);background:white;border-radius:6px;cursor:pointer}.locate-school:hover{background:#edf3fb}.locate-school:focus-visible,.need-definitions summary:focus-visible{outline:3px solid var(--pos);outline-offset:3px}@media(max-width:600px){.student-panel{padding:16px}.student-panel ol,.meaning-panel p{font-size:13px}.school-examples li{align-items:flex-start;flex-direction:column}.data-unit{font-size:13px}}.growth-insights{margin:0 0 24px 0}.peer-title{font-size:16px;margin:8px 0 6px}.need-table{font-size:13px}#growthError{margin:12px 0}#growthDescription{font-size:14px;line-height:1.6;color:#999999}
@@ -143,10 +143,10 @@ header('Content-Type: text/html; charset=utf-8');
 <div class="container data-main">
 
   <!-- WHAT THIS MEANS -->
-    <div class="meaning">
-      <h2 id="meaningHeading">What this means</h2>
+    <details class="meaning">
+      <summary><h2 id="meaningHeading">What this means</h2></summary>
       <p id="whatThisMeans"></p>
-    </div>
+    </details>
 
   <!-- THE CHART -->
   <section class="panel" aria-label="Growth by school type">
@@ -160,6 +160,13 @@ header('Content-Type: text/html; charset=utf-8');
     <p id="growthDescription" class="sub"></p>
     <div id="needChips" class="controls" role="group" aria-label="Dim or emphasize school financial-need levels"></div>
     <div id="swarm"></div>
+      <!-- CHART FACTS: source, years, sample size and method, right under the chart -->
+      <div class="chart-facts">
+        <div class="fact"><p class="fact-label">Sources</p><p><a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202018.pdf" target="_blank">2018</a>, <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202019.pdf" target="_blank">2019</a> and <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202020.pdf" target="_blank">2020</a> SAT/PSAT school reports<br><a href="https://public-edsight.ct.gov/overview/profile-and-performance-reports" target="_blank">EdSight school reports</a> (low-income %)</p></div>
+        <div class="fact"><p class="fact-label">Sample size</p><p><span id="factCount">&ndash;</span> schools in the database. A school is left out of a window if one of its scores is missing.</p></div>
+        <div class="fact fact-last"><p class="fact-label">How it&rsquo;s calculated</p><p>Each dot is one school: its later average score minus its earlier one, for the window you pick. Row markers are each type&rsquo;s median.</p></div>
+        <div class="clear"></div>
+      </div>
   </section>
 
   <!-- KEY TRENDS (filled in from the live data by showTrends) -->
@@ -178,9 +185,19 @@ header('Content-Type: text/html; charset=utf-8');
     <h2 id="actionsHeading">What school administrators should do next</h2>
     <ol id="studentActions" class="steps"></ol>
     <h3 class="peer-title">High-growth peer schools to investigate</h3>
-    <p class="examples-context">Up to three schools above the overall median for the selected window, among the need levels you have left undimmed. Check school type and financial-need context before selecting these schools as peers. Their score changes are leads for investigation, not evidence that a particular support caused growth.</p>
     <ul id="schoolExamples" class="school-examples"></ul>
   </div>
+
+    <details class="about wide">
+      <summary>How we calculated this, step by step</summary>
+      <ol class="method-steps">
+        <li>Pick a window: PSAT 10 to PSAT 11, PSAT 11 to SAT, or PSAT 10 to SAT.</li>
+        <li>For each school, change = later average score &minus; earlier average score.</li>
+        <li>Schools are grouped by type (traditional, magnet, technical, charter and so on). The row marker is the median change for that type.</li>
+        <li>The dashed line is the median change of all schools.</li>
+        <li>Dot colors show financial need, from each school&rsquo;s % of low-income students (see below).</li>
+      </ol>
+    </details>
 
     <details class="about wide">
       <summary>What financial need means</summary>
@@ -308,14 +325,14 @@ function showTrends(DATA){
   // median gain from PSAT 10 to SAT for one section (math or reading) and one school type
   const section=(type,from,to)=>med(DATA.filter(r=>r.type===type&&r[from]>0&&r[to]>0).map(r=>r[to]-r[from]));
   setTrend(1,fmt(section('Traditional','p10math','satmath'))+' vs '+fmt(section('Technical','p10math','satmath')),
-    'Math points gained from PSAT 10 to SAT at a typical traditional school vs. a typical technical school. Magnet schools gained '+fmt(section('Magnet','p10math','satmath'))+'. Reading gains are closer: traditional '+fmt(section('Traditional','p10erw','saterw'))+', magnet '+fmt(section('Magnet','p10erw','saterw'))+', technical '+fmt(section('Technical','p10erw','saterw'))+'.');
+    'math points from PSAT 10 to SAT at a typical traditional school vs. a technical school (magnet: '+fmt(section('Magnet','p10math','satmath'))+'). Reading gains are closer together.');
   const three=type=>DATA.filter(r=>(!type||r.type===type)&&r.p10>0&&r.p11>0&&r.sat>0);
   const early=rows=>med(rows.map(r=>r.p11-r.p10)), late=rows=>med(rows.map(r=>r.sat-r.p11));
   const all=three(null), magnet=three('Magnet'), trad=three('Traditional');
   setTrend(2,fmt(early(all))+' then '+fmt(late(all)),
-    'Points a typical school gains from PSAT 10 to PSAT 11, then from PSAT 11 to the SAT. Half the growth happens in 10th grade.');
+    'points a typical school gains in 10th grade (PSAT 10 to PSAT 11), then in 11th grade (to the SAT). 10th grade matters as much as 11th.');
   setTrend(3,fmt(early(magnet))+' then '+fmt(late(magnet)),
-    'Points a typical magnet school gains from PSAT 10 to PSAT 11, then to the SAT. Magnet growth slows in 11th grade, while traditional schools keep pace ('+fmt(early(trad))+' then '+fmt(late(trad))+').');
+    'points a typical magnet school gains in 10th, then 11th grade. Magnet schools slow down in 11th grade; traditional schools keep pace ('+fmt(early(trad))+' then '+fmt(late(trad))+').');
 }
 
 function initialiseGrowthPage(DATA){
@@ -575,6 +592,7 @@ function growthFeedLoaded(rows){
   if(!Array.isArray(rows)||!rows.length){growthLoadError(rows?.error||'The main table returned no school rows.');return;}
   initialiseGrowthPage(rows);
   showTrends(rows);
+  document.getElementById('factCount').textContent=rows.length;
   document.getElementById('growthSource').textContent='Source: '+rows.length+' school records, loaded live from the Trajectory database.';
 }
 // Ask this same PHP file for the school rows as JSON (?format=json).
@@ -585,4 +603,16 @@ function loadGrowthFromDatabase(){
 }
 loadGrowthFromDatabase();
 </script>
+
+	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
+	<a href="#" id="to-top" aria-label="Back to top">&uarr;</a>
+	<script>
+		window.addEventListener("scroll", function () {
+			document.getElementById("to-top").style.display = window.scrollY > 600 ? "block" : "none";
+		});
+		document.getElementById("to-top").addEventListener("click", function (e) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		});
+	</script>
 </body></html>

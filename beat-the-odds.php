@@ -93,7 +93,7 @@ if (isset($_GET['data'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Which schools beat the odds?</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <style>
     /* 1. PAGE COLORS AND LAYOUT */
     :root { --navy:#111111; --blue:#0b48b8; --red:#bc5147; --line:#e3e3e3; }
@@ -157,11 +157,11 @@ if (isset($_GET['data'])) {
   <main class="container data-main">
 
     <!-- WHAT THIS MEANS -->
-      <div class="meaning">
-        <h2 id="meaningTitle">What this means</h2>
+      <details class="meaning">
+        <summary><h2 id="meaningTitle">What this means</h2></summary>
       <p>The bars distinguish schools whose average PSAT-to-SAT gains are higher or lower than the income-only model predicts. The largest positive bars identify schools worth investigating, not necessarily the schools with the highest SAT scores. The view shows up to ten schools at each end, rather than every school.</p>
       <p>Administrators can use these differences to identify peer schools and questions about curriculum access or academic support. The chart does not show that a program caused a gain: starting scores, attendance, admissions, student mobility and outside tutoring may also matter. For students, school averages do not predict individual outcomes.</p>
-      </div>
+      </details>
 
     <!-- THE CHART -->
     <section class="panel">
@@ -177,6 +177,13 @@ if (isset($_GET['data'])) {
         <button id="reload" type="button">Reload live data</button>
       </div>
       <div id="chart"></div>
+      <!-- CHART FACTS: source, years, sample size and method, right under the chart -->
+      <div class="chart-facts">
+        <div class="fact"><p class="fact-label">Sources</p><p><a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202018.pdf" target="_blank">2018</a>, <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202019.pdf" target="_blank">2019</a> and <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202020.pdf" target="_blank">2020</a> SAT/PSAT school reports<br><a href="https://public-edsight.ct.gov/overview/profile-and-performance-reports" target="_blank">EdSight school reports</a> (low-income %)</p></div>
+        <div class="fact"><p class="fact-label">Sample size</p><p><span id="factCount">&ndash;</span> schools with PSAT 10, SAT and low-income data. The chart shows the 10 highest and 10 lowest.</p></div>
+        <div class="fact fact-last"><p class="fact-label">How it&rsquo;s calculated</p><p>Each bar is a school&rsquo;s actual gain (PSAT 10 to SAT) minus the gain predicted from its % of low-income students.</p></div>
+        <div class="clear"></div>
+      </div>
     </section>
 
     <section id="research" class="panel" hidden tabindex="-1" aria-labelledby="researchTitle">
@@ -200,9 +207,17 @@ if (isset($_GET['data'])) {
         <li><span class="step-number">3</span><b>Check timing and feasibility.</b> Ask when each practice started, who used it and what it cost. Some research postdates the tested cohort; it cannot explain earlier gains. The research shortlist uses raw gains, so it differs from this income-adjusted ranking.</li>
         <li><span class="step-number">4</span><b>Pilot one change and review the evidence.</b> If your audit finds a support-access gap, test a scheduled help block or targeted tutoring referral for one term. Track access, attendance, cost and common assessment results by student group; use a similar comparison group before deciding to expand.</li>
       </ol>
-      <p class="fine-print">These actions are proposals to investigate and evaluate, not proof that copying another school’s program will produce the same result.</p>
     </div>
 
+
+      <details class="about wide">
+        <summary>How we calculated this, step by step</summary>
+        <ol class="method-steps">
+          <li>For each school, gain = average SAT score &minus; average PSAT 10 score.</li>
+          <li>Difference = actual gain &minus; predicted gain. Positive means the school grew more than predicted.</li>
+          <li>Schools missing a PSAT 10 score, SAT score or low-income % are left out.</li>
+        </ol>
+      </details>
 
       <!-- Financial-need cutoffs confirmed by the project team. -->
       <details class="about wide">
@@ -215,8 +230,6 @@ if (isset($_GET['data'])) {
           <tr><td>High need</td><td>60% or more</td></tr>
           <tr><td>No need data</td><td>Low-income information or a need classification is unavailable</td></tr>
         </table>
-        <p>Project-defined cutoffs confirmed by the group. The category describes a school’s student population. It does not determine an individual student’s eligibility for financial assistance. These visualizations use the numeric low-income percentage to calculate predictions.</p>
-        <p>Confirm score years, whether the same cohort took both tests, test participation, and the year of financial-need data before comparing schools. Different students taking each test can change a school average.</p>
       </details>
 
       <details class="about wide">
@@ -274,6 +287,7 @@ if (isset($_GET['data'])) {
       }
       // Preserve the earlier chart's display cutoff; those schools still affect the line.
       rankedSchools = eligible.filter(school => school.difference > -150);
+      document.getElementById('factCount').textContent = eligible.length;
       rankedSchools.sort((a,b) => b.difference - a.difference || a.school.localeCompare(b.school));
     }
 
@@ -490,7 +504,7 @@ if (isset($_GET['data'])) {
       ],
       [
         "2026 PSAT Notice",
-        "https://jbhs.er9.org/index.php?articleID=91499486&pageID=smartSiteFeed&psqFeed=true"
+        "https://jbhs.er9.org/index.html?articleID=91499486&pageID=smartSiteFeed&psqFeed=true"
       ]
     ]
   },
@@ -696,17 +710,17 @@ if (isset($_GET['data'])) {
     function showTrends() {
       const high = rankedSchools.filter(s => s.lowinc >= 60);
       setTrend(1, high.filter(s => s.difference > 0).length + ' of ' + high.length,
-        'high-need schools (60%+ low-income) grew more than predicted. Need shapes growth, but it does not decide it.');
+        'high-need schools (60%+ low-income) grew more than predicted.');
       // the database stores students with disabilities as 0–1 (for example 0.157)
       const swd = rankedSchools.filter(s => s.swd !== null && s.swd !== undefined);
-      const manySwd = swd.filter(s => s.swd >= 0.18), fewerSwd = swd.filter(s => s.swd < 0.18);
+      const manySwd = swd.filter(s => s.swd >= 0.18);
       if (manySwd.length) setTrend(2, beatRate(manySwd) + '%',
-        'of the ' + manySwd.length + ' schools where 18%+ of students have disabilities grew more than predicted, compared with ' + beatRate(fewerSwd) + '% of other schools.');
+        'of schools with many students with disabilities (18% or more) grew more than predicted.');
       const byStart = [...rankedSchools].sort((a, b) => a.p10 - b.p10);
       const quarter = Math.floor(byStart.length / 4);
-      const lowStart = byStart.slice(0, quarter), highStart = byStart.slice(-quarter);
+      const lowStart = byStart.slice(0, quarter);
       setTrend(3, beatRate(lowStart) + '%',
-        'of schools with the lowest PSAT 10 scores (bottom 25%) grew more than predicted, compared to ' + beatRate(highStart) + '% of schools with the highest PSAT 10 scores (top 25%).');
+        'of the lowest-scoring schools (bottom 25% on PSAT 10) grew more than predicted.');
     }
 
     function startChart() {
@@ -730,5 +744,17 @@ if (isset($_GET['data'])) {
     reload.onclick = function() { window.location.reload(); };
     startChart();
   </script>
+
+	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
+	<a href="#" id="to-top" aria-label="Back to top">&uarr;</a>
+	<script>
+		window.addEventListener("scroll", function () {
+			document.getElementById("to-top").style.display = window.scrollY > 600 ? "block" : "none";
+		});
+		document.getElementById("to-top").addEventListener("click", function (e) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		});
+	</script>
 </body>
 </html>
