@@ -258,6 +258,57 @@ if (isset($_GET['data'])) {
 ?>
     </details>
 
+    <!-- SUMMARY TABLE 2: read from the growth_by_class view (JOINs the schools table to the all-years scores table) -->
+<?php
+	$classrows = getsummary("growth_by_class");
+	$classschools = 0;
+	foreach($classrows as $currentrow) { $classschools += $currentrow["Schools"]; }
+?>
+    <details class="about wide" id="summaryClasses" open>
+      <summary>By the numbers: does the pattern hold for another class?</summary>
+      <p class="summary-view">Same schools, two graduating classes &middot; View: growth_by_class</p>
+<?php
+	if(count($classrows) == 0) {
+?>
+      <p class="summary-takeaway">This summary table will appear here once <b>ct_sat_psat_all_years.sql</b> and <b>trajectory_views.sql</b> have been run in phpMyAdmin.</p>
+<?php
+	} else {
+?>
+      <p class="summary-takeaway">Yes: high-need schools grew less in both classes. From PSAT 11 to SAT, lower-need schools grew <b><?= withsign($classrows[0]["Growth2019"]) ?></b> points and high-need schools <b><?= withsign($classrows[2]["Growth2019"]) ?></b> in the Class of 2019. In the Class of 2020 it was <b><?= withsign($classrows[0]["Growth2020"]) ?></b> and <b><?= withsign($classrows[2]["Growth2020"]) ?></b>.</p>
+      <table class="summary-grid">
+        <tr>
+          <th class="summary-left">Need level</th>
+          <th>Schools</th>
+          <th>2019 avg PSAT&nbsp;11</th>
+          <th>2019 avg SAT</th>
+          <th class="summary-left">Class of 2019 growth</th>
+          <th>2020 avg PSAT&nbsp;11</th>
+          <th>2020 avg SAT</th>
+          <th class="summary-left">Class of 2020 growth</th>
+        </tr>
+<?php
+		foreach($classrows as $currentrow) { // OPEN/active php loop
+?>
+        <tr>
+          <td class="summary-left summary-group"><?= $currentrow["NeedLevel"] ?></td>
+          <td><?= $currentrow["Schools"] ?></td>
+          <td><?= intval($currentrow["PSAT2019"]) ?></td>
+          <td><?= intval($currentrow["SAT2019"]) ?></td>
+          <td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["Growth2019"])) ?>px"></span><?= withsign($currentrow["Growth2019"]) ?></td>
+          <td><?= intval($currentrow["PSAT2020"]) ?></td>
+          <td><?= intval($currentrow["SAT2020"]) ?></td>
+          <td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["Growth2020"])) ?>px"></span><?= withsign($currentrow["Growth2020"]) ?></td>
+        </tr>
+<?php
+		} // end php loop
+?>
+      </table>
+      <p class="summary-note">Uses the <?= $classschools ?> schools with a PSAT 11 and SAT average for both classes. This table starts at PSAT 11 because the reports have no PSAT 10 scores for the Class of 2019. "No data" is only a few schools, so it can swing a lot.</p>
+<?php
+	} // end of rows check
+?>
+    </details>
+
       <details class="about wide">
         <summary>How we calculated this, step by step</summary>
         <ol class="method-steps">
