@@ -210,6 +210,54 @@ if (isset($_GET['data'])) {
     </div>
 
 
+    <!-- SUMMARY TABLE: read from the growth_by_need_level view -->
+<?php
+	include("summary-view.php");
+	$needrows = getsummary("growth_by_need_level");
+?>
+    <details class="about wide" id="summary" open>
+      <summary>By the numbers: growth by need level</summary>
+      <p class="summary-view">Every school counted once &middot; View: growth_by_need_level</p>
+<?php
+	if(count($needrows) == 0) {
+?>
+      <p class="summary-takeaway">This summary table will appear here once <b>trajectory_views.sql</b> has been run in phpMyAdmin.</p>
+<?php
+	} else {
+?>
+      <p class="summary-takeaway">Before any prediction, lower-need schools grew <b><?= withsign($needrows[0]["AvgGrowth10"]) ?></b> points on average and high-need schools grew <b><?= withsign($needrows[2]["AvgGrowth10"]) ?></b>. That gap is why the chart above predicts each school's gain from its share of low-income students.</p>
+      <table class="summary-grid">
+        <tr>
+          <th class="summary-left">Need level</th>
+          <th>Schools</th>
+          <th>Avg % low-income</th>
+          <th>Avg PSAT 10</th>
+          <th>Avg SAT</th>
+          <th class="summary-left">Avg growth PSAT 10 &rarr; SAT</th>
+          <th>Schools that grew</th>
+        </tr>
+<?php
+		foreach($needrows as $currentrow) { // OPEN/active php loop
+?>
+        <tr>
+          <td class="summary-left summary-group"><?= $currentrow["NeedLevel"] ?></td>
+          <td><?= $currentrow["Schools"] ?></td>
+          <td><?= $currentrow["AvgLowIncomePct"] === null ? "&ndash;" : intval($currentrow["AvgLowIncomePct"]) . "%" ?></td>
+          <td><?= intval($currentrow["AvgPSAT10"]) ?></td>
+          <td><?= intval($currentrow["AvgSAT"]) ?></td>
+          <td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["AvgGrowth10"])) ?>px"></span><?= withsign($currentrow["AvgGrowth10"]) ?></td>
+          <td><?= intval($currentrow["PctSchoolsGrew"]) ?>%</td>
+        </tr>
+<?php
+		} // end php loop
+?>
+      </table>
+      <p class="summary-note">Need level is based on a school's share of low-income students (see the cutoffs below). Almost every school at every need level still grew. Growth averages only use schools that have both scores.</p>
+<?php
+	} // end of rows check
+?>
+    </details>
+
       <details class="about wide">
         <summary>How we calculated this, step by step</summary>
         <ol class="method-steps">

@@ -937,6 +937,11 @@ table.summary-grid tr.summary-top td {
 	background-color: #f2f6fd;
 }
 
+/* the tables sit inside .about boxes, whose p rule would remove the gap above the table */
+.about .summary-takeaway {
+	margin-bottom: 18px;
+}
+
 .summary-note {
 	font-size: 11px;
 	color: #777777;

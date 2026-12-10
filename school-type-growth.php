@@ -188,6 +188,58 @@ header('Content-Type: text/html; charset=utf-8');
     <ul id="schoolExamples" class="school-examples"></ul>
   </div>
 
+    <!-- SUMMARY TABLE: read from the growth_by_school_type view -->
+<?php
+	include("summary-view.php");
+	$typerows = getsummary("growth_by_school_type");
+?>
+    <details class="about wide" id="summary" open>
+    <summary>By the numbers: growth by school type</summary>
+    <p class="summary-view">Every school counted once &middot; View: growth_by_school_type</p>
+<?php
+	if(count($typerows) == 0) {
+?>
+    <p class="summary-takeaway">This summary table will appear here once <b>trajectory_views.sql</b> has been run in phpMyAdmin.</p>
+<?php
+	} else {
+?>
+    <p class="summary-takeaway"><b><?= $typerows[0]["SchoolType"] ?></b> schools grew the most, an average of <b><?= withsign($typerows[0]["AvgGrowth10"]) ?></b> points from PSAT 10 to SAT. The chart above shows medians; this table shows averages and lists the smaller school types on their own.</p>
+    <table class="summary-grid">
+    	<tr>
+    		<th class="summary-left">School type</th>
+    		<th>Schools</th>
+    		<th>SAT testers</th>
+    		<th>Avg PSAT 10</th>
+    		<th>Avg SAT</th>
+    		<th class="summary-left">Avg growth PSAT 10 &rarr; SAT</th>
+    		<th>Avg growth PSAT 11 &rarr; SAT</th>
+    		<th>Best school growth</th>
+    	</tr>
+<?php
+		$rownumber = 0;
+		foreach($typerows as $currentrow) { // OPEN/active php loop
+?>
+    	<tr<?php if($rownumber == 0) { echo ' class="summary-top"'; } ?>>
+    		<td class="summary-left summary-group"><?= $currentrow["SchoolType"] ?></td>
+    		<td><?= $currentrow["Schools"] ?></td>
+    		<td><?= number_format($currentrow["SATTesters"]) ?></td>
+    		<td><?= intval($currentrow["AvgPSAT10"]) ?></td>
+    		<td><?= intval($currentrow["AvgSAT"]) ?></td>
+    		<td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["AvgGrowth10"])) ?>px"></span><?= withsign($currentrow["AvgGrowth10"]) ?></td>
+    		<td><?= withsign($currentrow["AvgGrowth11"]) ?></td>
+    		<td><?= withsign($currentrow["BestGrowth10"]) ?></td>
+    	</tr>
+<?php
+			$rownumber++;
+		} // end php loop
+?>
+    </table>
+    <p class="summary-note">Groups with only one to three schools (alternative, early/middle college, endowed academy) can swing a lot from a single school. Growth averages only use schools that have both scores.</p>
+<?php
+	} // end of rows check
+?>
+    </details>
+
     <details class="about wide">
       <summary>How we calculated this, step by step</summary>
       <ol class="method-steps">

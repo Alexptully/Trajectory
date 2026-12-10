@@ -785,6 +785,8 @@ $(document).ready(function(){
 		localStorage is a small storage box in the browser that stays
 		after you leave the page. It only holds text, so JSON.stringify
 		turns our values into text and JSON.parse turns them back.
+		try/catch: some browsers block localStorage (private mode), and then
+		the simulator still works, it just can't remember.
 	   ========================================================= */
 	function saveProgress() {
 		var progress = {
@@ -798,13 +800,32 @@ $(document).ready(function(){
 			yourpsat: yourpsat,
 			selectedid: selectedid
 		};
-		localStorage.setItem("simulatorProgress", JSON.stringify(progress));
+		try {
+			localStorage.setItem("simulatorProgress", JSON.stringify(progress));
+		} catch (error) {
+			console.log("Simulator progress could not be saved: " + error.message);
+		}
+	}
+
+	// the saved progress, or null if there is none or it can't be used
+	function readProgress() {
+		var saved = null;
+		try {
+			saved = JSON.parse(localStorage.getItem("simulatorProgress"));
+		} catch (error) {
+			return null;
+		}
+		if (!saved || !saved.picks || !questions[saved.current]) { return null; }
+
+		// results need an answer for every question
+		var answered = $.grep(saved.picks, function(p){ return p !== null; }).length;
+		if (saved.stage == "results" && answered < questions.length) { return null; }
+		return saved;
 	}
 
 	function loadProgress() {
-		var saved = localStorage.getItem("simulatorProgress");
+		var saved = readProgress();
 		if (!saved) { return; }
-		saved = JSON.parse(saved);
 
 		// unanswered questions come back as null, so turn them back into "no answer"
 		picks = [];
@@ -841,7 +862,11 @@ $(document).ready(function(){
 
 	// Start over: forget the saved progress and reload the page fresh
 	$(".resetbutton").on("click", function(){
-		localStorage.removeItem("simulatorProgress");
+		try {
+			localStorage.removeItem("simulatorProgress");
+		} catch (error) {
+			console.log("Nothing saved to clear: " + error.message);
+		}
 		window.location.reload();
 	});
 
