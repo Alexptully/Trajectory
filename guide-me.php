@@ -19,7 +19,11 @@
 		#dots i.done { background: rgba(255,255,255,.7); }
 		#dots i.now { background: #f2b631; }
 		#controls { position: absolute; right: 0; top: 22px; display: flex; gap: 14px; align-items: center; }
-		#sound { background: none; border: 1px solid rgba(255,255,255,.6); border-radius: 4px; color: white; font: inherit; font-size: 13px; padding: 6px 10px; cursor: pointer; }
+		#sound { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; background: none; border: 1px solid rgba(255,255,255,.6); border-radius: 50%; color: white; cursor: pointer; }
+		#sound svg { width: 20px; height: 20px; }
+		#sound .icon-mute { display: none; }
+		#sound.muted .icon-volume { display: none; }
+		#sound.muted .icon-mute { display: block; }
 		#next { background: white; color: #0b48b8; border: 0; border-radius: 4px; font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; cursor: pointer; }
 		#next.pulse { animation: pulse 1.4s ease-in-out infinite; }
 		@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(242,182,49,.9); } 50% { box-shadow: 0 0 0 8px rgba(242,182,49,0); } }
@@ -73,7 +77,10 @@
 			<button id="back" type="button" aria-label="Back">&larr;</button>
 			<div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 			<div id="controls">
-				<button id="sound" type="button" aria-pressed="true">Sound on</button>
+				<button id="sound" type="button" aria-pressed="false" aria-label="Mute the narration" title="Mute">
+					<svg class="icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+					<svg class="icon-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>
+				</button>
 				<button id="next" type="button">Start the guide &#9654;</button>
 			</div>
 			<div id="message" aria-live="polite"></div>
@@ -124,9 +131,26 @@
 		}
 
 		/* ---------- narration ---------- */
+		var speaking = [];        // keep each line referenced until it ends (Chrome can drop them otherwise)
+		var unlocked = false;
+
+		// browsers only allow speech that starts from a click: speak a silent line inside the click
+		function unlockSpeech() {
+			if (!window.speechSynthesis || !soundOn) return;
+			speechSynthesis.resume();
+			if (unlocked) return;
+			var silent = new SpeechSynthesisUtterance(" ");
+			silent.volume = 0;
+			speechSynthesis.speak(silent);
+			unlocked = true;
+		}
+
 		function pickVoice() {
 			if (!window.speechSynthesis) return;
+			voice = null;
 			var all = speechSynthesis.getVoices().filter(function (v) { return /^en(-|_)US/i.test(v.lang); });
+			var local = all.filter(function (v) { return v.localService; });
+			if (local.length) all = local;    // on-device voices are steadier than online ones
 			var liked = ["Samantha", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Alex"];
 			for (var i = 0; i < liked.length && !voice; i++) {
 				voice = all.filter(function (v) { return v.name.indexOf(liked[i]) === 0; })[0] || null;
@@ -145,8 +169,16 @@
 			if (soundOn && window.speechSynthesis) {
 				var line = new SpeechSynthesisUtterance(spoken || text);
 				if (voice) line.voice = voice;
+				line.lang = "en-US";
 				line.rate = 1.02;
-				line.onend = finish; line.onerror = finish;
+				line.onend = function () { speaking.splice(speaking.indexOf(line), 1); finish(); };
+				line.onerror = function (e) {
+					speaking.splice(speaking.indexOf(line), 1);
+					if (window.console) console.warn("Guide narration:", e.error);
+					finish();
+				};
+				speaking.push(line);
+				speechSynthesis.resume();          // Chrome sometimes leaves speech paused
 				speechSynthesis.speak(line);
 				later(finish, words * 520 + 2500);      // in case the browser never reports the end
 			} else {
@@ -419,12 +451,14 @@
 		}
 
 		$("#next").on("click", function () {
+			unlockSpeech();
 			if (!doc) return;
 			if (scene === 8) show(1);
 			else show(scene + 1, scene === 7);
 		});
 
 		$("#back").on("click", function () {
+			unlockSpeech();
 			if (scene <= 1 || scene === 8) {
 				stopAll();
 				$("#guide-slider").animate({ left: $("#stage").width() }, 1000, function () { window.location = "beat-the-odds.php"; });
@@ -435,8 +469,11 @@
 
 		$("#sound").on("click", function () {
 			soundOn = !soundOn;
-			$(this).text(soundOn ? "Sound on" : "Sound off").attr("aria-pressed", soundOn);
+			$(this).toggleClass("muted", !soundOn).attr("aria-pressed", !soundOn)
+				.attr("aria-label", soundOn ? "Mute the narration" : "Turn the narration back on")
+				.attr("title", soundOn ? "Mute" : "Unmute");
 			if (!soundOn && window.speechSynthesis) speechSynthesis.cancel();
+			else unlockSpeech();
 		});
 
 		$(document).on("keydown", function (e) {
@@ -467,7 +504,7 @@
 					sizeFrame();
 					$("#loading").fadeOut(300);
 					camera(aim(grow(box(find(".meaning")[0]), 10), 1.15), false);
-					$("#caption").html("").append($("<span>").text("A narrated, 2-minute tour of this page. Press Start, and turn your sound on."));
+					$("#caption").html("").append($("<span>").text("A narrated, 2-minute tour of this page. Turn up your volume, then press Start."));
 					$("#next").addClass("pulse");
 				} else if (++tries > 60) {
 					$("#loading").html('The live data didn’t load. <a href="beat-the-odds.php">Go back to the page</a>.');
