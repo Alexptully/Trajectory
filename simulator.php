@@ -839,6 +839,12 @@ while( $row = $results->fetch_assoc() ) {
         "ap" => pick($r, ["ap_courses"]),
         "satprep" => pick($r, ["sat_psat_test_prep"]),
         "tutoring" => pick($r, ["tutoring_academic_support"]),
+        // backups, used when a school has no prep, AP or tutoring details
+        "dual" => pick($r, ["dual_enrollment_early_college"]),
+        "cte" => pick($r, ["career_technical_cte"]),
+        "counselors" => pick($r, ["counselors"]),
+        "ib" => pick($r, ["ib"]),
+        "othersupports" => pick($r, ["other_supports"]),
         "notes" => pick($r, ["status_notes"])
     );
 }
@@ -876,7 +882,7 @@ usort($schoolrows, function($a, $b) { return floatval($b["total"]) - floatval($a
 </script>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="simulator.js?v=9"></script>
+<script src="simulator.js?v=10"></script>
 
 
 	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->

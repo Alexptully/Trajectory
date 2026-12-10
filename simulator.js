@@ -698,11 +698,29 @@ $(document).ready(function(){
 			"</div>";
 
 		// what the school offers (from the services columns)
-		html += '<div class="supports">' +
-			supportBox("SAT / PSAT prep", s.satprep) +
-			supportBox("AP courses", s.ap) +
-			supportBox("Tutoring & academic support", s.tutoring) +
-			"</div>";
+		// show the first three this school has data for, in this order, so the boxes are never blank
+		var supports = [
+			["SAT / PSAT prep", s.satprep],
+			["AP courses", s.ap],
+			["Tutoring & academic support", s.tutoring],
+			["Dual enrollment & early college", s.dual],
+			["Career & technical programs", s.cte],
+			["Counselors & support staff", s.counselors],
+			["IB", s.ib],
+			["Other supports", s.othersupports]
+		];
+		var shown = 0;
+		html += '<div class="supports">';
+		$.each(supports, function(i, item){
+			if (item[1] && shown < 3) {
+				html += supportBox(item[0], item[1]);
+				shown++;
+			}
+		});
+		if (shown == 0) {
+			html += '<div><div class="label">What this school offers</div><span class="subtext">No support details found in our research.</span></div>';
+		}
+		html += "</div>";
 
 		if (s.notes) {
 			html += '<p class="subtext" style="margin-top:16px">Note: ' + s.notes + "</p>";
@@ -721,7 +739,7 @@ $(document).ready(function(){
 	}
 
 	function supportBox(label, text) {
-		return '<div><div class="label">' + label + "</div>" + (text ? text : '<span class="subtext">Not listed</span>') + "</div>";
+		return '<div><div class="label">' + label + "</div>" + text + "</div>";
 	}
 
 	function drawNextStep(erw, math) {
