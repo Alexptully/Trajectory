@@ -1,4 +1,14 @@
 /* ===== GENERAL ===== */
+/* Always show the scrollbar so pages don't shift sideways when one is shorter than the screen. */
+html {
+	overflow-y: scroll;
+}
+
+/* form controls use the site font instead of the browser default */
+button, input, select, textarea {
+	font-family: inherit;
+}
+
 body {
 	margin: 0;
 	font-family: "Inter", Arial, sans-serif;
@@ -60,8 +70,21 @@ a {
 	text-align: center;
 }
 
+/* Hover: the button lifts 2px and gets a soft shadow (animated over 0.2 seconds) */
+.button-white, .button-outline, .button-blue {
+	transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.button-white:hover, .button-outline:hover, .button-blue:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
 /* ===== NAVIGATION ===== */
+/* The font and line-height are set here so pages with their own styles can't change the nav. */
 #nav {
+	font-family: "Inter", Arial, sans-serif;
+	line-height: 20px;
 	padding: 26px 0;
 	border-bottom: 1px solid #dddddd;
 }
@@ -83,10 +106,14 @@ a {
 	float: right;
 }
 
+/* Each link gets the same fixed width, so the bold active link can't push the others. */
 #nav-links a {
+	display: inline-block;
+	width: 76px;
+	text-align: center;
 	color: #333333;
 	font-size: 13px;
-	margin-left: 34px;
+	margin-left: 10px;
 }
 
 #nav-links a:hover {
@@ -170,18 +197,11 @@ a {
 	margin: 0 4px 8px 0;
 }
 
-.chip-off {
-	background-color: white;
-	color: #555555;
-	border: 1px solid #cccccc;
-	font-weight: 400;
-}
-
 /* ===== PURPOSE ===== */
+/* Inside the 1000px container, so the text lines up with the hero title above. */
 #purpose-text {
 	float: left;
-	width: 300px;
-	margin-left: 70px;
+	width: 340px;
 	padding-top: 40px;
 }
 
@@ -194,7 +214,7 @@ a {
 
 #purpose-image {
 	float: right;
-	width: 58%;
+	width: 600px;
 }
 
 #purpose-image img {
@@ -227,10 +247,10 @@ a {
 }
 
 #explore-box h2 {
-	font-size: 34px;
-	line-height: 1.2;
+	font-size: 24px;
+	line-height: 1.25;
 	font-weight: 700;
-	margin: 30px 0 20px 0;
+	margin: 30px 0 16px 0;
 }
 
 #explore-box p {
@@ -277,7 +297,7 @@ a {
 }
 
 .progress-fill {
-	width: 35%;
+	width: 60%;
 	height: 4px;
 	background-color: #0b48b8;
 }
@@ -343,9 +363,11 @@ a {
 	margin: 25px 0 10px 0;
 }
 
+/* The line runs from 400 to 1600 across 240px: CT average 998 is at 120px, you (1160) at 152px.
+   Each dot is moved left by half its width so its center sits on the spot. */
 #slider-start {
 	position: absolute;
-	left: 80px;
+	left: 115px;
 	top: -5px;
 	width: 10px;
 	height: 10px;
@@ -356,7 +378,7 @@ a {
 
 #slider-end {
 	position: absolute;
-	left: 150px;
+	left: 144px;
 	top: -7px;
 	width: 16px;
 	height: 16px;
@@ -414,7 +436,7 @@ a {
 	font-size: 30px;
 	font-weight: 600;
 	line-height: 1.3;
-	margin: 0 0 50px 8px;
+	margin: 0 0 50px 0;   /* lines up with the line and links below */
 }
 
 #hero-line {
@@ -431,10 +453,14 @@ a {
 	color: white;
 }
 
+/* fixed width so "01" and "02" take the same space and the words line up;
+   raised 2px so the small number sits in the middle of the bigger text */
 .num {
+	display: inline-block;
+	width: 28px;
 	font-size: 14px;
 	font-weight: 700;
-	margin-right: 8px;
+	vertical-align: 2px;
 }
 
 .source-title {
@@ -452,7 +478,7 @@ a {
 	border: 1px solid #0b48b8;
 	border-radius: 8px;
 	padding: 20px 25px;
-	margin-right: 39px;
+	margin: 0 39px 39px 0;
 	color: #0b48b8;
 }
 
@@ -504,34 +530,94 @@ a.source-card:hover .arrow {
 	margin: 0 0 40px 0;
 }
 
-/* Each card is a link. The title floats left and the preview image floats right. */
+/* Three cards side by side. Each is 294px + 3px border on both sides = 300px.
+   300 + 50 + 300 + 50 + 300 = 1000px. */
 .data-card {
-	display: block;
-	height: 330px;
+	position: relative;
+	float: left;
+	width: 294px;
+	height: 414px;
+	margin-right: 50px;
 	background-color: white;
+	border: 3px solid white;
 	border-radius: 14px;
-	margin-bottom: 50px;
 	overflow: hidden;
 	color: #111111;
 }
 
+.data-card.last {
+	margin-right: 0;
+}
+
+.data-card:hover {
+	border-color: #9db5ea;
+}
+
+/* Keeps the text on top of the image and fade layers. */
+.data-card h2, .data-card p {
+	position: relative;
+	z-index: 1;
+}
+
 .data-card h2 {
-	float: left;
-	width: 260px;
-	font-size: 30px;
+	font-size: 26px;
 	font-weight: 600;
 	line-height: 1.3;
-	margin: 105px 0 0 55px;
+	margin: 40px 30px 14px 30px;
 }
 
-.data-card img {
-	float: right;
-	width: 560px;
-	height: 330px;
+.data-card p {
+	font-size: 15px;
+	line-height: 1.5;
+	color: #555555;
+	margin: 0 30px 18px 30px;
 }
 
-.data-card:hover h2 {
+/* White button pinned to the bottom left, above the image. Same size and corners as the other buttons.
+   left: 15px lines the text up with the title (30 - 14 padding - 1 border). */
+.data-card .view {
+	position: absolute;
+	left: 15px;
+	bottom: 25px;
+	z-index: 2;
+	background-color: white;
+	border: 1px solid white;
+	border-radius: 4px;
+	padding: 10px 14px;
+	font-size: 13px;
+	font-weight: 600;
 	color: #0b48b8;
+}
+
+.data-card:hover .view {
+	border-color: #0b48b8;
+}
+
+/* The preview sits at the bottom of the card, invisible until you hover. */
+.data-card img {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 294px;
+	height: 170px;
+	object-fit: cover;
+	object-position: top;
+	opacity: 0;
+	transition: opacity 0.3s;
+}
+
+.data-card:hover img {
+	opacity: 1;
+}
+
+/* A white-to-see-through layer over the top of the image, so it fades in from the bottom up. */
+.data-card .fade {
+	position: absolute;
+	left: 0;
+	bottom: 70px;
+	width: 294px;
+	height: 100px;
+	background: linear-gradient(white, transparent);
 }
 
 #banner.banner-joined {
@@ -539,46 +625,251 @@ a.source-card:hover .arrow {
 	border-top: 1px solid #8eaee6;
 }
 
-/* ===== FINDINGS PAGE ===== */
-#findings-hero {
+/* ===== DATA VIZ PAGES (title area at the top) ===== */
+#page-hero {
 	background-color: #0b48b8;
 	color: white;
-	padding: 70px 0 60px 0;
+	padding: 60px 0 55px 0;
 }
 
-#findings-hero h1 {
+#page-hero .back-link {
+	display: inline-block;
+	color: white;
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 16px;
+}
+
+#guide-button {
+	float: right;
+	margin-top: -10px;
+	color: #0b48b8;
+}
+
+#page-hero h1 {
 	font-size: 38px;
 	font-weight: 600;
-	margin: 0 0 16px 0;
+	line-height: 1.2;
+	color: white;
+	margin: 0 0 12px 0;
 }
 
-#findings-hero p {
-	width: 620px;
+#page-hero p {
+	width: 760px;
 	font-size: 15px;
-	line-height: 1.5;
-	color: #dbe5f8;
+	color: #dfe8fa;
 	margin: 0;
 }
 
-.grid-section {
-	margin-top: 60px;
-}
-
-.grid-title {
-	color: #0b48b8;
-	font-size: 26px;
+/* ===== FINDINGS PAGE ===== */
+.findings-title {
+	font-size: 30px;
 	font-weight: 700;
-	margin: 0 0 6px 0;
+	color: #0b48b8;
+	margin: 80px 0 12px 0;
 }
 
-.grid-view {
+.findings-note {
+	width: 760px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: #555555;
+	margin: 0 0 30px 0;
+}
+
+/* "fixed" keeps the column widths set below, so opening a row can't shift them. */
+#top-table {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+/* Column widths, left to right. Each column also has 8px padding on both sides,
+   so 872px of widths + 128px of padding = 1000px. */
+#top-table th:nth-child(1) { width: 24px; }
+#top-table th:nth-child(2) { width: 374px; }
+#top-table th:nth-child(3) { width: 104px; }
+#top-table th:nth-child(4) { width: 94px; }
+#top-table th:nth-child(5) { width: 84px; }
+#top-table th:nth-child(6) { width: 64px; }
+#top-table th:nth-child(7) { width: 54px; }
+#top-table th:nth-child(8) { width: 74px; }
+
+#top-table th {
+	text-align: left;
+	font-size: 12px;
+	font-weight: 600;
+	color: #555555;
+	padding: 10px 8px;
+	border-bottom: 1px solid #111111;
+}
+
+#top-table td {
+	padding: 12px 8px;
+	border-bottom: 1px solid #e3e3e3;
+}
+
+#top-table .number {
+	text-align: right;
+}
+
+.gain {
+	color: #0b48b8;
+	font-weight: 700;
+}
+
+/* Two cards per row: 433 + 50 padding + 2 border = 485. 485 + 30 + 485 = 1000px. */
+.pattern {
+	float: left;
+	width: 433px;
+	height: 170px;
+	border: 1px solid #d1d5db;   /* same gray as the simulator boxes */
+	border-radius: 8px;
+	padding: 20px 25px;
+	margin: 0 30px 30px 0;
+}
+
+.pattern-last {
+	margin-right: 0;
+}
+
+.pattern .count {
+	font-size: 36px;
+	font-weight: 700;
+	color: #0b48b8;
+	margin: 0;
+}
+
+.pattern h3 {
+	font-size: 20px;
+	font-weight: 600;
+	margin: 4px 0 8px 0;
+}
+
+.pattern p {
+	font-size: 13px;
+	line-height: 1.5;
+	color: #555555;
+	margin: 0;
+}
+
+/* Click a school row to open the notes row under it (see the script in findings.php). */
+.school-row {
+	cursor: pointer;
+}
+
+.school-row:hover td {
+	background-color: #f2f6fd;
+}
+
+.school-name {
+	color: #0b48b8;
+	font-weight: 600;
+}
+
+.school-info {
+	display: none;
+}
+
+.school-info td {
+	background-color: #f2f6fd;
+	padding: 6px 30px 20px 30px;
+}
+
+.school-info ul {
+	line-height: 1.6;
+	padding-left: 20px;
+	margin: 12px 0;
+}
+
+.school-info li {
+	margin-bottom: 6px;
+}
+
+.school-sources {
+	font-size: 13px;
+	color: #555555;
+	margin: 0;
+}
+
+.school-sources a {
+	color: #0b48b8;
+	margin-left: 12px;
+}
+
+/* ===== TOUR VIDEO POPUP (home page) ===== */
+/* A see-through dark layer over the whole screen, hidden until the script shows it. */
+#tour {
+	display: none;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0, 0, 0, 0.6);
+	z-index: 10;
+}
+
+#tour-box {
+	position: relative;
+	width: 800px;
+	margin: 90px auto 0 auto;
+	background-color: white;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+#tour-video {
+	display: block;
+	width: 800px;
+	height: 450px;
+}
+
+#tour-progress {
+	height: 6px;
+	background-color: #e3e3e3;
+}
+
+#tour-fill {
+	width: 0;
+	height: 6px;
+	background-color: #0b48b8;
+}
+
+#tour-close {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	width: 36px;
+	height: 36px;
+	border: none;
+	border-radius: 4px;
+	background-color: white;
+	color: #111111;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+	z-index: 1;
+}
+
+/* ===== GUIDE ME PAGE ===== */
+#storyboard {
+	width: 1000px;
+	margin: 60px 0;
+}
+
+/* ===== SUMMARY GRIDS (bottom of each data page) =====
+   Each data page ends with a table read from one summary VIEW (see trajectory_views.sql).
+   Every class starts with "summary-" so it can't clash with a page's own styles. */
+.summary-view {
 	font-size: 12px;
 	color: #777777;
-	margin: 0 0 18px 0;
+	margin: -4px 0 16px 0;
 }
 
 /* the sentence that says what the table means */
-.takeaway {
+.summary-takeaway {
 	background-color: #f2f6fd;
 	border-left: 3px solid #0b48b8;
 	font-size: 14px;
@@ -587,14 +878,14 @@ a.source-card:hover .arrow {
 	margin: 0 0 18px 0;
 }
 
-/* ----- the data grid ----- */
-table.grid {
+table.summary-grid {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 13px;
+	line-height: 1.4;
 }
 
-table.grid th {
+table.summary-grid th {
 	background-color: #f4f5f7;
 	color: #555555;
 	font-size: 11px;
@@ -604,7 +895,7 @@ table.grid th {
 	border-bottom: 1px solid #dddddd;
 }
 
-table.grid td {
+table.summary-grid td {
 	text-align: right;
 	padding: 10px 12px;
 	border-bottom: 1px solid #eeeeee;
@@ -612,43 +903,374 @@ table.grid td {
 }
 
 /* first column (the group name) and text columns line up on the left */
-table.grid th.left,
-table.grid td.left {
+table.summary-grid .summary-left {
 	text-align: left;
 }
 
-table.grid td.group {
+table.summary-grid .summary-group {
 	font-weight: 600;
 }
 
-table.grid tr:hover td {
+table.summary-grid tr:hover td {
 	background-color: #fafbfc;
 }
 
 /* growth column: the number plus a small bar (1px for each point of growth) */
-table.grid td.growth {
+table.summary-grid .summary-growth {
 	width: 170px;
 	text-align: left;
 	font-weight: 700;
 	color: #0b48b8;
 }
 
-.bar {
+.summary-bar {
 	display: inline-block;
 	height: 8px;
 	background-color: #0b48b8;
 	border-radius: 4px;
 	margin-right: 8px;
+	vertical-align: middle;
 }
 
 /* top row of each grid (the group that grew the most) */
-table.grid tr.top td {
+table.summary-grid tr.summary-top td {
 	background-color: #f2f6fd;
 }
 
-.grid-note {
+
+.summary-note {
 	font-size: 11px;
 	color: #777777;
 	line-height: 1.5;
 	margin: 10px 0 0 0;
+}
+
+/* ===== DATA PAGES: shared layout for the trends, chart and admin sections ===== */
+.data-main {
+	padding: 50px 0 80px 0;
+}
+
+.data-main h2 {
+	font-size: 22px;
+	font-weight: 600;
+	margin: 0 0 12px 0;
+}
+
+.panel {
+	background-color: white;
+	border: 1px solid #e3e3e3;
+	border-radius: 8px;
+	padding: 24px;
+	margin-bottom: 24px;
+}
+
+/* KEY TRENDS: three boxes in a row */
+.trends-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: #0b48b8;
+	letter-spacing: 1px;
+	margin: 0 0 12px 0;
+}
+
+.trend {
+	float: left;
+	width: 316px;
+	min-height: 250px;
+	margin: 0 26px 24px 0;
+	padding: 20px;
+	border: 1px solid #e3e3e3;
+	border-radius: 8px;
+	background-color: #f2f6fd;
+	box-sizing: border-box;
+}
+
+.trend.last {
+	margin-right: 0;
+}
+
+/* which group of schools the trend is about */
+.trend-label {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: #555555;
+	margin: 0 0 10px 0;
+}
+
+.trend-number {
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.1;
+	color: #0b48b8;
+	margin: 0 0 8px 0;
+}
+
+.trend-text {
+	font-size: 14px;
+	line-height: 1.5;
+	color: #333333;
+	margin: 0;
+}
+
+/* the "what to do" line at the bottom of each trend */
+.trend-focus {
+	font-size: 13px;
+	line-height: 1.5;
+	color: #0b48b8;
+	border-top: 1px solid #d6e0f5;
+	padding-top: 10px;
+	margin: 12px 0 0 0;
+}
+
+.trend-focus b {
+	color: #111111;
+}
+
+/* WHAT THIS MEANS + NEXT STEPS: two columns */
+.col-left {
+	float: left;
+	width: 487px;
+}
+
+.col-right {
+	float: right;
+	width: 487px;
+}
+
+.meaning {
+	border-left: 4px solid #0b48b8;
+	background-color: #f2f6fd;
+	border-radius: 0 8px 8px 0;
+	padding: 20px 24px;
+	margin-bottom: 24px;
+}
+
+/* "What this means" is a dropdown that starts closed */
+.meaning summary h2 {
+	margin: 0;
+}
+
+.meaning p {
+	font-size: 15px;
+	line-height: 1.6;
+	margin: 12px 0 0 0;
+}
+
+/* numbered next steps */
+.steps {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.steps li {
+	position: relative;
+	padding: 0 0 18px 44px;
+	font-size: 15px;
+	line-height: 1.6;
+	color: #333333;
+}
+
+.step-number {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 28px;
+	height: 28px;
+	line-height: 28px;
+	text-align: center;
+	border-radius: 4px;
+	background-color: #0b48b8;
+	color: white;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.steps b {
+	display: block;
+	color: #111111;
+}
+
+.fine-print {
+	font-size: 13px;
+	line-height: 1.6;
+	color: #555555;
+}
+
+/* collapsible "about the data" boxes */
+.about {
+	border: 1px solid #e3e3e3;
+	border-radius: 8px;
+	padding: 16px 24px;
+	margin-bottom: 24px;
+	font-size: 14px;
+}
+
+.about summary {
+	font-weight: 600;
+	color: #0b48b8;
+	cursor: pointer;
+}
+
+.about p {
+	color: #555555;
+	margin: 12px 0 0 0;
+}
+
+/* ===== SCHOOL WEBSITES PAGE ===== */
+.school-links {
+	border-top: 1px solid #e3e3e3;
+	padding: 22px 0;
+}
+
+.school-links h3 {
+	font-size: 24px;
+	font-weight: 400;
+	color: #0b48b8;
+	margin: 0 0 12px 0;
+}
+
+/* back arrow above the title, same size as the Guide Me back arrow */
+.back-arrow {
+	display: inline-block;
+	font-size: 28px;
+	line-height: 28px;
+	margin-bottom: 16px;
+	text-decoration: none;
+}
+
+#sources-hero.school-hero {
+	padding-bottom: 60px;
+	margin-bottom: 40px;
+}
+
+#sources-hero.school-hero h1 {
+	margin-bottom: 0;
+}
+
+.school-links ul {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.school-links li {
+	font-size: 15px;
+	line-height: 1.9;
+}
+
+.school-links a {
+	color: #111111;
+}
+
+.school-links a:hover {
+	color: #0b48b8;
+}
+
+/* ===== SOURCES PAGE DROPDOWNS =====
+   <details open> starts open; clicking the <summary> title closes or opens it. */
+.source-group summary, .meaning summary {
+	list-style: none;   /* hide the browser's own triangle */
+	cursor: pointer;
+}
+
+.source-group summary::-webkit-details-marker, .meaning summary::-webkit-details-marker {
+	display: none;
+}
+
+/* the title fills the row, so the arrow can sit at its right end */
+.source-group summary h2, .source-group summary h3, .meaning summary h2 {
+	position: relative;
+}
+
+/* a downward triangle on the right; it turns to point right when the dropdown is closed */
+.source-group summary h2:after, .source-group summary h3:after, .meaning summary h2:after {
+	content: "\25BC";   /* the ▼ character */
+	position: absolute;
+	right: 0;
+	top: 50%;
+	margin-top: -11px;
+	font-size: 18px;
+	line-height: 22px;
+	color: #0b48b8;
+	transition: transform 0.2s;
+}
+
+.source-group:not([open]) summary h2:after, .source-group:not([open]) summary h3:after, .meaning:not([open]) summary h2:after {
+	transform: rotate(-90deg);
+}
+
+.group-title {
+	font-size: 24px;
+	font-weight: 600;
+	color: #0b48b8;
+	margin: 10px 0 30px 0;
+}
+
+/* ===== CHART FACTS: source, years, sample size, method under each chart ===== */
+.chart-facts {
+	border-top: 1px solid #e3e3e3;
+	margin-top: 24px;
+	padding-top: 18px;
+}
+
+.fact {
+	float: left;
+	width: 31%;
+	margin-right: 3.5%;
+}
+
+.fact-last {
+	margin-right: 0;
+}
+
+.fact p {
+	font-size: 14px;
+	line-height: 1.5;
+	color: #333333;
+	margin: 0;
+}
+
+.fact .fact-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: #0b48b8;
+	margin-bottom: 6px;
+}
+
+.fact a {
+	color: #0b48b8;
+}
+
+.method-steps {
+	font-size: 14px;
+	line-height: 1.6;
+	color: #555555;
+	margin: 12px 0 0 0;
+	padding-left: 20px;
+}
+
+/* ===== BACK TO TOP BUTTON ===== */
+#to-top {
+	display: none;
+	position: fixed;
+	right: 28px;
+	bottom: 28px;
+	z-index: 50;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background-color: #0b48b8;
+	color: white;
+	font-size: 22px;
+	line-height: 48px;
+	text-align: center;
+	text-decoration: none;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+#to-top:hover {
+	background-color: #083a96;
 }

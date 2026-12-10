@@ -26,7 +26,8 @@ $columns = [
     'testers' => ['sat_testers', 'sat_testers_n', 'sat_n', 'testers'],
     'p10' => ['psat10_total_mean', 'psat_10_total_mean', 'psat10_total', 'psat_10_total', 'psat10', 'p10'],
     'p11' => ['psat11_total_mean', 'psat_11_total_mean', 'psat11_total', 'psat_11_total', 'psat11', 'p11'],
-    'sat' => ['sat_total_mean', 'sat_total', 'sat_mean', 'sat']
+    'sat' => ['sat_total_mean', 'sat_total', 'sat_mean', 'sat'],
+    'swd' => ['students_with_disabilities', 'pct_students_with_disabilities']
 ];
 function key_name($key) { return trim(preg_replace('/[^a-z0-9]+/', '_', strtolower($key)), '_'); }
 function numeric_value($value) {
@@ -57,7 +58,7 @@ try {
         $item = [];
         foreach ($map as $name => $field) {
             $value = $field !== null ? $row[$field] : null;
-            $item[$name] = in_array($name, ['lowinc','testers','p10','p11','sat'], true) ? numeric_value($value) : ($value === null ? '' : trim((string)$value));
+            $item[$name] = in_array($name, ['lowinc','testers','p10','p11','sat','swd'], true) ? numeric_value($value) : ($value === null ? '' : trim((string)$value));
         }
         // Deterministic fallback for schools without a database ID.
         if ($item['id'] === '') $item['id'] = hash('sha256', $item['school'].'|'.$item['town']);
@@ -66,7 +67,7 @@ try {
     }
     $mysql->close();
     // Set to 'fraction' ONLY if the stored values are 0–1 rather than 0–100.
-    $lowIncomeUnit = 'percent';
+    $lowIncomeUnit = 'fraction'; // the database stores the low-income share as 0–1 (for example 0.307)
     if ($lowIncomeUnit === 'fraction') foreach ($schools as &$item) {
         if ($item['lowinc'] !== null) $item['lowinc'] *= 100;
     }
@@ -91,27 +92,23 @@ if (isset($_GET['data'])) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Which schools beat the odds?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=10">
   <style>
     /* 1. PAGE COLORS AND LAYOUT */
-    :root { --navy:#172b4d; --blue:#2463a6; --red:#bc5147; --line:#dbe5ef; }
+    :root { --navy:#111111; --blue:#0b48b8; --red:#bc5147; --line:#e3e3e3; }
     * { box-sizing:border-box; }
-    body { margin:0; background:#f4f7fb; color:var(--navy); font:16px/1.6 Arial,sans-serif; }
-    header { background:linear-gradient(115deg,#17345c,#286da9); color:white; padding:40px 24px; }
-    header div, main { max-width:1100px; margin:auto; }
-    header p { margin:0; color:#dceaf8; }
-    h1 { margin:6px 0 12px; font-size:clamp(28px,5vw,42px); line-height:1.2; }
-    h2 { font-size:21px; margin-top:0; }
-    main { padding:24px 16px 60px; }
-    section { background:white; border:1px solid var(--line); border-radius:14px; padding:24px; margin-bottom:24px; }
     p { margin:0 0 14px; }
     .muted { color:#62738a; font-size:14px; }
-    button, select { font:inherit; border:1px solid var(--line); border-radius:8px; padding:8px 12px; background:#edf4fb; color:var(--navy); }
+    button, select { font:inherit; border:1px solid var(--line); border-radius:4px; padding:8px 12px; background:#f2f6fd; color:var(--blue); }
     button { cursor:pointer; }
     button:disabled, select:disabled { opacity:.5; cursor:wait; }
     button:focus-visible, select:focus-visible, summary:focus-visible { outline:3px solid #87b9e8; outline-offset:3px; }
     .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:20px 0; }
-    #status { padding:12px; border-radius:8px; background:#edf4fb; }
-    #formula { font-size:14px; }
+    #chartIntro { font-size:14px; line-height:1.6; color:#999999; }
+    .trend { min-height:0; height:175px; }
+    .about.wide { margin-top:24px; }
+    #status { padding:12px; border-radius:4px; background:#f2f6fd; font-size:14px; }
     /* 2. CHART: each school has a name and a track with a center line. */
     .chart-row { display:grid; grid-template-columns:45% 1fr; gap:20px; align-items:center; border-top:1px solid var(--line); padding:14px 0; }
     .school-name { display:block; border:0; padding:0; background:none; color:var(--blue); font-weight:bold; text-align:left; }
@@ -122,23 +119,53 @@ if (isset($_GET['data'])) {
     .bar { position:absolute; top:12px; height:8px; border-radius:4px; }
     .value { position:absolute; top:-1px; font-size:13px; font-weight:bold; white-space:nowrap; }
     .scale { display:flex; justify-content:space-between; font-size:12px; color:#62738a; }
-    #research { border-left:4px solid var(--blue); }
+    #research { border-left:4px solid var(--blue); border-radius:0 8px 8px 0; }
     #research li { margin-bottom:10px; }
     a { color:var(--blue); }
     [hidden] { display:none!important; }
     @media(max-width:650px) { section { padding:16px; } .chart-row { grid-template-columns:1fr; gap:8px; } }
+
+    .need-table { width:100%; border-collapse:collapse; text-align:left; margin-top:12px; }
+    .need-table th,.need-table td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
   </style>
 </head>
 <body>
-  <header><div>
-    <p>TRAJECTORY / SCHOOL GROWTH</p>
-    <h1>Which schools beat the odds?</h1>
-    <p>Compare PSAT-to-SAT growth with an income-based prediction.</p>
-  </div></header>
-  <main>
-    <section>
-      <h2>Who grew more than predicted?</h2>
-      <p>Each bar shows a school’s actual point gain minus its predicted gain. Right means above prediction. Left means below prediction. Click a school for research notes.</p>
+
+  <!-- NAVIGATION BAR -->
+  <div id="nav">
+    <div class="container">
+      <a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+      <div id="nav-links">
+        <a href="data.php" class="active">Data</a>
+        <a href="findings.php">Findings</a>
+        <a href="simulator.php">Simulator</a>
+        <a href="resources.php">Sources</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <!-- PAGE TITLE -->
+  <div id="page-hero">
+    <div class="container">
+      <a href="guide-me.php" class="button-white" id="guide-button">Guide Me</a>
+      <a href="data.php" class="back-link">&larr; Back to Data</a>
+      <h1>Who Grew More Than Predicted?</h1>
+      <p>Compare PSAT-to-SAT growth with an income-based prediction.</p>
+    </div>
+  </div>
+
+  <main class="container data-main">
+
+    <!-- WHAT THIS MEANS -->
+      <details class="meaning">
+        <summary><h2 id="meaningTitle">What this means</h2></summary>
+      <p>The bars distinguish schools whose average PSAT-to-SAT gains are higher or lower than the income-only model predicts. The largest positive bars identify schools worth investigating, not necessarily the schools with the highest SAT scores. The view shows up to ten schools at each end, rather than every school.</p>
+      <p>Administrators can use these differences to identify peer schools and questions about curriculum access or academic support. The chart does not show that a program caused a gain: starting scores, attendance, admissions, student mobility and outside tutoring may also matter. For students, school averages do not predict individual outcomes.</p>
+      </details>
+
+    <!-- THE CHART -->
+    <section class="panel">
+      <p id="chartIntro">Each bar shows a school’s actual point gain minus its predicted gain. Right means above prediction. Left means below prediction. Click a school for research notes.</p>
       <p id="status" role="status" aria-live="polite">Loading school scores…</p>
       <div class="controls">
         <label for="view">Show:</label>
@@ -149,21 +176,176 @@ if (isset($_GET['data'])) {
         </select>
         <button id="reload" type="button">Reload live data</button>
       </div>
-      <p id="formula"></p>
       <div id="chart"></div>
-      <p id="method" class="muted"></p>
-      <details>
-        <summary>Research collected for the ten largest raw-gain schools</summary>
-        <p class="muted">This shortlist differs from the income-adjusted ranking.</p>
-        <div id="researchLinks" class="controls"></div>
-      </details>
+      <!-- CHART FACTS: source, years, sample size and method, right under the chart -->
+      <div class="chart-facts">
+        <div class="fact"><p class="fact-label">Sources</p><p><a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202018.pdf" target="_blank">2018</a>, <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202019.pdf" target="_blank">2019</a> and <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202020.pdf" target="_blank">2020</a> SAT/PSAT school reports<br><a href="https://public-edsight.ct.gov/overview/profile-and-performance-reports" target="_blank">EdSight school reports</a> (low-income %)</p></div>
+        <div class="fact"><p class="fact-label">Sample size</p><p><span id="factCount">&ndash;</span> schools with PSAT 10, SAT and low-income data. The chart shows the 10 highest and 10 lowest.</p></div>
+        <div class="fact fact-last"><p class="fact-label">How it&rsquo;s calculated</p><p>Each bar is a school&rsquo;s actual gain (PSAT 10 to SAT) minus the gain predicted from its % of low-income students.</p></div>
+        <div class="clear"></div>
+      </div>
     </section>
-    <section id="research" hidden tabindex="-1" aria-labelledby="researchTitle">
+
+    <section id="research" class="panel" hidden tabindex="-1" aria-labelledby="researchTitle">
       <button id="closeResearch" type="button">Close research</button>
       <h2 id="researchTitle" style="margin-top:16px"></h2>
       <div id="researchText"></div>
     </section>
+
+    <!-- SUMMARY TABLE: read from the growth_by_need_level view -->
+<?php
+	include("summary-view.php");
+	$needrows = getsummary("growth_by_need_level");
+?>
+    <div class="panel" id="summary">
+      <h2>By the numbers: growth by need level</h2>
+<?php
+	if(count($needrows) == 0) {
+?>
+      <p class="summary-takeaway">This summary table will appear here once <b>trajectory_views.sql</b> has been run in phpMyAdmin.</p>
+<?php
+	} else {
+?>
+      <p class="summary-takeaway">Before any prediction, lower-need schools grew <b><?= withsign($needrows[0]["AvgGrowth10"]) ?></b> points on average and high-need schools grew <b><?= withsign($needrows[2]["AvgGrowth10"]) ?></b>. That gap is why the chart above predicts each school's gain from its share of low-income students.</p>
+      <table class="summary-grid">
+        <tr>
+          <th class="summary-left">Need level</th>
+          <th>Schools</th>
+          <th>Avg % low-income</th>
+          <th>Avg PSAT 10</th>
+          <th>Avg SAT</th>
+          <th class="summary-left">Avg growth PSAT 10 &rarr; SAT</th>
+          <th>Schools that grew</th>
+        </tr>
+<?php
+		foreach($needrows as $currentrow) { // OPEN/active php loop
+?>
+        <tr>
+          <td class="summary-left summary-group"><?= $currentrow["NeedLevel"] ?></td>
+          <td><?= $currentrow["Schools"] ?></td>
+          <td><?= $currentrow["AvgLowIncomePct"] === null ? "&ndash;" : intval($currentrow["AvgLowIncomePct"]) . "%" ?></td>
+          <td><?= intval($currentrow["AvgPSAT10"]) ?></td>
+          <td><?= intval($currentrow["AvgSAT"]) ?></td>
+          <td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["AvgGrowth10"])) ?>px"></span><?= withsign($currentrow["AvgGrowth10"]) ?></td>
+          <td><?= intval($currentrow["PctSchoolsGrew"]) ?>%</td>
+        </tr>
+<?php
+		} // end php loop
+?>
+      </table>
+      <p class="summary-note">Need level is based on a school's share of low-income students (see the cutoffs below). Almost every school at every need level still grew. Growth averages only use schools that have both scores.</p>
+<?php
+	} // end of rows check
+?>
+    </div>
+
+    <!-- SUMMARY TABLE 2: read from the growth_by_class view (JOINs the schools table to the all-years scores table) -->
+<?php
+	$classrows = getsummary("growth_by_class");
+	$classschools = 0;
+	foreach($classrows as $currentrow) { $classschools += $currentrow["Schools"]; }
+?>
+    <div class="panel" id="summaryClasses">
+      <h2>By the numbers: does the pattern hold for another class?</h2>
+<?php
+	if(count($classrows) == 0) {
+?>
+      <p class="summary-takeaway">This summary table will appear here once <b>ct_sat_psat_all_years.sql</b> and <b>trajectory_views.sql</b> have been run in phpMyAdmin.</p>
+<?php
+	} else {
+?>
+      <p class="summary-takeaway">Yes: high-need schools grew less in both classes. From PSAT 11 to SAT, lower-need schools grew <b><?= withsign($classrows[0]["Growth2019"]) ?></b> points and high-need schools <b><?= withsign($classrows[2]["Growth2019"]) ?></b> in the Class of 2019. In the Class of 2020 it was <b><?= withsign($classrows[0]["Growth2020"]) ?></b> and <b><?= withsign($classrows[2]["Growth2020"]) ?></b>.</p>
+      <table class="summary-grid">
+        <tr>
+          <th class="summary-left">Need level</th>
+          <th>Schools</th>
+          <th>2019 avg PSAT&nbsp;11</th>
+          <th>2019 avg SAT</th>
+          <th class="summary-left">Class of 2019 growth</th>
+          <th>2020 avg PSAT&nbsp;11</th>
+          <th>2020 avg SAT</th>
+          <th class="summary-left">Class of 2020 growth</th>
+        </tr>
+<?php
+		foreach($classrows as $currentrow) { // OPEN/active php loop
+?>
+        <tr>
+          <td class="summary-left summary-group"><?= $currentrow["NeedLevel"] ?></td>
+          <td><?= $currentrow["Schools"] ?></td>
+          <td><?= intval($currentrow["PSAT2019"]) ?></td>
+          <td><?= intval($currentrow["SAT2019"]) ?></td>
+          <td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["Growth2019"])) ?>px"></span><?= withsign($currentrow["Growth2019"]) ?></td>
+          <td><?= intval($currentrow["PSAT2020"]) ?></td>
+          <td><?= intval($currentrow["SAT2020"]) ?></td>
+          <td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["Growth2020"])) ?>px"></span><?= withsign($currentrow["Growth2020"]) ?></td>
+        </tr>
+<?php
+		} // end php loop
+?>
+      </table>
+      <p class="summary-note">Uses the <?= $classschools ?> schools with a PSAT 11 and SAT average for both classes. This table starts at PSAT 11 because the reports have no PSAT 10 scores for the Class of 2019. "No data" is only a few schools, so it can swing a lot.</p>
+<?php
+	} // end of rows check
+?>
+    </div>
+
+    <!-- KEY TRENDS (filled in from the live data by showTrends) -->
+    <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
+    <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
+    <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
+    <div class="clear"></div>
+
+    <!-- NEXT STEPS -->
+    <div>
+      <h2 id="adminTitle">What school administrators can do next</h2>
+      <ol class="steps">
+        <li><span class="step-number">1</span><b>Choose a fair comparison.</b> Shortlist two or three higher-growth schools with similar low-income shares, school types and starting PSAT scores. Verify cohort years and test participation before contacting them.</li>
+        <li><span class="step-number">2</span><b>Turn the research into specific questions.</b> Marine Science Magnet’s collected research describes a teacher-staffed Math Lounge in 2023: ask about its schedule, staffing and student participation. Greenwich’s 2019 AVID and advanced-course pathways suggest auditing course entry rules and access. Tolland’s 2018–2019 teacher-help and peer-tutoring descriptions suggest reviewing tutoring attendance and referral procedures.</li>
+        <li><span class="step-number">3</span><b>Check timing and feasibility.</b> Ask when each practice started, who used it and what it cost. Some research postdates the tested cohort; it cannot explain earlier gains. The research shortlist uses raw gains, so it differs from this income-adjusted ranking.</li>
+        <li><span class="step-number">4</span><b>Pilot one change and review the evidence.</b> If your audit finds a support-access gap, test a scheduled help block or targeted tutoring referral for one term. Track access, attendance, cost and common assessment results by student group; use a similar comparison group before deciding to expand.</li>
+      </ol>
+    </div>
+
+
+
+      <details class="about wide">
+        <summary>How we calculated this, step by step</summary>
+        <ol class="method-steps">
+          <li>For each school, gain = average SAT score &minus; average PSAT 10 score.</li>
+          <li>Difference = actual gain &minus; predicted gain. Positive means the school grew more than predicted.</li>
+          <li>Schools missing a PSAT 10 score, SAT score or low-income % are left out.</li>
+        </ol>
+      </details>
+
+      <!-- Financial-need cutoffs confirmed by the project team. -->
+      <details class="about wide">
+        <summary>What financial need means here</summary>
+        <p>These are <strong>school-level categories</strong> based on the percentage of students recorded as low-income in the dataset’s <em>% low-income (free/reduced meals)</em> field.</p>
+        <table class="need-table">
+          <tr><th>Financial-need category</th><th>Share of students classified as low-income</th></tr>
+          <tr><td>Lower need</td><td>Under 30%</td></tr>
+          <tr><td>Moderate need</td><td>30% to under 60%</td></tr>
+          <tr><td>High need</td><td>60% or more</td></tr>
+          <tr><td>No need data</td><td>Low-income information or a need classification is unavailable</td></tr>
+        </table>
+      </details>
+
+      <details class="about wide">
+        <summary>School averages, not individual results</summary>
+        <p>All PSAT 10 and SAT scores shown are school means. Gains and “beyond predicted” points are calculated from those means; they do not track an individual student’s progress or classroom grades.</p>
+      </details>
+    <div class="clear"></div>
+
   </main>
+
+  <!-- BOTTOM BANNER -->
+  <div id="banner">
+    <div class="container">
+      <h2>Learn more about what the data actually means</h2>
+      <a href="findings.php" class="button-white">Read the findings</a>
+      <div class="clear"></div>
+    </div>
+  </div>
   <script>
     /* 3. THE DATA: filled after the PHP/JSON request finishes. */
     // PHP turns the current database results into a JavaScript array.
@@ -212,14 +394,8 @@ if (isset($_GET['data'])) {
       }
       // Preserve the earlier chart's display cutoff; those schools still affect the line.
       rankedSchools = eligible.filter(school => school.difference > -150);
+      document.getElementById('factCount').textContent = eligible.length;
       rankedSchools.sort((a,b) => b.difference - a.difference || a.school.localeCompare(b.school));
-      const omitted = eligible.length - rankedSchools.length;
-      document.getElementById('formula').textContent = 'Predicted gain = ' + intercept.toFixed(1) +
-        (slope < 0 ? ' − ' : ' + ') + Math.abs(slope * 10).toFixed(1) + ' points per 10 percentage points low-income.';
-      document.getElementById('method').textContent = 'Model: ' + eligible.length +
-        ' named schools with scores, income data and at least 30 SAT testers. Each school has equal weight. ' +
-        omitted + ' schools with differences of −150 or lower are omitted from the display, but remain in the model. ' +
-        'School averages do not measure each student’s growth. Income and score records may come from different years.';
     }
 
     /* 5. DRAW THE CHART using the live records. */
@@ -251,7 +427,7 @@ if (isset($_GET['data'])) {
         const button = row.querySelector('button');
         button.textContent = school.school;
         button.onclick = function() { showResearch(school, button); };
-        row.querySelector('.school-info').textContent = school.town + ' · ' + school.lowinc +
+        row.querySelector('.school-info').textContent = school.town + ' · ' + (Math.round(school.lowinc * 10) / 10) +
           '% low-income · Actual gain ' + signed(school.gain) + ' · Predicted ' + signed(school.expected);
         const width = Math.abs(school.difference) / limit * 50;
         const position = 50 + school.difference / limit * 50;
@@ -435,7 +611,7 @@ if (isset($_GET['data'])) {
       ],
       [
         "2026 PSAT Notice",
-        "https://jbhs.er9.org/index.php?articleID=91499486&pageID=smartSiteFeed&psqFeed=true"
+        "https://jbhs.er9.org/index.html?articleID=91499486&pageID=smartSiteFeed&psqFeed=true"
       ]
     ]
   },
@@ -627,25 +803,39 @@ if (isset($_GET['data'])) {
       panel.hidden = false; panel.scrollIntoView({behavior:'smooth'}); panel.focus();
     }
 
-    function drawResearchLinks() {
-      const links = document.getElementById('researchLinks');
-      links.replaceChildren();
-      for (let school of schools) {
-        if (!findResearch(school.school)) continue;
-        const button = document.createElement('button');
-        button.type = 'button'; button.textContent = school.school;
-        button.onclick = function() { showResearch(school, button); };
-        links.append(button);
-      }
-    }
 
     /* 7. START: draw only after PHP has supplied the database results. */
+    // KEY TRENDS: groups of schools (need level, students with disabilities, starting score), not single schools.
+    function setTrend(n, number, text) {
+      document.getElementById('trend' + n + 'Number').textContent = number;
+      document.getElementById('trend' + n + 'Text').textContent = text;
+    }
+    // percent of a group that grew more than predicted
+    function beatRate(group) {
+      return group.length ? Math.round(100 * group.filter(s => s.difference > 0).length / group.length) : 0;
+    }
+    function showTrends() {
+      const high = rankedSchools.filter(s => s.lowinc >= 60);
+      setTrend(1, high.filter(s => s.difference > 0).length + ' of ' + high.length,
+        'high-need schools (60%+ low-income) grew more than predicted.');
+      // the database stores students with disabilities as 0–1 (for example 0.157)
+      const swd = rankedSchools.filter(s => s.swd !== null && s.swd !== undefined);
+      const manySwd = swd.filter(s => s.swd >= 0.18);
+      if (manySwd.length) setTrend(2, beatRate(manySwd) + '%',
+        'of schools with many students with disabilities (18% or more) grew more than predicted.');
+      const byStart = [...rankedSchools].sort((a, b) => a.p10 - b.p10);
+      const quarter = Math.floor(byStart.length / 4);
+      const lowStart = byStart.slice(0, quarter);
+      setTrend(3, beatRate(lowStart) + '%',
+        'of the lowest-scoring schools (bottom 25% on PSAT 10) grew more than predicted.');
+    }
+
     function startChart() {
       try {
         if (dataError) throw new Error(dataError);
         calculatePredictions();
+        showTrends();
         drawChart();
-        drawResearchLinks();
         view.disabled = false;
         statusText.textContent = 'Loaded ' + schools.length + ' database records. Reload to check for updates.';
       } catch (error) {
@@ -661,5 +851,17 @@ if (isset($_GET['data'])) {
     reload.onclick = function() { window.location.reload(); };
     startChart();
   </script>
+
+	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
+	<a href="#" id="to-top" aria-label="Back to top">&uarr;</a>
+	<script>
+		window.addEventListener("scroll", function () {
+			document.getElementById("to-top").style.display = window.scrollY > 600 ? "block" : "none";
+		});
+		document.getElementById("to-top").addEventListener("click", function (e) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		});
+	</script>
 </body>
 </html>

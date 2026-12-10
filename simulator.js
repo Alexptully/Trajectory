@@ -103,6 +103,7 @@ $(document).ready(function(){
 	var picks = [];          // the answer index picked for each question
 	var current = 0;         // which question is on screen
 	var you = null;          // { erw, math, total } once the quiz is scored
+	var stage = "intro";     // which part is showing: "intro", "quiz" or "results"
 
 	// what the charts are showing right now
 	var metric = "total";
@@ -166,6 +167,7 @@ $(document).ready(function(){
 	$("#startbutton").on("click", function(){
 		picks = [];
 		current = 0;
+		stage = "quiz";
 		$("#intro").hide();
 		$("#results").hide();
 		$("#quiz").fadeIn();
@@ -204,6 +206,7 @@ $(document).ready(function(){
 		$("#backbutton").css("visibility", current == 0 ? "hidden" : "visible");
 		$("#nextbutton").prop("disabled", picks[current] === undefined);
 		$("#nextbutton").text(current == questions.length - 1 ? "See my score" : "Next");
+		saveProgress();
 	}
 
 	// pick an answer
@@ -212,6 +215,7 @@ $(document).ready(function(){
 		$(".choice").removeClass("picked");
 		$(this).addClass("picked");
 		$("#nextbutton").prop("disabled", false);
+		saveProgress();
 	});
 
 	// keyboard: A-D or 1-4 to pick, Enter for next
@@ -230,7 +234,7 @@ $(document).ready(function(){
 			showQuestion();
 		} else {
 			$("#progressfill").css("width", "100%");
-			finishQuiz();
+			finishQuiz(true);
 		}
 	});
 
@@ -270,7 +274,10 @@ $(document).ready(function(){
 		};
 	}
 
-	function finishQuiz() {
+	// newattempt is false when we are only re-showing saved results,
+	// so the same score is not saved to the database twice
+	function finishQuiz(newattempt) {
+		stage = "results";
 		var erw = scoreSection("erw");
 		var math = scoreSection("math");
 		you = { erw: erw.score, math: math.score, total: erw.score + math.score };
@@ -306,9 +313,9 @@ $(document).ready(function(){
 		);
 
 		drawTrack(stateavg);
-		saveAttempt();
+		if (newattempt) { saveAttempt(); }
 		drawExplore();
-		drawLessons(erw, math);
+		drawNextStep(erw, math);
 		drawReview();
 	}
 
@@ -360,67 +367,13 @@ $(document).ready(function(){
 
 
 	/* =========================================================
-		6. SAVE THIS ATTEMPT + COMPARE TO OTHER TESTERS
+		6. SAVE THIS ATTEMPT
 		On the live site this posts to simulator.php, which INSERTs into simulator_scores.
-		Without that table, attempts are kept in this browser only.
 	   ========================================================= */
 	function saveAttempt() {
 		if (cansave) {
-			$.post("simulator.php", { save: 1, erw: you.erw, math: you.math }, function(data){
-				try {
-					testertotals = JSON.parse(data);
-				} catch (err) {
-					testertotals.push(you.total);
-				}
-				drawTesters(true);
-			});
-		} else {
-			// fallback: remember attempts in this browser
-			var saved = [];
-			try { saved = JSON.parse(localStorage.getItem("trajectoryAttempts") || "[]"); } catch (err) { saved = []; }
-			saved.push(you.total);
-			try { localStorage.setItem("trajectoryAttempts", JSON.stringify(saved)); } catch (err) {}
-			testertotals = testertotals.concat(saved);
-			drawTesters(false);
+			$.post("simulator.php", { save: 1, erw: you.erw, math: you.math });
 		}
-	}
-
-	function drawTesters(shared) {
-		var n = testertotals.length;
-		var below = 0;
-		$.each(testertotals, function(i, t){ if (t < you.total) { below++; } });
-
-		var text;
-		if (n <= 1) {
-			text = "You're the first person on the board. Your score is saved, so the next tester will be compared to you.";
-		} else {
-			text = "You scored higher than <strong>" + Math.round(below / n * 100) + "%</strong> of " + n +
-				(shared ? " Trajectory testers." : " attempts saved in this browser.");
-		}
-		if (!shared) {
-			text += ' <span class="subtext">(Shared results turn on once the simulator_scores table is added to the Trajectory database.)</span>';
-		}
-		$("#testertext").html(text);
-
-		// histogram: 100-point bins from 400 to 1600
-		var bins = [];
-		for (var b = 400; b < 1600; b += 100) { bins.push(0); }
-		$.each(testertotals, function(i, t){
-			var index = Math.min(bins.length - 1, Math.floor((t - 400) / 100));
-			if (index >= 0) { bins[index]++; }
-		});
-		var most = Math.max.apply(null, bins) || 1;
-		var yourbin = Math.min(bins.length - 1, Math.floor((you.total - 400) / 100));
-
-		var bars = "";
-		var labels = "";
-		$.each(bins, function(i, count){
-			var cls = (i == yourbin) ? "you" : "";
-			bars += '<div class="' + cls + '" style="height:' + (count / most * 100) + '%" title="' + count + ' testers"></div>';
-			labels += "<span>" + (400 + i * 100) + "</span>";
-		});
-		$("#histo").html(bars);
-		$("#histolabels").html(labels);
 	}
 
 
@@ -502,6 +455,7 @@ $(document).ready(function(){
 		}
 		highlightSelected();
 		drawDetail();
+		saveProgress();
 	}
 
 	/* ---- ranking: one bar per school, lowest to highest, with your line ---- */
@@ -536,9 +490,9 @@ $(document).ready(function(){
 
 		if (mine != null) {
 			var yy = y(mine);
-			svg += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + yy + '" y2="' + yy + '" stroke="#0047AB" stroke-width="2" stroke-dasharray="6 4"></line>';
+			svg += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + yy + '" y2="' + yy + '" stroke="#0b48b8" stroke-width="2" stroke-dasharray="6 4"></line>';
 			var labely = (yy - 22 < 2) ? yy + 4 : yy - 22;   // flip under the line if it would fall off the top
-			svg += '<rect x="' + (left + 4) + '" y="' + labely + '" width="74" height="18" rx="4" fill="#0047AB"></rect>';
+			svg += '<rect x="' + (left + 4) + '" y="' + labely + '" width="74" height="18" rx="4" fill="#0b48b8"></rect>';
 			svg += '<text x="' + (left + 41) + '" y="' + (labely + 13) + '" fill="white" font-size="11" font-weight="600" text-anchor="middle">You ' + formatValue(mine) + "</text>";
 		}
 		svg += "</svg>";
@@ -547,8 +501,8 @@ $(document).ready(function(){
 		$("#charttitle").text(metricnames[metric] + " · " + sorted.length + " schools, lowest to highest");
 		$("#chartlegend").html(
 			'<span><svg width="10" height="10"><rect width="10" height="10" fill="#CBD2DE"/></svg> One school</span>' +
-			'<span><svg width="10" height="10"><rect width="10" height="10" fill="#0047AB"/></svg> Selected school</span>' +
-			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#0047AB" stroke-width="2" stroke-dasharray="4 3"/></svg> You</span>'
+			'<span><svg width="10" height="10"><rect width="10" height="10" fill="#0b48b8"/></svg> Selected school</span>' +
+			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#0b48b8" stroke-width="2" stroke-dasharray="4 3"/></svg> You</span>'
 		);
 
 		// insight under the chart
@@ -597,26 +551,26 @@ $(document).ready(function(){
 
 		if (mine != null) {
 			var yy = y(mine);
-			svg += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + yy + '" y2="' + yy + '" stroke="#0047AB" stroke-width="2" stroke-dasharray="6 4"></line>';
+			svg += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + yy + '" y2="' + yy + '" stroke="#0b48b8" stroke-width="2" stroke-dasharray="6 4"></line>';
 			var labely = (yy - 22 < 2) ? yy + 4 : yy - 22;
-			svg += '<rect x="' + (w - right - 78) + '" y="' + labely + '" width="74" height="18" rx="4" fill="#0047AB"></rect>';
+			svg += '<rect x="' + (w - right - 78) + '" y="' + labely + '" width="74" height="18" rx="4" fill="#0b48b8"></rect>';
 			svg += '<text x="' + (w - right - 41) + '" y="' + (labely + 13) + '" fill="white" font-size="11" font-weight="600" text-anchor="middle">You ' + formatValue(mine) + "</text>";
 		}
 
 		$.each(points, function(i, s){
 			var filled = (s.shorttype == "Traditional");
 			svg += '<circle class="dot" data-id="' + s.id + '" cx="' + x(s.lowincome).toFixed(1) + '" cy="' + y(s[metric]).toFixed(1) +
-				'" r="5" fill="' + (filled ? "#0047AB" : "#FFFFFF") + '" fill-opacity="' + (filled ? 0.55 : 1) + '" stroke="#0047AB" stroke-width="1.5"></circle>';
+				'" r="5" fill="' + (filled ? "#0b48b8" : "#FFFFFF") + '" fill-opacity="' + (filled ? 0.55 : 1) + '" stroke="#0b48b8" stroke-width="1.5"></circle>';
 		});
 		svg += "</svg>";
 		$("#chart").html(svg);
 
 		$("#charttitle").text(metricnames[metric] + " vs. share of low-income students · " + points.length + " schools");
 		$("#chartlegend").html(
-			'<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="#0047AB" fill-opacity="0.55" stroke="#0047AB"/></svg> Traditional public</span>' +
-			'<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="white" stroke="#0047AB" stroke-width="1.5"/></svg> Magnet, technical, charter and other</span>' +
+			'<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="#0b48b8" fill-opacity="0.55" stroke="#0b48b8"/></svg> Traditional public</span>' +
+			'<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="white" stroke="#0b48b8" stroke-width="1.5"/></svg> Magnet, technical, charter and other</span>' +
 			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#5F6368" stroke-dasharray="2 3"/></svg> Trend</span>' +
-			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#0047AB" stroke-width="2" stroke-dasharray="4 3"/></svg> You</span>'
+			'<span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="#0b48b8" stroke-width="2" stroke-dasharray="4 3"/></svg> You</span>'
 		);
 
 		// teach what the trend line means
@@ -646,7 +600,7 @@ $(document).ready(function(){
 
 	function drawClosest(list) {
 		var mine = yourValue();
-		var near = closestTo(list).slice(0, 8);
+		var near = closestTo(list).slice(0, 30);
 		near.sort(function(a, b){ return b[metric] - a[metric]; });
 
 		$("#closesthead").text(mine == null ? "Schools near the middle · " + metricnames[metric] : "Schools closest to you · " + metricnames[metric]);
@@ -664,6 +618,11 @@ $(document).ready(function(){
 		});
 		if (!placed) { html += youRow(mine); }
 		$("#closestlist").html(html);
+
+		// scroll the list so your row is in view
+		$("#closestlist").scrollTop(0);
+		var yourrow = $("#closestlist .you");
+		if (yourrow.length) { $("#closestlist").scrollTop(yourrow.position().top - 120); }
 	}
 
 	function youRow(value) {
@@ -676,6 +635,7 @@ $(document).ready(function(){
 		selectedid = $(this).attr("data-id");
 		highlightSelected();
 		drawDetail();
+		saveProgress();
 	});
 
 	$(document).on("mousemove", "#chart .bar, #chart .dot", function(e){
@@ -690,7 +650,7 @@ $(document).ready(function(){
 
 	function highlightSelected() {
 		$("#chart .bar").attr("fill", "#CBD2DE");
-		$('#chart .bar[data-id="' + selectedid + '"]').attr("fill", "#0047AB");
+		$('#chart .bar[data-id="' + selectedid + '"]').attr("fill", "#0b48b8");
 		$("#chart .dot").attr("r", 5).attr("stroke-width", 1.5);
 		$('#chart .dot[data-id="' + selectedid + '"]').attr("r", 8).attr("stroke-width", 3);
 		$(".schoolrow").removeClass("selected");
@@ -718,7 +678,7 @@ $(document).ready(function(){
 			'<span class="tag">' + (s.need || "Need: no data") + "</span>" +
 			(s.testers ? '<span class="tag">' + s.testers + " SAT takers</span>" : "") +
 			"</div></div>" +
-			'<button class="textlink" id="seetrends">See what high-growth schools do →</button></div>';
+			'<a href="findings.php" class="textlink">Explore what they do →</a></div>';
 
 		html += '<div class="stats">' +
 			statBox("SAT average", s.total, "") +
@@ -738,11 +698,29 @@ $(document).ready(function(){
 			"</div>";
 
 		// what the school offers (from the services columns)
-		html += '<div class="supports">' +
-			supportBox("SAT / PSAT prep", s.satprep) +
-			supportBox("AP courses", s.ap) +
-			supportBox("Tutoring & academic support", s.tutoring) +
-			"</div>";
+		// show the first three this school has data for, in this order, so the boxes are never blank
+		var supports = [
+			["SAT / PSAT prep", s.satprep],
+			["AP courses", s.ap],
+			["Tutoring & academic support", s.tutoring],
+			["Dual enrollment & early college", s.dual],
+			["Career & technical programs", s.cte],
+			["Counselors & support staff", s.counselors],
+			["IB", s.ib],
+			["Other supports", s.othersupports]
+		];
+		var shown = 0;
+		html += '<div class="supports">';
+		$.each(supports, function(i, item){
+			if (item[1] && shown < 3) {
+				html += supportBox(item[0], item[1]);
+				shown++;
+			}
+		});
+		if (shown == 0) {
+			html += '<div><div class="label">What this school offers</div><span class="subtext">No support details found in our research.</span></div>';
+		}
+		html += "</div>";
 
 		if (s.notes) {
 			html += '<p class="subtext" style="margin-top:16px">Note: ' + s.notes + "</p>";
@@ -761,83 +739,7 @@ $(document).ready(function(){
 	}
 
 	function supportBox(label, text) {
-		return '<div><div class="label">' + label + "</div>" + (text ? text : '<span class="subtext">Not listed</span>') + "</div>";
-	}
-
-	$(document).on("click", "#seetrends", function(){
-		$("html, body").animate({ scrollTop: $("#lessons").offset().top - 80 }, 400);
-	});
-
-
-	/* =========================================================
-		8. WHAT THE DATA TEACHES (worked out live from the schools list)
-	   ========================================================= */
-	function drawLessons(erw, math) {
-		var cards = [];
-
-		// a) does family income predict scores? and growth?
-		var fitScore = regression($.grep(schools, function(s){ return s.lowincome != null; }), "lowincome", "total");
-		var fitGrowth = regression($.grep(schools, function(s){ return s.lowincome != null && s.growth != null; }), "lowincome", "growth");
-		if (fitScore) {
-			cards.push({
-				big: "−" + Math.round(Math.abs(fitScore.m) * 0.1),
-				title: "Points per +10% low-income",
-				text: "Starting points aren't equal: SAT averages drop about " + Math.round(Math.abs(fitScore.m) * 0.1) +
-					" points for every extra 10% of low-income students."
-			});
-		}
-		if (fitGrowth && fitScore) {
-			cards.push({
-				big: "r = " + formatR(fitGrowth.r),
-				title: "Income vs. growth",
-				text: "Growth from PSAT to SAT is far less tied to income (r = " + formatR(fitGrowth.r) + " vs. " +
-					formatR(fitScore.r) + " for scores). Where you start doesn't decide how far you move."
-			});
-		}
-
-		// b) growth by need band
-		var bands = ["Lower need", "Moderate need", "High need"];
-		var bandtext = [];
-		$.each(bands, function(i, band){
-			var group = $.grep(schools, function(s){ return s.need == band && s.growth != null; });
-			if (group.length) { bandtext.push(band.replace(" need", "") + " " + formatGrowth(average(group, "growth"))); }
-		});
-		var allgrowth = $.grep(schools, function(s){ return s.growth != null; });
-		cards.push({
-			big: formatGrowth(average(allgrowth, "growth")),
-			title: "Average PSAT → SAT growth",
-			text: "The same students gain about this much between junior-year PSAT and SAT. By need level: " + bandtext.join(" · ") + "."
-		});
-
-		// c) does just listing SAT prep help?
-		var prep = $.grep(allgrowth, function(s){ return s.satprep; });
-		var noprep = $.grep(allgrowth, function(s){ return !s.satprep; });
-		if (prep.length && noprep.length) {
-			var diff = Math.round(average(prep, "growth") - average(noprep, "growth"));
-			cards.push({
-				big: (diff >= 0 ? "+" : "−") + Math.abs(diff),
-				title: "SAT prep listed vs. not",
-				text: prep.length + " schools list SAT prep; their growth differs by only " + Math.abs(diff) +
-					(Math.abs(diff) == 1 ? " point" : " points") + " from the rest. How prep is delivered matters more than whether it exists: the fastest growers build it into the school day."
-			});
-		}
-
-		// d) the ERW vs math gap statewide
-		var gap = Math.round(average(schools, "erw") - average(schools, "math"));
-		cards.push({
-			big: Math.abs(gap) + " pts",
-			title: (gap >= 0 ? "Reading & Writing leads Math" : "Math leads Reading & Writing"),
-			text: "Across Connecticut schools, the average Reading & Writing score is " + Math.round(average(schools, "erw")) +
-				" and Math is " + Math.round(average(schools, "math")) + ". Your gap: " + Math.abs(you.erw - you.math) + " points."
-		});
-
-		var html = "";
-		$.each(cards, function(i, c){
-			html += '<div class="card trend"><div class="big">' + c.big + "</div><h3>" + c.title + "</h3><p>" + c.text + "</p></div>";
-		});
-		$("#lessons").html(html);
-
-		drawNextStep(erw, math);
+		return '<div><div class="label">' + label + "</div>" + text + "</div>";
 	}
 
 	function drawNextStep(erw, math) {
@@ -897,7 +799,100 @@ $(document).ready(function(){
 
 
 	/* =========================================================
-		10. SMALL HELPERS
+		10. KEEP PROGRESS WHEN YOU LEAVE THE PAGE
+		localStorage is a small storage box in the browser that stays
+		after you leave the page. It only holds text, so JSON.stringify
+		turns our values into text and JSON.parse turns them back.
+		try/catch: some browsers block localStorage (private mode), and then
+		the simulator still works, it just can't remember.
+	   ========================================================= */
+	function saveProgress() {
+		var progress = {
+			stage: stage,
+			picks: picks,
+			current: current,
+			metric: metric,
+			view: view,
+			typefilter: typefilter,
+			countyfilter: countyfilter,
+			yourpsat: yourpsat,
+			selectedid: selectedid
+		};
+		try {
+			localStorage.setItem("simulatorProgress", JSON.stringify(progress));
+		} catch (error) {
+			console.log("Simulator progress could not be saved: " + error.message);
+		}
+	}
+
+	// the saved progress, or null if there is none or it can't be used
+	function readProgress() {
+		var saved = null;
+		try {
+			saved = JSON.parse(localStorage.getItem("simulatorProgress"));
+		} catch (error) {
+			return null;
+		}
+		if (!saved || !saved.picks || !questions[saved.current]) { return null; }
+
+		// results need an answer for every question
+		var answered = $.grep(saved.picks, function(p){ return p !== null; }).length;
+		if (saved.stage == "results" && answered < questions.length) { return null; }
+		return saved;
+	}
+
+	function loadProgress() {
+		var saved = readProgress();
+		if (!saved) { return; }
+
+		// unanswered questions come back as null, so turn them back into "no answer"
+		picks = [];
+		$.each(saved.picks, function(i, p){
+			if (p !== null) { picks[i] = p; }
+		});
+		current = saved.current;
+		metric = saved.metric;
+		view = saved.view;
+		typefilter = saved.typefilter;
+		countyfilter = saved.countyfilter;
+		yourpsat = saved.yourpsat;
+		selectedid = saved.selectedid;
+
+		// put the filters back the way they were
+		$("#metricpick button").removeClass("on");
+		$('#metricpick button[data-metric="' + metric + '"]').addClass("on");
+		$("#viewpick button").removeClass("on");
+		$('#viewpick button[data-view="' + view + '"]').addClass("on");
+		$("#typepick").val(typefilter);
+		$("#countypick").val(countyfilter);
+		$("#psatinput").val(yourpsat);
+
+		if (saved.stage == "quiz") {
+			stage = "quiz";
+			$("#intro").hide();
+			$("#quiz").show();
+			showQuestion();
+		} else if (saved.stage == "results") {
+			$("#intro").hide();
+			finishQuiz(false);
+		}
+	}
+
+	// Start over: forget the saved progress and reload the page fresh
+	$(".resetbutton").on("click", function(){
+		try {
+			localStorage.removeItem("simulatorProgress");
+		} catch (error) {
+			console.log("Nothing saved to clear: " + error.message);
+		}
+		window.location.reload();
+	});
+
+	loadProgress();
+
+
+	/* =========================================================
+		11. SMALL HELPERS
 	   ========================================================= */
 	// values for the metric on screen (growth gets a + or − sign)
 	function formatValue(v) {

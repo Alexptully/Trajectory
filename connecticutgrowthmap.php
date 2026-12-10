@@ -20,6 +20,8 @@ $columns = [
     'id' => ['id', 'school_id', 'college_board_ai_code', 'college_board_code'],
     'school' => ['school', 'school_name'],
     'town' => ['town', 'city'],
+    'county' => ['county'],
+    'setting' => ['setting_general', 'setting'],
     'type' => ['school_type_group', 'school_type', 'type', 'school_type_detail'],
     'need' => ['need_level_band', 'need_level', 'need_band', 'need'],
     'lowinc' => ['low_income_pct', 'pct_low_income', 'percent_low_income', 'low_income_percent', 'low_income', 'lowinc', 'low_income_free_reduced_meals'],
@@ -66,7 +68,7 @@ try {
     }
     $mysql->close();
     // Set to 'fraction' ONLY if the stored values are 0–1 rather than 0–100.
-    $lowIncomeUnit = 'percent';
+    $lowIncomeUnit = 'fraction'; // the database stores the low-income share as 0–1 (for example 0.307)
     if ($lowIncomeUnit === 'fraction') foreach ($schools as &$item) {
         if ($item['lowinc'] !== null) $item['lowinc'] *= 100;
     }
@@ -91,71 +93,86 @@ if (isset($_GET['data'])) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trajectory | Connecticut Growth Map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=10">
   <style>
-    :root { --navy:#172b4d; --blue:#2463a6; --line:#dbe5ef; --muted:#62738a; }
+    /* Map page: colors and fonts follow style.css (Inter, blue #0b48b8, gray lines #e3e3e3). */
+    :root { --navy:#111111; --blue:#0b48b8; --line:#e3e3e3; --muted:#555555; }
     * { box-sizing:border-box; }
-    body { margin:0; background:#f4f7fb; color:var(--navy); font:16px/1.6 Arial,sans-serif; }
-    header { background:linear-gradient(115deg,#17345c,#286da9); color:white; padding:40px 24px; }
-    header div,main { max-width:1240px; margin:auto; }
-    header p { margin:0; color:#dceaf8; }
-    h1 { margin:6px 0 12px; font-size:clamp(28px,5vw,42px); line-height:1.2; }
-    h2 { margin:0 0 12px; font-size:22px; }
     h3 { font-size:16px; margin:0 0 6px; }
-    main { padding:24px 18px 60px; }
-    section { background:white; border:1px solid var(--line); border-radius:14px; padding:24px; margin-bottom:22px; }
     p { margin:0 0 12px; }
     .small { color:var(--muted); font-size:13px; }
-    .muted { color:var(--muted); font-size:14px; }
-    button,input,select { font:inherit; color:var(--navy); padding:9px 12px; border:1px solid #bdcedf; border-radius:8px; background:white; }
-    button { cursor:pointer; background:#edf4fb; }
-    button:hover { background:#dceaf8; }
-    button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #83b9d9; outline-offset:3px; }
-    .controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0; }
+    button,input,select { font:inherit; color:var(--navy); padding:9px 12px; border:1px solid #e3e3e3; border-radius:4px; background:white; }
+    button { cursor:pointer; background:#f2f6fd; color:var(--blue); }
+    button:hover { background:#e8eefb; }
+    button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #9db5ea; outline-offset:3px; }
+    .controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0; font-size:14px; }
     .controls input { width:240px; max-width:100%; }
     .controls select { max-width:100%; flex:1; min-width:200px; }
     .layout { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr); gap:20px; align-items:start; }
-    .map-box { background:#edf4fb; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    .map-box { background:#f2f6fd; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
     #townMap { display:block; width:100%; height:auto; min-height:260px; }
     .town { stroke:white; stroke-width:1; vector-effect:non-scaling-stroke; cursor:pointer; transition:stroke .12s; }
-    .town:hover,.town:focus { stroke:#172b4d; stroke-width:2; outline:none; }
-    .town.selected { stroke:#101f37; stroke-width:3; }
-    .town:focus-visible { stroke:#101f37; stroke-width:4; }
+    .town:hover,.town:focus { stroke:#111111; stroke-width:2; outline:none; }
+    .town.selected { stroke:#111111; stroke-width:3; }
+    .town:focus-visible { stroke:#111111; stroke-width:4; }
     #hoverNote { margin:0; min-height:54px; padding:12px 14px; background:white; border-top:1px solid var(--line); font-size:13px; }
     .legend { display:flex; flex-wrap:wrap; gap:8px 16px; margin:16px 0; font-size:12px; }
     .legend span { display:inline-flex; align-items:center; gap:5px; }
-    .swatch { width:20px; height:14px; display:inline-block; border:1px solid #bdc7d1; }
+    .swatch { width:20px; height:14px; display:inline-block; border:1px solid #d5d5d5; }
     .hatch { background:repeating-linear-gradient(45deg,#c4ccd6 0,#c4ccd6 2px,#f2f4f7 2px,#f2f4f7 6px); }
-    .selection { background:#f8fafc; border:1px solid var(--line); padding:18px; border-radius:12px; max-height:760px; overflow:auto; }
+    .selection { background:white; border:1px solid var(--line); padding:18px; border-radius:8px; max-height:620px; overflow:auto; }
+    .selection h2 { font-size:20px; }
     .school-card { padding:16px 0; border-top:1px solid var(--line); }
-    .badge { font-size:16px; font-weight:bold; margin-bottom:6px; }
-    #dataStatus { background:#edf4fb; border-radius:8px; padding:12px 14px; font-size:14px; }
+    .badge { font-size:16px; font-weight:600; margin-bottom:6px; }
+    #dataStatus { background:#f2f6fd; border-radius:4px; padding:12px 14px; font-size:14px; }
+    #mapIntro { font-size:14px; line-height:1.6; color:#999999; }
     #mapStatus { font-size:13px; color:var(--muted); }
-    #formula { font-size:14px; font-weight:bold; }
-    a { color:var(--blue); }
+    #mapStatus:empty { display:none; }
+    .trend { min-height:0; height:175px; }
+    .about.wide { margin-top:24px; }
+    .need-table { width:100%; border-collapse:collapse; text-align:left; margin-top:12px; }
+    .need-table th,.need-table td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .panel a, .about a { color:var(--blue); }
     [hidden] { display:none!important; }
-    @media(max-width:850px){ .layout { grid-template-columns:1fr; } .selection { max-height:none; } section { padding:16px; } }
   </style>
 </head>
 <body>
-  <header><div>
-    <p>TRAJECTORY / REGIONAL VIEW</p>
-    <h1>Where do schools beat the odds?</h1>
-    <p>Explore Connecticut towns by school growth beyond an income-based prediction.</p>
-  </div></header>
-  <main>
-    <section>
-      <h2>Connecticut growth map</h2>
-      <p>Blue towns show higher score growth than predicted, red towns show lower growth, and beige towns are close to the prediction. Predictions use the percentage of low-income students. Click a town to see its schools. Town colors average the eligible schools’ results, giving each school equal weight.</p>
-      <p class="small">These are changes in school averages, not individual students’ progress. Schools are mapped by their location. A town’s average can hide differences between its schools.</p>
-      <details>
-        <summary>Calculation details and sources</summary>
-      <p id="formula"></p>
-      <p id="method" class="small"></p>
-      <p class="small">The fitted model and the −150-point display cutoff match “Which schools beat the odds?” Only displayed eligible schools contribute to town colors. The selected town’s list retains its other schools and explains exclusions.</p>
-      <p class="small">Locations are school addresses, not student residence or school attendance boundaries. Regional and magnet schools may serve students from other towns. Village names are matched to their municipalities; the original source location is shown in the school list.</p>
-      <p class="small">School scores are queried from the Trajectory database on each page load. Boundary geography comes from <a href="https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTTowns/FeatureServer/0" target="_blank" rel="noopener noreferrer">CTDOT’s Connecticut towns layer</a>, with a <a href="https://cteco.uconn.edu/ctmaps/rest/services/Landcover/Towns_CT/MapServer/0" target="_blank" rel="noopener noreferrer">CT ECO fallback</a>.</p>
-      <p class="small">Place-name references: <a href="https://portal.ct.gov/dph/-/media/dph/dph-2025/local-health-admin/principal-communities-2025.pdf" target="_blank" rel="noopener noreferrer">CT DPH Principal Communities</a> and <a href="https://portal.ct.gov/SOTS/Register-Manual/Section-VII/Towns-Villages-and-Districts-with-No-Post-Office-of-Same-Name" target="_blank" rel="noopener noreferrer">Connecticut Register Manual</a>.</p>
+
+  <!-- NAVIGATION BAR -->
+  <div id="nav">
+    <div class="container">
+      <a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+      <div id="nav-links">
+        <a href="data.php" class="active">Data</a>
+        <a href="findings.php">Findings</a>
+        <a href="simulator.php">Simulator</a>
+        <a href="resources.php">Sources</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <!-- PAGE TITLE -->
+  <div id="page-hero">
+    <div class="container">
+      <a href="data.php" class="back-link">&larr; Back to Data</a>
+      <h1>Connecticut Growth Map</h1>
+      <p>Explore Connecticut towns by school growth beyond an income-based prediction.</p>
+    </div>
+  </div>
+
+  <div class="container data-main">
+
+    <!-- WHAT THIS MEANS -->
+      <details class="meaning">
+        <summary><h2>What this means</h2></summary>
+        <p>The map highlights where schools’ average score gains fall above or below the income-based prediction. Use it to find possible collaborators, then click a town to inspect its schools: one town color can hide very different school results, and some colors may reflect only one eligible school.</p>
+        <p>For administrators, the useful question is which schools offer a fair comparison with your own. Geography alone cannot explain a result. Schools are placed at their addresses, and regional or magnet schools may serve students from other towns. For students, a town’s color does not predict their individual progress or access to support.</p>
       </details>
+
+    <!-- THE MAP -->
+    <section class="panel">
+      <p id="mapIntro">Blue towns show higher score growth than predicted, red towns show lower growth, and beige towns are close to the prediction. Predictions use the percentage of low-income students. Click a town to see its schools. Town colors average the eligible schools’ results, giving each school equal weight.</p>
       <p id="dataStatus" role="status" aria-live="polite">Loading school data…</p>
       <div class="controls">
         <label for="search">Find a town or school</label>
@@ -163,7 +180,7 @@ if (isset($_GET['data'])) {
         <select id="townSelect" aria-label="Choose a Connecticut town"><option value="">Choose a town…</option></select>
         <button id="reload" type="button">Reload live scores</button>
       </div>
-      <p id="mapStatus" role="status">Loading Connecticut town boundaries…</p>
+      <p id="mapStatus" role="status"></p>
       <div class="layout">
         <div>
           <div class="map-box">
@@ -172,17 +189,17 @@ if (isset($_GET['data'])) {
               <desc id="mapDescription">Select a town with the mouse or keyboard. The town selector provides the same information without using the map.</desc>
               <defs><pattern id="insufficientPattern" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f2f4f7"/><rect width="2" height="6" fill="#bdc7d1"/></pattern></defs>
               <g id="townShapes"></g>
-              <text x="820" y="40" text-anchor="middle" fill="#62738a" font-size="14">N</text>
-              <path d="M820 70V48M815 54L820 48L825 54" fill="none" stroke="#62738a" stroke-width="2"/>
+              <text x="820" y="40" text-anchor="middle" fill="#555555" font-size="14">N</text>
+              <path d="M820 70V48M815 54L820 48L825 54" fill="none" stroke="#555555" stroke-width="2"/>
             </svg>
             <p id="hoverNote">Hover or focus on a town to see its result. Select it to open its school list.</p>
           </div>
           <div class="legend" aria-label="Town average difference in points">
-            <span><i class="swatch" style="background:#a43d35"></i>Below −40</span>
-            <span><i class="swatch" style="background:#df8d7f"></i>−40 to below −10</span>
+            <span><i class="swatch" style="background:#bc5147"></i>Below −40</span>
+            <span><i class="swatch" style="background:#e8a79f"></i>−40 to below −10</span>
             <span><i class="swatch" style="background:#f1e9d9"></i>−10 to +10</span>
-            <span><i class="swatch" style="background:#83b9d9"></i>Above +10 to +40</span>
-            <span><i class="swatch" style="background:#2463a6"></i>Above +40</span>
+            <span><i class="swatch" style="background:#9db5ea"></i>Above +10 to +40</span>
+            <span><i class="swatch" style="background:#0b48b8"></i>Above +40</span>
             <span><i class="swatch" style="background:#e5e7eb"></i>No listed schools</span>
             <span><i class="swatch hatch"></i>No eligible comparison</span>
           </div>
@@ -194,8 +211,121 @@ if (isset($_GET['data'])) {
           <div id="schoolList"></div>
         </aside>
       </div>
+      <!-- CHART FACTS: source, years, sample size and method, right under the chart -->
+      <div class="chart-facts">
+        <div class="fact"><p class="fact-label">Sources</p><p><a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202018.pdf" target="_blank">2018</a>, <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202019.pdf" target="_blank">2019</a> and <a href="https://edsight.ct.gov/relatedreports/ADA-Archive/SAT,%20AP,%20PSAT%20Score%20Summary%20by%20High%20School%20Class%20of%202020.pdf" target="_blank">2020</a> SAT/PSAT school reports<br><a href="https://public-edsight.ct.gov/overview/profile-and-performance-reports" target="_blank">EdSight school reports</a> (low-income %)</p></div>
+        <div class="fact"><p class="fact-label">Sample size</p><p><span id="factCount">&ndash;</span> schools with PSAT 10, SAT and low-income data, placed in their towns.</p></div>
+        <div class="fact fact-last"><p class="fact-label">How it&rsquo;s calculated</p><p>Same prediction as Who Grew More. A town&rsquo;s color is the average difference (actual &minus; predicted gain) of its schools.</p></div>
+        <div class="clear"></div>
+      </div>
     </section>
-  </main>
+
+    <!-- SUMMARY TABLE: read from the growth_by_county view -->
+<?php
+	include("summary-view.php");
+	$countyrows = getsummary("growth_by_county");
+?>
+    <div class="panel" id="summary">
+      <h2>By the numbers: growth by county</h2>
+<?php
+	if(count($countyrows) == 0) {
+?>
+      <p class="summary-takeaway">This summary table will appear here once <b>trajectory_views.sql</b> has been run in phpMyAdmin.</p>
+<?php
+	} else {
+		$lastcounty = $countyrows[count($countyrows) - 1];
+?>
+      <p class="summary-takeaway"><b><?= $countyrows[0]["County"] ?></b> County is at the top (<b><?= withsign($countyrows[0]["AvgGrowth10"]) ?></b>) and <b><?= $lastcounty["County"] ?></b> County is at the bottom (<b><?= withsign($lastcounty["AvgGrowth10"]) ?></b>). Unlike the map, this table shows raw growth (SAT minus PSAT 10), not growth beyond prediction.</p>
+      <table class="summary-grid">
+        <tr>
+          <th class="summary-left">County</th>
+          <th>Schools</th>
+          <th>SAT testers</th>
+          <th>Avg SAT</th>
+          <th class="summary-left">Avg growth PSAT 10 &rarr; SAT</th>
+          <th>Avg growth PSAT 11 &rarr; SAT</th>
+          <th class="summary-left">Top-growth school</th>
+        </tr>
+<?php
+		$rownumber = 0;
+		foreach($countyrows as $currentrow) { // OPEN/active php loop
+?>
+        <tr<?php if($rownumber == 0) { echo ' class="summary-top"'; } ?>>
+          <td class="summary-left summary-group"><?= $currentrow["County"] ?></td>
+          <td><?= $currentrow["Schools"] ?></td>
+          <td><?= number_format($currentrow["SATTesters"]) ?></td>
+          <td><?= intval($currentrow["AvgSAT"]) ?></td>
+          <td class="summary-growth"><span class="summary-bar" style="width: <?= max(0, intval($currentrow["AvgGrowth10"])) ?>px"></span><?= withsign($currentrow["AvgGrowth10"]) ?></td>
+          <td><?= withsign($currentrow["AvgGrowth11"]) ?></td>
+          <td class="summary-left"><?= $currentrow["TopGrowthSchool"] ?></td>
+        </tr>
+<?php
+			$rownumber++;
+		} // end php loop
+?>
+      </table>
+<?php
+	} // end of rows check
+?>
+    </div>
+
+    <!-- KEY TRENDS (filled in from the live data by the script below) -->
+    <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
+    <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
+    <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
+    <div class="clear"></div>
+
+    <!-- NEXT STEPS -->
+    <div>
+      <h2>What school administrators can do next</h2>
+      <ol class="steps">
+        <li><span class="step-number">1</span><b>Investigate the school-level difference.</b> Where schools in the same town differ, ask about course placement, Algebra II access, scheduled academic help and who actually participates. Confirm cohort years and participation rates before interpreting the gap.</li>
+        <li><span class="step-number">2</span><b>Arrange a focused peer conversation.</b> Ask a higher-growth school for its course sequence, support timetable, staffing, attendance records, costs and implementation dates. Check whether its practices existed before the tested cohort’s results.</li>
+        <li><span class="step-number">3</span><b>Test one locally relevant change.</b> If your audit finds students cannot attend optional tutoring, pilot a scheduled support block for one term. Track participation, staff time, cost and common assessment results by student group; compare with a similar group before expanding.</li>
+      </ol>
+      <p class="fine-print">These are investigation and pilot steps, not interventions proven by the map. The goal for students is fairer access to useful instruction and support.</p>
+    </div>
+
+
+      <details class="about wide">
+        <summary>How we calculated this, step by step</summary>
+        <ol class="method-steps">
+          <li>For each school, gain = average SAT score &minus; average PSAT 10 score.</li>
+          <li>Difference = actual gain &minus; predicted gain. Positive means the school grew more than predicted.</li>
+          <li>A town&rsquo;s color averages its schools&rsquo; differences, counting each school once.</li>
+          <li>Schools missing a PSAT 10 score, SAT score or low-income % are left out.</li>
+        </ol>
+      </details>
+
+      <!-- Financial-need cutoffs confirmed by the project team. -->
+      <details class="about wide">
+        <summary>What financial need means here</summary>
+        <p>These are <strong>school-level categories</strong> based on the percentage of students recorded as low-income in the dataset’s <em>% low-income (free/reduced meals)</em> field.</p>
+        <table class="need-table">
+          <tr><th>Financial-need category</th><th>Share of students classified as low-income</th></tr>
+          <tr><td>Lower need</td><td>Under 30%</td></tr>
+          <tr><td>Moderate need</td><td>30% to under 60%</td></tr>
+          <tr><td>High need</td><td>60% or more</td></tr>
+          <tr><td>No need data</td><td>Low-income information or a need classification is unavailable</td></tr>
+        </table>
+      </details>
+      <details class="about wide">
+        <summary>School averages, not individual results</summary>
+        <p>All PSAT 10 and SAT scores shown are school means. Gains and “beyond predicted” points are calculated from those means; they do not track an individual student’s progress or classroom grades.</p>
+        <p>These are changes in school averages, not individual students’ progress. Schools are mapped by their location. A town’s average can hide differences between its schools.</p>
+      </details>
+    <div class="clear"></div>
+
+  </div>
+
+  <!-- BOTTOM BANNER -->
+  <div id="banner">
+    <div class="container">
+      <h2>Learn more about what the data actually means</h2>
+      <a href="findings.php" class="button-white">Read the findings</a>
+      <div class="clear"></div>
+    </div>
+  </div>
   <script>
 /* LIVE SCHOOL DATA is supplied by the PHP query above the HTML. */
 const schools = <?php echo json_encode($schools, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
@@ -254,14 +384,8 @@ function calculatePredictions() {
       }
       // Preserve the earlier chart's display cutoff; those schools still affect the line.
       rankedSchools = eligible.filter(school => school.difference > -150);
+      document.getElementById('factCount').textContent = eligible.length;
       rankedSchools.sort((a,b) => b.difference - a.difference || a.school.localeCompare(b.school));
-      const omitted = eligible.length - rankedSchools.length;
-      document.getElementById('formula').textContent = 'Predicted gain = ' + intercept.toFixed(1) +
-        (slope < 0 ? ' − ' : ' + ') + Math.abs(slope * 10).toFixed(1) + ' points per 10 percentage points low-income.';
-      document.getElementById('method').textContent = 'Model: ' + eligible.length +
-        ' named schools with scores, income data and at least 30 SAT testers. Each school has equal weight. ' +
-        omitted + ' schools with differences of −150 or lower are omitted from the display, but remain in the model. ' +
-        'School averages do not measure each student’s growth. Income and score records may come from different years.';
     }
 
 /* 2. GROUP THE LIVE SCHOOLS BY MUNICIPALITY. */
@@ -292,11 +416,11 @@ function buildTownGroups() {
 function townColor(town) {
   if (!town || town.schools.length === 0) return '#e5e7eb';
   if (town.average == null) return 'url(#insufficientPattern)';
-  if (town.average < -40) return '#a43d35';
-  if (town.average < -10) return '#df8d7f';
+  if (town.average < -40) return '#bc5147';
+  if (town.average < -10) return '#e8a79f';
   if (town.average <= 10) return '#f1e9d9';
-  if (town.average <= 40) return '#83b9d9';
-  return '#2463a6';
+  if (town.average <= 40) return '#9db5ea';
+  return '#0b48b8';
 }
 
 /* 4. LOAD REAL TOWN BOUNDARIES; these are geography, not score data. */
@@ -305,7 +429,6 @@ async function loadBoundaries() {
     'https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTTowns/FeatureServer/0/query?where=1%3D1&outFields=Town&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.0005&f=geojson',
     'https://cteco.uconn.edu/ctmaps/rest/services/Landcover/Towns_CT/MapServer/0/query?where=1%3D1&outFields=TOWN_NAME&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.0005&f=geojson'
   ];
-  document.getElementById('mapStatus').textContent = 'Loading Connecticut town boundaries…';
   for (let url of endpoints) {
     try {
       const response = await fetch(url, {signal:AbortSignal.timeout(12000)});
@@ -322,7 +445,6 @@ async function loadBoundaries() {
       const mapped = new Set(boundaries.map(b=>townKey(b.name)));
       const unmatched = [...townGroups].filter(([key])=>!mapped.has(key));
       const missingRows = unmatched.reduce((sum,[,town])=>sum+town.schools.length,0);
-      document.getElementById('mapStatus').textContent = '169 town boundaries loaded. Select a town to see its schools.';
       document.getElementById('coverage').textContent = missingRows ? missingRows + ' records have locations not matched to boundaries; they remain available in the town selector.' : 'All school locations in this dataset were matched to town boundaries.';
       if (selectedTown) selectTown(selectedTown);
       return;
@@ -422,17 +544,55 @@ function drawSchool(school) {
   const heading=document.createElement('h3');heading.textContent=school.school||'(School name missing)';card.append(heading);
   const badge=document.createElement('p');badge.className='badge';
   badge.textContent=school.included?signed(school.difference)+' points beyond expected':'Not included in town color';
-  badge.style.color=school.included?(school.difference>=0?'#2463a6':'#a43d35'):'#62738a';card.append(badge);
+  badge.style.color=school.included?(school.difference>=0?'#0b48b8':'#bc5147'):'#555555';card.append(badge);
   const scores=document.createElement('p');scores.className='small';
   scores.textContent='PSAT 10: '+(school.p10??'—')+' · SAT: '+(school.sat??'—')+' · Actual gain: '+(school.gain==null?'—':signed(school.gain))+' · Predicted gain: '+signed(school.expected);
   card.append(scores);
   const context=document.createElement('p');context.className='small';
-  context.textContent=(school.type||'Type unavailable')+' · '+(school.lowinc??'—')+'% low-income · '+(school.testers??'—')+' SAT testers'+(school.town!==school.municipality?' · Source location: '+school.town:'');card.append(context);
+  context.textContent=(school.type||'Type unavailable')+' · '+(school.lowinc==null?'—':Math.round(school.lowinc*10)/10)+'% low-income · '+(school.testers??'—')+' SAT testers'+(school.town!==school.municipality?' · Source location: '+school.town:'');card.append(context);
   if(!school.included){const reason=document.createElement('p');reason.className='small';reason.textContent=school.reason;card.append(reason);}
   document.getElementById('schoolList').append(card);
 }
 
-/* 7. START WITH LIVE DATABASE RECORDS; FETCH THE TOWN GEOMETRY SEPARATELY. */
+/* 7. KEY TRENDS: groups of schools (setting and need level), not single schools. */
+function setTrend(n, number, text) {
+  document.getElementById('trend'+n+'Number').textContent = number;
+  document.getElementById('trend'+n+'Text').textContent = text;
+}
+// percent of a group of schools that grew more than predicted
+function beatRate(group) {
+  return group.length ? Math.round(100 * group.filter(s => s.difference > 0).length / group.length) : 0;
+}
+function showTrends() {
+  const all = rankedSchools;
+  const setting = s => String(s.setting || '').toLowerCase();
+  const need = s => String(s.need || '').toLowerCase();
+  const middle = all.filter(s => need(s).indexOf('moderate') > -1 && (setting(s).indexOf('small city') > -1 || setting(s).indexOf('rural') > -1));
+  if (middle.length) setTrend(1, beatRate(middle) + '%',
+    'of moderate-need schools in small cities and rural towns grew more than predicted, which is below the statewide rate of ' + beatRate(all) + '%.');
+  // county with the lowest and highest share of schools that grew more than predicted (counties with 8+ schools)
+  const counties = {};
+  for (let s of all) { if (s.county) (counties[s.county] = counties[s.county] || []).push(s); }
+  let low = null, high = null;
+  for (let name in counties) {
+    if (counties[name].length < 8) continue;
+    const r = beatRate(counties[name]);
+    if (low === null || r < low.rate) low = { name: name, rate: r, count: counties[name].length };
+    if (high === null || r > high.rate) high = { name: name, rate: r, count: counties[name].length };
+  }
+  if (high) setTrend(2, high.rate + '%',
+    'of ' + high.name + ' County’s ' + high.count + ' schools grew more than predicted, the highest of any county. ' + low.name + ' County was lowest at ' + low.rate + '%.');
+  let towns = 0, mixed = 0;
+  for (let town of townGroups.values()) {
+    if (town.included.length < 2) continue;
+    towns++;
+    if (town.included.some(s => s.difference > 0) && town.included.some(s => s.difference < 0)) mixed++;
+  }
+  if (towns) setTrend(3, mixed + ' of ' + towns,
+    'towns with more than one high school have one school above its prediction and another below. Compare schools, not towns.');
+}
+
+/* 8. START WITH LIVE DATABASE RECORDS; FETCH THE TOWN GEOMETRY SEPARATELY. */
 function startMap() {
   try {
     if(dataError)throw new Error(dataError);
@@ -440,6 +600,7 @@ function startMap() {
     statusText.textContent='Loaded '+schools.length+' database records.';
   }catch(error){statusText.textContent=error.message;console.error(error);}
   buildTownGroups();
+  showTrends();
   populateTownSelect();
   loadBoundaries();
 }
@@ -449,5 +610,17 @@ document.getElementById('reload').addEventListener('click',()=>window.location.r
 startMap();
 
   </script>
+
+	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
+	<a href="#" id="to-top" aria-label="Back to top">&uarr;</a>
+	<script>
+		window.addEventListener("scroll", function () {
+			document.getElementById("to-top").style.display = window.scrollY > 600 ? "block" : "none";
+		});
+		document.getElementById("to-top").addEventListener("click", function (e) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		});
+	</script>
 </body>
 </html>

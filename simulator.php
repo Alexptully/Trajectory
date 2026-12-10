@@ -1,13 +1,17 @@
 <?php
 /*
 	PART 1: REQUIRED. Place ONCE at top of file (before html)
-	Reuses the Trajectory project's shared database login + setup.
-	trajectory.php creates the $mysql connection (same as every other Trajectory page).
+	Same database login as the other Trajectory pages (beat-the-odds.php, connecticutgrowthmap.php).
 */
-include("trajectory.php");
+$host = 'webdev.iyaserver.com';
+$userid = 'aptully_guest';
+$userpw = "ThisIsThePassword";
+$db = 'aptully_Trajectory';
+$mysql = new mysqli($host, $userid, $userpw, $db);
+$mysql->set_charset('utf8mb4');
 
 // table names inside the Trajectory database (change here if yours are named differently)
-$schooltable = "CT_SAT_PSAT_High_Schools";  // one row per CT high school (imported from the csv)
+$schooltable = "ct_sat_psat_high_schools";  // one row per CT high school (same table the other pages use)
 $testertable = "simulator_scores";          // people who took this simulator (see simulator_scores.sql)
 
 // does the simulator_scores table exist yet? (page still works without it)
@@ -55,12 +59,12 @@ if(isset($_POST["save"])) {
 <title>Trajectory | Simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
 
     /* ---------- Trajectory design system (from the Figma "05 Design system" frame) ----------
-       Libre Franklin · 6px radius · 8px spacing grid
+       Inter (same font as the rest of the site) · 6px radius · 8px spacing grid
        Title 40/600 · Body 18/400-600 · Subtext 14/400 · Button 15/600 */
     :root {
         --ink: #111111;
@@ -68,7 +72,7 @@ if(isset($_POST["save"])) {
         --border: #D1D5DB;
         --surface: #F6F7F9;
         --paper: #FFFFFF;
-        --cobalt: #0047AB;
+        --cobalt: #0b48b8;   /* the site blue */
         --cobalt-tint: #E8EEF8;   /* selected list row */
         --bar: #CBD2DE;           /* unselected chart bars */
         --good: #1E7B4F;
@@ -82,7 +86,7 @@ if(isset($_POST["save"])) {
         margin: 0;
         background-color: var(--paper);
         color: var(--ink);
-        font-family: "Libre Franklin", Arial, Helvetica, sans-serif;
+        font-family: "Inter", Arial, sans-serif;
         font-size: 16px;
         line-height: 1.5;
     }
@@ -391,16 +395,32 @@ if(isset($_POST["save"])) {
     #explore {
         display: flex;
         gap: 16px;
-        align-items: flex-start;
     }
     #chartcard {
         flex: 1 1 auto;
         min-width: 0;
     }
+    /* The box stretches to the chart's height. The list fills it below the
+       43px header and scrolls instead of making the box taller. */
     #closest {
         flex: 0 0 300px;
         padding: 0;
         overflow: hidden;
+        position: relative;
+    }
+    #closestlist {
+        position: absolute;
+        top: 43px;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        overflow-y: auto;
+    }
+
+    /* top-right button, lined up with "Your predicted SAT" */
+    #findingsbutton {
+        float: right;
+        margin-top: 2px;
     }
     #closest .listhead {
         font-size: 12px;
@@ -535,28 +555,6 @@ if(isset($_POST["save"])) {
         color: var(--subtext);
     }
 
-    /* "Consistent Trends" cards */
-    .trends {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        gap: 16px;
-    }
-    .trend .big {
-        font-size: 32px;
-        font-weight: 600;
-        color: var(--cobalt);
-        line-height: 1.2;
-    }
-    .trend h3 {
-        font-size: 15px;
-        margin: 4px 0;
-    }
-    .trend p {
-        font-size: 13px;
-        color: var(--subtext);
-        margin: 0;
-    }
-
     /* question review */
     .review {
         border-bottom: 1px solid var(--border);
@@ -588,33 +586,6 @@ if(isset($_POST["save"])) {
     }
     .review .body p { margin: 4px 0; }
 
-    #testers .histo {
-        display: flex;
-        align-items: flex-end;
-        gap: 4px;
-        height: 140px;
-        margin-top: 16px;
-    }
-    #testers .histo div {
-        flex: 1;
-        background-color: var(--bar);
-        border-radius: 3px 3px 0 0;
-        min-height: 2px;
-    }
-    #testers .histo div.you {
-        background-color: var(--cobalt);
-    }
-    #testers .histolabels {
-        display: flex;
-        gap: 4px;
-        font-size: 11px;
-        color: var(--subtext);
-    }
-    #testers .histolabels span {
-        flex: 1;
-        text-align: center;
-    }
-
     /* space above the shared bottom banner */
     #banner {
         margin-top: 80px;
@@ -626,7 +597,7 @@ if(isset($_POST["save"])) {
 
     @media (max-width: 820px) {
         #explore { flex-direction: column; }
-        #closest { flex-basis: auto; width: 100%; }
+        #closest { flex-basis: auto; width: 100%; height: 400px; }
         h1 { font-size: 32px; }
     }
 </style>
@@ -637,12 +608,12 @@ if(isset($_POST["save"])) {
 <!-- NAVIGATION BAR (same as the rest of the Trajectory site) -->
 <div id="nav">
     <div class="container">
-        <a href="index.html" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
+        <a href="index.php" id="logo"><img src="images/logo.png" alt="Trajectory logo">Trajectory</a>
         <div id="nav-links">
-            <a href="data.html">Data</a>
-            <a href="findings.html">Findings</a>
-            <a href="simulator.html" class="active">Simulator</a>
-            <a href="resources.html">Sources</a>
+            <a href="data.php">Data</a>
+            <a href="findings.php">Findings</a>
+            <a href="simulator.php" class="active">Simulator</a>
+            <a href="resources.php">Sources</a>
         </div>
         <div class="clear"></div>
     </div>
@@ -652,7 +623,7 @@ if(isset($_POST["save"])) {
 
     <!-- ===================== INTRO ===================== -->
     <section id="intro">
-        <h1>SAT Simulator</h1>
+        <h1>Hello students!<br>Try out the SAT Simulator</h1>
         <p class="lede">
             Answer 10 SAT-style questions, get a predicted score, then see where it lands
             against every Connecticut high school we track, from PSAT to SAT.
@@ -693,6 +664,7 @@ if(isset($_POST["save"])) {
 
         <div id="quizbuttons">
             <button class="button secondary" id="backbutton">Back</button>
+            <button class="button secondary resetbutton">Start over</button>
             <button class="button" id="nextbutton" disabled>Next</button>
         </div>
     </section>
@@ -700,6 +672,7 @@ if(isset($_POST["save"])) {
 
     <!-- ===================== RESULTS ===================== -->
     <section id="results">
+        <a href="findings.php" class="button-blue" id="findingsbutton">Explore findings to grow</a>
         <h1>Your predicted SAT</h1>
         <p class="lede" id="resultlede"></p>
 
@@ -793,23 +766,6 @@ if(isset($_POST["save"])) {
         <div class="card" id="schooldetail"></div>
 
 
-        <!-- ---------- other people ---------- -->
-        <h2>You vs. other Trajectory testers</h2>
-        <div class="card" id="testers">
-            <div id="testertext" class="subtext"></div>
-            <div class="histo" id="histo"></div>
-            <div class="histolabels" id="histolabels"></div>
-        </div>
-
-
-        <!-- ---------- teaching ---------- -->
-        <h2>What the data teaches</h2>
-        <p class="lede">
-            We follow each class from its PSAT to its SAT. Here is what the numbers say about
-            raising a score, worked out live from the schools in the database.
-        </p>
-        <div class="trends" id="lessons"></div>
-
         <h2>Your next step</h2>
         <div class="card" id="nextstep"></div>
 
@@ -818,6 +774,7 @@ if(isset($_POST["save"])) {
 
         <p style="margin-top:32px">
             <button class="button" id="retakebutton">Take it again</button>
+            <button class="button secondary resetbutton">Start over</button>
         </p>
     </section>
 
@@ -826,8 +783,8 @@ if(isset($_POST["save"])) {
 <!-- BOTTOM BANNER -->
 <div id="banner">
     <div class="container">
-        <h2>See how your school's classes have grown.</h2>
-        <a href="data.html" class="button-white">Explore the Data</a>
+        <h2>See how your school's classes have grown</h2>
+        <a href="data.php" class="button-white">Explore the Data</a>
         <div class="clear"></div>
     </div>
 </div>
@@ -838,50 +795,69 @@ if(isset($_POST["save"])) {
 <?php
 /*
 	PART 2: school query
-	Pull the columns the simulator compares against. Growth is worked out in SQL
-	(SAT average minus the same class's PSAT 11 average).
-	Column names match the headers of CT_SAT_PSAT_High_Schools.csv
+	Column names can be written two ways ("SAT Total mean" or "sat_total_mean"),
+	so each name is turned into lowercase_with_underscores before we look it up.
 */
-$sql =      "SELECT
-                `ID` AS id,
-                `School` AS name,
-                `School type (group)` AS type,
-                `Town` AS town,
-                `County` AS county,
-                `SAT testers` AS testers,
-                `SAT ERW mean` AS erw,
-                `SAT Math mean` AS math,
-                `SAT Total mean` AS total,
-                `PSAT11 Total mean` AS psat,
-                (`SAT Total mean` - `PSAT11 Total mean`) AS growth,
-                `% low-income (free/reduced meals)` AS lowincome,
-                `Need level (band)` AS need,
-                `AP courses` AS ap,
-                `SAT/PSAT test prep` AS satprep,
-                `Tutoring & academic support` AS tutoring,
-                `Status / notes` AS notes
-                FROM $schooltable
-                WHERE `SAT Total mean` > 0";
+function key_name($key) { return trim(preg_replace('/[^a-z0-9]+/', '_', strtolower($key)), '_'); }
 
-// sort order clause (highest SAT average first)
-$sql .= " ORDER BY `SAT Total mean` DESC";
-
-$results = $mysql->query($sql);
-
-if(!$results) {
-    echo "SQL error: ". $mysql->error . " running query <hr>" . $sql . "<hr>";
-    exit();
-} else {
-    // put sql into comment block of webpage
-    echo "<!-- SQL: $sql -->";
+// Return the first of these column names that this row has (or null), so a missing column can't cause warnings.
+function pick($r, $names) {
+    foreach($names as $name) {
+        if(isset($r[$name]) && $r[$name] !== "") { return $r[$name]; }
+    }
+    return null;
 }
+
+$schoolrows = array();
+$results = $mysql->query("SELECT * FROM $schooltable");
+while( $row = $results->fetch_assoc() ) {
+    $r = array();
+    foreach($row as $key => $value) { $r[key_name($key)] = $value; }
+
+    $total = floatval(pick($r, ["sat_total_mean", "sat_total"]));
+    $psat = floatval(pick($r, ["psat11_total_mean", "psat_11_total_mean", "psat11_total"]));
+    if($total <= 0) { continue; }   // skip schools without an SAT average
+
+    // The simulator wants low-income as a fraction (0.59). If the table stores a percent (59), divide by 100.
+    $lowincome = pick($r, ["low_income_free_reduced_meals", "low_income_pct", "pct_low_income", "percent_low_income", "low_income_percent", "low_income", "lowinc"]);
+    if($lowincome !== null && floatval($lowincome) > 1) { $lowincome = floatval($lowincome) / 100; }
+
+    $schoolrows[] = array(
+        "id" => pick($r, ["id", "school_id"]),
+        "name" => pick($r, ["school", "school_name"]),
+        "type" => pick($r, ["school_type_group", "school_type"]),
+        "town" => pick($r, ["town", "city"]),
+        "county" => pick($r, ["county"]),
+        "testers" => pick($r, ["sat_testers"]),
+        "erw" => pick($r, ["sat_erw_mean", "sat_erw"]),
+        "math" => pick($r, ["sat_math_mean", "sat_math"]),
+        "total" => $total,
+        "psat" => ($psat > 0) ? $psat : null,
+        "growth" => ($psat > 0) ? $total - $psat : null,
+        "lowincome" => $lowincome,
+        "need" => pick($r, ["need_level_band", "need_level"]),
+        "ap" => pick($r, ["ap_courses"]),
+        "satprep" => pick($r, ["sat_psat_test_prep"]),
+        "tutoring" => pick($r, ["tutoring_academic_support"]),
+        // backups, used when a school has no prep, AP or tutoring details
+        "dual" => pick($r, ["dual_enrollment_early_college"]),
+        "cte" => pick($r, ["career_technical_cte"]),
+        "counselors" => pick($r, ["counselors"]),
+        "ib" => pick($r, ["ib"]),
+        "othersupports" => pick($r, ["other_supports"]),
+        "notes" => pick($r, ["status_notes"])
+    );
+}
+
+// highest SAT average first
+usort($schoolrows, function($a, $b) { return floatval($b["total"]) - floatval($a["total"]); });
 ?>
 
 <script>
     /* PART 4a: loop of database rows, written out as a javaScript list of schools */
     var schools = [
 <?php
-    while( $currentrow = $results->fetch_assoc() ) { // OPEN/active php loop
+    foreach( $schoolrows as $currentrow ) { // OPEN/active php loop
 ?>
         <?= json_encode($currentrow) ?>,
 <?php
@@ -905,8 +881,20 @@ if(!$results) {
     var cansave = <?= $hastestertable ? "true" : "false" ?>;
 </script>
 
-<script src="https://code.jquery.com/jquery.js"></script>
-<script src="simulator.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="simulator.js?v=10"></script>
 
+
+	<!-- BACK TO TOP: shows after scrolling down, scrolls smoothly to the top -->
+	<a href="#" id="to-top" aria-label="Back to top">&uarr;</a>
+	<script>
+		window.addEventListener("scroll", function () {
+			document.getElementById("to-top").style.display = window.scrollY > 600 ? "block" : "none";
+		});
+		document.getElementById("to-top").addEventListener("click", function (e) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		});
+	</script>
 </body>
 </html>
