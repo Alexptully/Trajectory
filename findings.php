@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<title>Trajectory | Findings</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css?v=9">
+	<link rel="stylesheet" href="style.css?v=10">
 	<style>
 		/* KEY FINDINGS: a small bar chart on the left, explanation on the right. Move to style.css if we keep it. */
 		.finding { border-top: 1px solid #e3e3e3; padding: 30px 0; }

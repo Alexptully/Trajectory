@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<title>Trajectory | Home</title>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="style.css?v=9">
+	<link rel="stylesheet" href="style.css?v=10">
 	<style>
 		/* "What we found" heading matches the simulator heading. Move to style.css if we keep it. */
 		#found-title { font-size: 40px; font-weight: 700; margin: 0 0 30px 0; }
