@@ -20,6 +20,7 @@
 		#dots i.now { background: #f2b631; }
 		#controls { position: absolute; right: 0; top: 22px; display: flex; gap: 14px; align-items: center; }
 		#next { background: white; color: #0b48b8; border: 0; border-radius: 4px; font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; cursor: pointer; }
+		#next:disabled { opacity: .5; cursor: default; }
 		#next.pulse { animation: pulse 1.4s ease-in-out infinite; }
 		@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(242,182,49,.9); } 50% { box-shadow: 0 0 0 8px rgba(242,182,49,0); } }
 		#back:hover { opacity: .8; }
@@ -70,7 +71,7 @@
 	<div id="guide-bar">
 		<div class="container">
 			<button id="back" type="button" aria-label="Back">&larr;</button>
-			<div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+			<div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 			<div id="controls">
 				<button id="next" type="button">Start the guide &#9654;</button>
 			</div>
@@ -100,7 +101,7 @@
 		   then shows its caption; a timer (based on the caption's
 		   length) starts the next cue.
 		   ========================================================= */
-		var scene = 0;           // 0 = not started; scenes 1 to 8
+		var scene = 0;           // 0 = not started; scenes 1 to 10
 		var run = 0;             // goes up on every scene change, so old timers stop
 		var timers = [];
 		var doc = null;          // the live page inside the iframe
@@ -115,7 +116,7 @@
 			$("#pointer, #bubble").stop(true).hide();
 			$(".marker").remove();
 			$("#caption").stop(true).html("");
-			$("#next").removeClass("pulse");
+			$("#next").removeClass("pulse").prop("disabled", true);   // Next stays locked until the scene finishes
 		}
 
 		/* ---------- captions ---------- */
@@ -132,7 +133,7 @@
 			var r = run, i = 0;
 			(function step() {
 				if (r !== run) return;
-				if (i >= cues.length) { $("#next").addClass("pulse"); return; }
+				if (i >= cues.length) { $("#next").prop("disabled", false).addClass("pulse"); return; }
 				var cue = cues[i++];
 				var wait = cue.act ? (cue.act() || 0) : 0;
 				later(function () { say(cue.say, function () { later(step, 300); }); }, wait);
@@ -331,26 +332,39 @@
 			]);
 		}
 
-		// 6. Key trends: each number counts up as it's read
+		// 6. Chart facts: sources, sample size, how it's calculated
 		function scene6() {
 			closeResearch(); hideMessage(); spotOff();
-			var trends = find(".trend"), facts = find(".chart-facts")[0];
-			var top = facts ? box(facts) : box(trends[0]);
-			var wait = camera(aim(grow(union(top, box(trends[trends.length - 1])), 14), 1.2), true);
-			var cues = [];
-			if (facts) cues.push({ act: function () { spot(box(facts)); return wait; }, say: "Under the chart: where the data comes from, how many schools are included and how each bar is calculated." });
-			cues.push({ act: function () { spotOff(); return facts ? 300 : wait; }, say: "Three key trends come straight from the live data." });
+			var facts = find(".chart-facts")[0];
+			var wait = camera(aim(grow(box(facts), 14), 1.4), true);
+			play([{ act: function () { later(function () { spot(box(facts)); }, wait); return wait; },
+				say: "Under the chart: where the data comes from, how many schools are included and how each bar is calculated." }]);
+		}
+
+		// 7. By the numbers: the summary table
+		function scene7() {
+			closeResearch(); hideMessage(); spotOff();
+			var summary = find("#summary")[0];
+			var wait = camera(aim(grow(box(summary), 14), 1.2), true);
+			play([{ act: function () { later(function () { spot(box(summary)); }, wait); return wait; },
+				say: "Explore the numbers by need level." }]);
+		}
+
+		// 8. Key trends: each number counts up as it's read
+		function scene8() {
+			closeResearch(); hideMessage(); spotOff();
+			var trends = find(".trend");
+			var wait = camera(aim(grow(union(box(trends[0]), box(trends[trends.length - 1])), 14), 1.2), true);
+			var cues = [{ act: function () { return wait; }, say: "Three key trends come straight from the live data." }];
 			trends.each(function (i, card) {
 				var num = $(card).find(".trend-number")[0], txt = $(card).find(".trend-text")[0];
-				var line = words(num) + " " + words(txt);
-				cues.push({ act: function () { spot(box(card)); countUp(num); return 900; },
-					say: line });
+				cues.push({ act: function () { spot(box(card)); countUp(num); return 900; }, say: words(num) + " " + words(txt) });
 			});
 			play(cues);
 		}
 
-		// 7. What administrators can do next
-		function scene7() {
+		// 9. What administrators can do next
+		function scene9() {
 			closeResearch(); hideMessage(); spotOff();
 			var steps = find("ol.steps li"), title = find("#adminTitle")[0];
 			var wait = camera(aim(grow(union(box(title), box(steps[steps.length - 1])), 12), 1.2), true);
@@ -361,15 +375,15 @@
 			play(cues);
 		}
 
-		// 8. All done (storyboard frame 7)
-		function scene8() {
+		// 10. All done (storyboard frame 7)
+		function scene10() {
 			closeResearch(); spotOff();
 			camera(aim(grow(box(find(".meaning")[0]), 10), 1.15), false);
 			play([{ act: function () { return typeMessage("All done!\nHit the back button to start exploring"); },
 				say: "All done! Hit the back button to start exploring, or play the guide again." }]);
 		}
 
-		var scenes = [null, scene1, scene2, scene3, scene4, scene5, scene6, scene7, scene8];
+		var scenes = [null, scene1, scene2, scene3, scene4, scene5, scene6, scene7, scene8, scene9, scene10];
 
 
 		/* =========================================================
@@ -381,7 +395,7 @@
 			stopAll();
 			scene = n;
 			setDots(n);
-			$("#next").html(n === 8 ? "Guide Again &#8635;" : n === 7 ? "Finish" : "Next &#9654;");
+			$("#next").html(n === 10 ? "Guide Again &#8635;" : n === 9 ? "Finish" : "Next &#9654;");
 			if (slideUp) {
 				var H = $("#stage").height();
 				$("#guide-slider").animate({ top: -H }, 350, function () {
@@ -394,13 +408,13 @@
 		}
 
 		$("#next").on("click", function () {
-			if (!doc) return;
-			if (scene === 8) show(1);
-			else show(scene + 1, scene === 7);
+			if (!doc || $(this).prop("disabled")) return;
+			if (scene === 10) show(1);
+			else show(scene + 1, scene === 9);
 		});
 
 		$("#back").on("click", function () {
-			if (scene <= 1 || scene === 8) {
+			if (scene <= 1 || scene === 10) {
 				stopAll();
 				$("#guide-slider").animate({ left: $("#stage").width() }, 1000, function () { window.location = "beat-the-odds.php"; });
 			} else {

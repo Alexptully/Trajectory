@@ -192,32 +192,13 @@ if (isset($_GET['data'])) {
       <div id="researchText"></div>
     </section>
 
-    <!-- KEY TRENDS (filled in from the live data by showTrends) -->
-    <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
-    <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
-    <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
-    <div class="clear"></div>
-
-    <!-- NEXT STEPS -->
-    <div>
-      <h2 id="adminTitle">What school administrators can do next</h2>
-      <ol class="steps">
-        <li><span class="step-number">1</span><b>Choose a fair comparison.</b> Shortlist two or three higher-growth schools with similar low-income shares, school types and starting PSAT scores. Verify cohort years and test participation before contacting them.</li>
-        <li><span class="step-number">2</span><b>Turn the research into specific questions.</b> Marine Science Magnet’s collected research describes a teacher-staffed Math Lounge in 2023: ask about its schedule, staffing and student participation. Greenwich’s 2019 AVID and advanced-course pathways suggest auditing course entry rules and access. Tolland’s 2018–2019 teacher-help and peer-tutoring descriptions suggest reviewing tutoring attendance and referral procedures.</li>
-        <li><span class="step-number">3</span><b>Check timing and feasibility.</b> Ask when each practice started, who used it and what it cost. Some research postdates the tested cohort; it cannot explain earlier gains. The research shortlist uses raw gains, so it differs from this income-adjusted ranking.</li>
-        <li><span class="step-number">4</span><b>Pilot one change and review the evidence.</b> If your audit finds a support-access gap, test a scheduled help block or targeted tutoring referral for one term. Track access, attendance, cost and common assessment results by student group; use a similar comparison group before deciding to expand.</li>
-      </ol>
-    </div>
-
-
     <!-- SUMMARY TABLE: read from the growth_by_need_level view -->
 <?php
 	include("summary-view.php");
 	$needrows = getsummary("growth_by_need_level");
 ?>
-    <details class="about wide" id="summary" open>
-      <summary>By the numbers: growth by need level</summary>
-      <p class="summary-view">Every school counted once &middot; View: growth_by_need_level</p>
+    <div class="panel" id="summary">
+      <h2>By the numbers: growth by need level</h2>
 <?php
 	if(count($needrows) == 0) {
 ?>
@@ -256,7 +237,26 @@ if (isset($_GET['data'])) {
 <?php
 	} // end of rows check
 ?>
-    </details>
+    </div>
+
+    <!-- KEY TRENDS (filled in from the live data by showTrends) -->
+    <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
+    <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
+    <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
+    <div class="clear"></div>
+
+    <!-- NEXT STEPS -->
+    <div>
+      <h2 id="adminTitle">What school administrators can do next</h2>
+      <ol class="steps">
+        <li><span class="step-number">1</span><b>Choose a fair comparison.</b> Shortlist two or three higher-growth schools with similar low-income shares, school types and starting PSAT scores. Verify cohort years and test participation before contacting them.</li>
+        <li><span class="step-number">2</span><b>Turn the research into specific questions.</b> Marine Science Magnet’s collected research describes a teacher-staffed Math Lounge in 2023: ask about its schedule, staffing and student participation. Greenwich’s 2019 AVID and advanced-course pathways suggest auditing course entry rules and access. Tolland’s 2018–2019 teacher-help and peer-tutoring descriptions suggest reviewing tutoring attendance and referral procedures.</li>
+        <li><span class="step-number">3</span><b>Check timing and feasibility.</b> Ask when each practice started, who used it and what it cost. Some research postdates the tested cohort; it cannot explain earlier gains. The research shortlist uses raw gains, so it differs from this income-adjusted ranking.</li>
+        <li><span class="step-number">4</span><b>Pilot one change and review the evidence.</b> If your audit finds a support-access gap, test a scheduled help block or targeted tutoring referral for one term. Track access, attendance, cost and common assessment results by student group; use a similar comparison group before deciding to expand.</li>
+      </ol>
+    </div>
+
+
 
       <details class="about wide">
         <summary>How we calculated this, step by step</summary>

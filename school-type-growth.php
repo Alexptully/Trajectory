@@ -169,33 +169,13 @@ header('Content-Type: text/html; charset=utf-8');
       </div>
   </section>
 
-  <!-- KEY TRENDS (filled in from the live data by showTrends) -->
-  <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
-  <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
-  <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
-  <div class="clear"></div>
-
-    <aside class="growth-insights wide" aria-labelledby="insightsHeading">
-      <h2 id="insightsHeading">Trends &amp; takeaways</h2>
-      <ul id="growthTakeaways"></ul>
-    </aside>
-
-  <!-- NEXT STEPS -->
-  <div>
-    <h2 id="actionsHeading">What school administrators should do next</h2>
-    <ol id="studentActions" class="steps"></ol>
-    <h3 class="peer-title">High-growth peer schools to investigate</h3>
-    <ul id="schoolExamples" class="school-examples"></ul>
-  </div>
-
     <!-- SUMMARY TABLE: read from the growth_by_school_type view -->
 <?php
 	include("summary-view.php");
 	$typerows = getsummary("growth_by_school_type");
 ?>
-    <details class="about wide" id="summary" open>
-    <summary>By the numbers: growth by school type</summary>
-    <p class="summary-view">Every school counted once &middot; View: growth_by_school_type</p>
+    <div class="panel" id="summary">
+    <h2>By the numbers: growth by school type</h2>
 <?php
 	if(count($typerows) == 0) {
 ?>
@@ -238,7 +218,27 @@ header('Content-Type: text/html; charset=utf-8');
 <?php
 	} // end of rows check
 ?>
-    </details>
+    </div>
+
+  <!-- KEY TRENDS (filled in from the live data by showTrends) -->
+  <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
+  <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
+  <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
+  <div class="clear"></div>
+
+    <aside class="growth-insights wide" aria-labelledby="insightsHeading">
+      <h2 id="insightsHeading">Trends &amp; takeaways</h2>
+      <ul id="growthTakeaways"></ul>
+    </aside>
+
+  <!-- NEXT STEPS -->
+  <div>
+    <h2 id="actionsHeading">What school administrators should do next</h2>
+    <ol id="studentActions" class="steps"></ol>
+    <h3 class="peer-title">High-growth peer schools to investigate</h3>
+    <ul id="schoolExamples" class="school-examples"></ul>
+  </div>
+
 
     <details class="about wide">
       <summary>How we calculated this, step by step</summary>

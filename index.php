@@ -109,7 +109,7 @@
 
 	<!-- SIMULATOR PREVIEW SECTION -->
 	<div class="container section">
-		<h2 id="sim-title">If you're a student,<br>try our simulator</h2>
+		<h2 id="sim-title">Have your students<br>try our simulator</h2>
 
 		<!-- Step 1 -->
 		<div class="step">

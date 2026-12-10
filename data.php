@@ -58,7 +58,7 @@
 	<!-- BOTTOM BANNER -->
 	<div id="banner" class="banner-joined">
 		<div class="container">
-			<h2>Learn more about what these findings mean</h2>
+			<h2>Learn more about what the data actually means</h2>
 			<a href="findings.php" class="button-white">Read the findings</a>
 			<div class="clear"></div>
 		</div>

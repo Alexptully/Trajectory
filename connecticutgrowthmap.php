@@ -220,31 +220,13 @@ if (isset($_GET['data'])) {
       </div>
     </section>
 
-    <!-- KEY TRENDS (filled in from the live data by the script below) -->
-    <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
-    <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
-    <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
-    <div class="clear"></div>
-
-    <!-- NEXT STEPS -->
-    <div>
-      <h2>What school administrators can do next</h2>
-      <ol class="steps">
-        <li><span class="step-number">1</span><b>Investigate the school-level difference.</b> Where schools in the same town differ, ask about course placement, Algebra II access, scheduled academic help and who actually participates. Confirm cohort years and participation rates before interpreting the gap.</li>
-        <li><span class="step-number">2</span><b>Arrange a focused peer conversation.</b> Ask a higher-growth school for its course sequence, support timetable, staffing, attendance records, costs and implementation dates. Check whether its practices existed before the tested cohort’s results.</li>
-        <li><span class="step-number">3</span><b>Test one locally relevant change.</b> If your audit finds students cannot attend optional tutoring, pilot a scheduled support block for one term. Track participation, staff time, cost and common assessment results by student group; compare with a similar group before expanding.</li>
-      </ol>
-      <p class="fine-print">These are investigation and pilot steps, not interventions proven by the map. The goal for students is fairer access to useful instruction and support.</p>
-    </div>
-
     <!-- SUMMARY TABLE: read from the growth_by_county view -->
 <?php
 	include("summary-view.php");
 	$countyrows = getsummary("growth_by_county");
 ?>
-    <details class="about wide" id="summary" open>
-      <summary>By the numbers: growth by county</summary>
-      <p class="summary-view">Every school counted once &middot; View: growth_by_county</p>
+    <div class="panel" id="summary">
+      <h2>By the numbers: growth by county</h2>
 <?php
 	if(count($countyrows) == 0) {
 ?>
@@ -282,11 +264,28 @@ if (isset($_GET['data'])) {
 		} // end php loop
 ?>
       </table>
-      <p class="summary-note">A high average SAT does not always mean high growth. Growth averages only use schools that have both scores.</p>
 <?php
 	} // end of rows check
 ?>
-    </details>
+    </div>
+
+    <!-- KEY TRENDS (filled in from the live data by the script below) -->
+    <div class="trend"><p class="trend-number" id="trend1Number">&ndash;</p><p class="trend-text" id="trend1Text">Loading&hellip;</p></div>
+    <div class="trend"><p class="trend-number" id="trend2Number">&ndash;</p><p class="trend-text" id="trend2Text"></p></div>
+    <div class="trend last"><p class="trend-number" id="trend3Number">&ndash;</p><p class="trend-text" id="trend3Text"></p></div>
+    <div class="clear"></div>
+
+    <!-- NEXT STEPS -->
+    <div>
+      <h2>What school administrators can do next</h2>
+      <ol class="steps">
+        <li><span class="step-number">1</span><b>Investigate the school-level difference.</b> Where schools in the same town differ, ask about course placement, Algebra II access, scheduled academic help and who actually participates. Confirm cohort years and participation rates before interpreting the gap.</li>
+        <li><span class="step-number">2</span><b>Arrange a focused peer conversation.</b> Ask a higher-growth school for its course sequence, support timetable, staffing, attendance records, costs and implementation dates. Check whether its practices existed before the tested cohort’s results.</li>
+        <li><span class="step-number">3</span><b>Test one locally relevant change.</b> If your audit finds students cannot attend optional tutoring, pilot a scheduled support block for one term. Track participation, staff time, cost and common assessment results by student group; compare with a similar group before expanding.</li>
+      </ol>
+      <p class="fine-print">These are investigation and pilot steps, not interventions proven by the map. The goal for students is fairer access to useful instruction and support.</p>
+    </div>
+
 
       <details class="about wide">
         <summary>How we calculated this, step by step</summary>
